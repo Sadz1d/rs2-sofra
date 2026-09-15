@@ -8,4 +8,10 @@ public class ReservationRequest
     public int ZoneId { get; set; }
     public int? DiningTableId { get; set; }
     public string? Note { get; set; }
+
+    /// <summary>
+    /// Gost za kojeg se rezervacija kreira. Prazno = pozivalac rezerviše za sebe.
+    /// Osoblje (Konobar/Admin) ga moze postaviti na drugog korisnika; gost smije poslati jedino svoj Id.
+    /// </summary>
+    public int? UserId { get; set; }
 }

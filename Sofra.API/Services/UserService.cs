@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Sofra.API.Constants;
 using Sofra.API.Data;
 using Sofra.API.DTOs;
 using Sofra.API.DTOs.Users;
@@ -43,6 +44,24 @@ public class UserService(AppDbContext dbContext, UserManager<ApplicationUser> us
         query = request.SortDesc ? query.OrderByDescending(x => x.LastName) : query.OrderBy(x => x.LastName);
 
         return await query.Select(_projectToResponse).ToPagedResultAsync(request, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<GuestOptionResponse>> SearchGuestsAsync(string? search, CancellationToken cancellationToken = default)
+    {
+        var query = dbContext.Users.AsNoTracking()
+            .Where(x => x.IsActive)
+            .Where(x => dbContext.UserRoles.Any(ur => ur.UserId == x.Id && dbContext.Roles.Any(r => r.Id == ur.RoleId && r.Name == Roles.Gost)));
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            query = query.Where(x => x.FirstName.Contains(search) || x.LastName.Contains(search));
+        }
+
+        return await query
+            .OrderBy(x => x.LastName)
+            .Take(20)
+            .Select(x => new GuestOptionResponse(x.Id, x.FirstName + " " + x.LastName, x.Phone))
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<UserResponse> GetByIdAsync(int id, CancellationToken cancellationToken = default)

@@ -8,6 +8,7 @@ namespace Sofra.API.Services.Interfaces;
 public interface IUserService
 {
     Task<PagedResult<UserResponse>> GetListAsync(UserListRequest request, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<GuestOptionResponse>> SearchGuestsAsync(string? search, CancellationToken cancellationToken = default);
     Task<UserResponse> GetByIdAsync(int id, CancellationToken cancellationToken = default);
     Task<UserResponse> CreateStaffAsync(CreateStaffUserRequest request, CancellationToken cancellationToken = default);
     Task<UserResponse> UpdateAsync(int id, UpdateUserRequest request, int actorUserId, CancellationToken cancellationToken = default);

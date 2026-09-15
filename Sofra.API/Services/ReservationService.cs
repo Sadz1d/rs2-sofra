@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Sofra.API.Constants;
 using Sofra.API.Data;
 using Sofra.API.DTOs;
 using Sofra.API.DTOs.Reservations;
@@ -170,6 +171,29 @@ public class ReservationService(
 
     public async Task<ReservationResponse> CreateAsync(ReservationRequest request, int actorUserId, IReadOnlyCollection<string> actorRoles, CancellationToken cancellationToken = default)
     {
+        var targetUserId = actorUserId;
+        var isOnBehalf = false;
+        if (request.UserId.HasValue && request.UserId.Value != actorUserId)
+        {
+            var isStaff = actorRoles.Contains(Roles.Admin) || actorRoles.Contains(Roles.Konobar);
+            if (!isStaff)
+            {
+                throw new ForbiddenException("Ne možete kreirati rezervaciju u ime drugog korisnika.");
+            }
+
+            var targetExists = await dbContext.Users.AnyAsync(x => x.Id == request.UserId.Value, cancellationToken);
+            if (!targetExists)
+            {
+                throw new Exceptions.ValidationException(new Dictionary<string, string[]>
+                {
+                    ["UserId"] = [$"Korisnik sa Id {request.UserId.Value} ne postoji."],
+                });
+            }
+
+            targetUserId = request.UserId.Value;
+            isOnBehalf = true;
+        }
+
         var zone = await dbContext.Zones.FirstOrDefaultAsync(x => x.Id == request.ZoneId, cancellationToken)
             ?? throw new Exceptions.ValidationException(new Dictionary<string, string[]>
             {
@@ -228,12 +252,12 @@ public class ReservationService(
         }
 
         var hasActiveAtSameTime = await dbContext.Reservations.AnyAsync(x =>
-            x.UserId == actorUserId && x.ReservationAt == request.ReservationAt && ActiveStatuses.Contains(x.Status), cancellationToken);
+            x.UserId == targetUserId && x.ReservationAt == request.ReservationAt && ActiveStatuses.Contains(x.Status), cancellationToken);
         if (hasActiveAtSameTime)
         {
             throw new Exceptions.ValidationException(new Dictionary<string, string[]>
             {
-                ["ReservationAt"] = ["Već imate aktivnu rezervaciju za ovaj termin."],
+                ["ReservationAt"] = [isOnBehalf ? "Gost već ima aktivnu rezervaciju za ovaj termin." : "Već imate aktivnu rezervaciju za ovaj termin."],
             });
         }
 
@@ -242,7 +266,7 @@ public class ReservationService(
         var reservation = new Reservation
         {
             CreatedAt = DateTime.UtcNow,
-            UserId = actorUserId,
+            UserId = targetUserId,
             ReservationAt = request.ReservationAt,
             DurationMinutes = request.DurationMinutes,
             Guests = request.Guests,
@@ -252,18 +276,24 @@ public class ReservationService(
             Status = ReservationStatus.Pending,
         };
 
+        if (isOnBehalf)
+        {
+            reservation.ProcessedById = actorUserId;
+            reservation.ProcessedAt = DateTime.UtcNow;
+        }
+
         dbContext.Reservations.Add(reservation);
         await dbContext.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
 
-        var userName = await dbContext.Users.Where(x => x.Id == actorUserId)
+        var userName = await dbContext.Users.Where(x => x.Id == targetUserId)
             .Select(x => x.FirstName + " " + x.LastName)
             .FirstAsync(cancellationToken);
 
         // Nova (Pending) rezervacija - osoblje treba odmah da je vidi bez rucnog refresh-a.
         await orderHub.Clients.Group("staff").SendAsync(
             "reservationCreated",
-            new ReservationCreatedMessage(reservation.Id, actorUserId, userName, reservation.ReservationAt, reservation.Guests, reservation.ZoneId, zone.Name),
+            new ReservationCreatedMessage(reservation.Id, targetUserId, userName, reservation.ReservationAt, reservation.Guests, reservation.ZoneId, zone.Name),
             cancellationToken);
 
         return await GetByIdAsync(reservation.Id, actorUserId, actorRoles, isStaff: true, cancellationToken);

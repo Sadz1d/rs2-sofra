@@ -23,6 +23,14 @@ public class UsersController(IUserService service) : ControllerBase
         return Ok(result);
     }
 
+    [HttpGet("guests")]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Konobar}")]
+    public async Task<ActionResult<IReadOnlyList<GuestOptionResponse>>> SearchGuests([FromQuery] string? search, CancellationToken cancellationToken)
+    {
+        var result = await service.SearchGuestsAsync(search, cancellationToken);
+        return Ok(result);
+    }
+
     [HttpGet("me")]
     public async Task<ActionResult<UserResponse>> GetMe(CancellationToken cancellationToken)
     {

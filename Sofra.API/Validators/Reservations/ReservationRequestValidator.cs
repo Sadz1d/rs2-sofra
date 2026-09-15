@@ -25,5 +25,9 @@ public class ReservationRequestValidator : AbstractValidator<ReservationRequest>
 
         RuleFor(x => x.Note)
             .MaximumLength(500).WithMessage("Napomena može imati najviše 500 znakova.");
+
+        RuleFor(x => x.UserId)
+            .GreaterThan(0).WithMessage("Nevažeći gost.")
+            .When(x => x.UserId.HasValue);
     }
 }
