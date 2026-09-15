@@ -7,9 +7,13 @@ import 'package:sofra_desktop/providers/auth_provider.dart';
 import 'package:sofra_desktop/providers/dashboard_provider.dart';
 import 'package:sofra_desktop/providers/inventory_provider.dart';
 import 'package:sofra_desktop/providers/menu_provider.dart';
+import 'package:sofra_desktop/providers/news_provider.dart';
 import 'package:sofra_desktop/providers/notification_provider.dart';
 import 'package:sofra_desktop/providers/orders_provider.dart';
+import 'package:sofra_desktop/providers/promotions_provider.dart';
 import 'package:sofra_desktop/providers/reservations_provider.dart';
+import 'package:sofra_desktop/providers/reviews_provider.dart';
+import 'package:sofra_desktop/providers/staff_provider.dart';
 import 'package:sofra_desktop/providers/tables_provider.dart';
 import 'package:sofra_desktop/services/api_client.dart';
 import 'package:sofra_desktop/services/auth_service.dart';
@@ -37,6 +41,10 @@ void main() {
     final reservationsProvider = ReservationsProvider(apiClient: apiClient, signalRService: signalRService);
     final menuProvider = MenuProvider(apiClient: apiClient);
     final inventoryProvider = InventoryProvider(apiClient: apiClient);
+    final staffProvider = StaffProvider(apiClient: apiClient);
+    final reviewsProvider = ReviewsProvider(apiClient: apiClient);
+    final promotionsProvider = PromotionsProvider(apiClient: apiClient);
+    final newsProvider = NewsProvider(apiClient: apiClient);
 
     await tester.pumpWidget(
       MultiProvider(
@@ -51,6 +59,10 @@ void main() {
           ChangeNotifierProvider<ReservationsProvider>.value(value: reservationsProvider),
           ChangeNotifierProvider<MenuProvider>.value(value: menuProvider),
           ChangeNotifierProvider<InventoryProvider>.value(value: inventoryProvider),
+          ChangeNotifierProvider<StaffProvider>.value(value: staffProvider),
+          ChangeNotifierProvider<ReviewsProvider>.value(value: reviewsProvider),
+          ChangeNotifierProvider<PromotionsProvider>.value(value: promotionsProvider),
+          ChangeNotifierProvider<NewsProvider>.value(value: newsProvider),
         ],
         child: const SofraApp(),
       ),

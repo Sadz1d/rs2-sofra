@@ -6,9 +6,13 @@ import 'providers/auth_provider.dart';
 import 'providers/dashboard_provider.dart';
 import 'providers/inventory_provider.dart';
 import 'providers/menu_provider.dart';
+import 'providers/news_provider.dart';
 import 'providers/notification_provider.dart';
 import 'providers/orders_provider.dart';
+import 'providers/promotions_provider.dart';
 import 'providers/reservations_provider.dart';
+import 'providers/reviews_provider.dart';
+import 'providers/staff_provider.dart';
 import 'providers/tables_provider.dart';
 import 'services/api_client.dart';
 import 'services/auth_service.dart';
@@ -49,6 +53,10 @@ void main() {
   final reservationsProvider = ReservationsProvider(apiClient: apiClient, signalRService: signalRService);
   final menuProvider = MenuProvider(apiClient: apiClient);
   final inventoryProvider = InventoryProvider(apiClient: apiClient);
+  final staffProvider = StaffProvider(apiClient: apiClient);
+  final reviewsProvider = ReviewsProvider(apiClient: apiClient);
+  final promotionsProvider = PromotionsProvider(apiClient: apiClient);
+  final newsProvider = NewsProvider(apiClient: apiClient);
 
   authProvider.bootstrap();
 
@@ -65,6 +73,10 @@ void main() {
         ChangeNotifierProvider<ReservationsProvider>.value(value: reservationsProvider),
         ChangeNotifierProvider<MenuProvider>.value(value: menuProvider),
         ChangeNotifierProvider<InventoryProvider>.value(value: inventoryProvider),
+        ChangeNotifierProvider<StaffProvider>.value(value: staffProvider),
+        ChangeNotifierProvider<ReviewsProvider>.value(value: reviewsProvider),
+        ChangeNotifierProvider<PromotionsProvider>.value(value: promotionsProvider),
+        ChangeNotifierProvider<NewsProvider>.value(value: newsProvider),
       ],
       child: const SofraApp(),
     ),

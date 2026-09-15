@@ -5,9 +5,13 @@ import 'screens/error/not_found_screen.dart';
 import 'screens/inventory/inventory_screen.dart';
 import 'screens/kitchen/kitchen_screen.dart';
 import 'screens/menu/menu_screen.dart';
+import 'screens/news/news_screen.dart';
 import 'screens/orders/orders_screen.dart';
+import 'screens/promotions/promotions_screen.dart';
 import 'screens/reservations/reservations_screen.dart';
+import 'screens/reviews/reviews_screen.dart';
 import 'screens/shell/auth_gate.dart';
+import 'screens/staff/staff_screen.dart';
 import 'screens/tables/tables_screen.dart';
 import 'screens/shell/coming_soon_screen.dart';
 import 'theme/app_theme.dart';
@@ -53,6 +57,10 @@ class SofraApp extends StatelessWidget {
       '/reservations' => const ReservationsScreen(),
       '/menu' => const MenuScreen(),
       '/inventory' => const InventoryScreen(),
+      '/staff' => const StaffScreen(),
+      '/reviews' => const ReviewsScreen(),
+      '/promotions' => const PromotionsScreen(),
+      '/news' => const NewsScreen(),
       _ => ComingSoonScreen(title: navItem.label),
     };
 
