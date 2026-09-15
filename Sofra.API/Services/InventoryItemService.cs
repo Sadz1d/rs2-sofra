@@ -41,6 +41,11 @@ public class InventoryItemService(AppDbContext dbContext, IEventPublisher eventP
             query = query.Where(x => x.Quantity <= x.MinQuantity);
         }
 
+        if (request.IsActive.HasValue)
+        {
+            query = query.Where(x => x.IsActive == request.IsActive);
+        }
+
         query = request.SortDesc ? query.OrderByDescending(x => x.Name) : query.OrderBy(x => x.Name);
 
         return await query.Select(ProjectToResponse).ToPagedResultAsync(request, cancellationToken);
@@ -164,6 +169,24 @@ public class InventoryItemService(AppDbContext dbContext, IEventPublisher eventP
         }
 
         return await GetByIdAsync(id, cancellationToken);
+    }
+
+    public async Task<PagedResult<InventoryTransactionResponse>> GetTransactionsAsync(int id, InventoryTransactionListRequest request, CancellationToken cancellationToken = default)
+    {
+        var exists = await dbContext.InventoryItems.AnyAsync(x => x.Id == id, cancellationToken);
+        if (!exists)
+        {
+            throw new NotFoundException($"Namirnica sa Id {id} ne postoji.");
+        }
+
+        var query = dbContext.InventoryTransactions.AsNoTracking()
+            .Where(x => x.InventoryItemId == id)
+            .OrderByDescending(x => x.CreatedAt)
+            .Select(x => new InventoryTransactionResponse(
+                x.Id, x.Type, x.Quantity, x.Note, x.OrderId,
+                x.CreatedById, x.CreatedBy.FirstName + " " + x.CreatedBy.LastName, x.CreatedAt));
+
+        return await query.ToPagedResultAsync(request, cancellationToken);
     }
 
     private async Task EnsureReferencesExistAsync(InventoryItemRequest request, CancellationToken cancellationToken)

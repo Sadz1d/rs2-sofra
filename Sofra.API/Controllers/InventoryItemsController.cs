@@ -59,4 +59,11 @@ public class InventoryItemsController(IInventoryItemService service) : Controlle
         var result = await service.AdjustAsync(id, request, User.GetUserId(), cancellationToken);
         return Ok(result);
     }
+
+    [HttpGet("{id:int}/transactions")]
+    public async Task<ActionResult<PagedResult<InventoryTransactionResponse>>> GetTransactions(int id, [FromQuery] InventoryTransactionListRequest request, CancellationToken cancellationToken)
+    {
+        var result = await service.GetTransactionsAsync(id, request, cancellationToken);
+        return Ok(result);
+    }
 }

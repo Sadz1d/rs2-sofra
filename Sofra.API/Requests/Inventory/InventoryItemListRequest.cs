@@ -6,4 +6,5 @@ public class InventoryItemListRequest : LookupListRequest
 {
     public int? InventoryCategoryId { get; set; }
     public bool? LowStock { get; set; }
+    public bool? IsActive { get; set; }
 }

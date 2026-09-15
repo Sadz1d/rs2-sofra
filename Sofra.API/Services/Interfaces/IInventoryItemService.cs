@@ -13,4 +13,5 @@ public interface IInventoryItemService
     Task DeleteAsync(int id, CancellationToken cancellationToken = default);
 
     Task<InventoryItemResponse> AdjustAsync(int id, AdjustInventoryRequest request, int userId, CancellationToken cancellationToken = default);
+    Task<PagedResult<InventoryTransactionResponse>> GetTransactionsAsync(int id, InventoryTransactionListRequest request, CancellationToken cancellationToken = default);
 }
