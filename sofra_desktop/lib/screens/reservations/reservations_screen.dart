@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../constants/roles.dart';
 import '../../models/reservation.dart';
 import '../../models/reservation_status.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/reservations_provider.dart';
 import '../../providers/tables_provider.dart';
 import '../../theme/app_theme.dart';
@@ -11,6 +13,7 @@ import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/filter_bar.dart';
 import '../../widgets/paginated_table.dart';
+import 'widgets/new_reservation_dialog.dart';
 import 'widgets/reservation_detail_panel.dart';
 
 class ReservationsScreen extends StatefulWidget {
@@ -41,6 +44,8 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
   @override
   Widget build(BuildContext context) {
     final reservations = context.watch<ReservationsProvider>();
+    final currentUser = context.watch<AuthProvider>().currentUser;
+    final canCreate = (currentUser?.hasRole(Roles.admin) ?? false) || (currentUser?.hasRole(Roles.konobar) ?? false);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -60,6 +65,13 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
                     _ZoneDropdown(value: reservations.zoneId),
                     _DateRangeButton(from: reservations.dateFrom, to: reservations.dateTo),
                   ],
+                  trailing: canCreate
+                      ? FilledButton.icon(
+                          icon: const Icon(Icons.add),
+                          label: const Text('Nova rezervacija'),
+                          onPressed: () => showNewReservationDialog(context),
+                        )
+                      : null,
                 ),
                 const SizedBox(height: 12),
                 Expanded(child: _Table(reservations: reservations)),

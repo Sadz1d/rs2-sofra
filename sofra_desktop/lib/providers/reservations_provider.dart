@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../models/api_exception.dart';
+import '../models/guest_option.dart';
 import '../models/paged_result.dart';
 import '../models/reservation.dart';
+import '../models/reservation_slot.dart';
 import '../models/reservation_status.dart';
 import '../models/signalr_event.dart';
 import '../services/api_client.dart';
 import '../services/signalr_service.dart';
+import '../utils/formatting.dart';
 
 /// Paginirana lista rezervacija sa filterima i detalj panel. Dugmad za prelaze se crtaju
 /// iz ReservationDetail.allowedTransitions - isti princip kao kod narudzbi.
@@ -143,6 +146,48 @@ class ReservationsProvider extends ChangeNotifier {
   Future<void> assignTable(int id, int diningTableId) async {
     await apiClient.put('/api/reservations/$id/table', body: {'diningTableId': diningTableId});
     await _refreshAfterChange(id);
+  }
+
+  Future<List<GuestOption>> searchGuests(String search) async {
+    final json = await apiClient.get('/api/users/guests', query: {if (search.isNotEmpty) 'search': search}) as List<dynamic>;
+    return json.map((e) => GuestOption.fromJson(e as JsonMap)).toList();
+  }
+
+  Future<List<ReservationSlot>> getAvailability({
+    required DateTime date,
+    required int guests,
+    required int zoneId,
+    required int durationMinutes,
+  }) async {
+    final json = await apiClient.get('/api/reservations/availability', query: {
+      'date': apiDateOnly(date),
+      'guests': guests,
+      'zoneId': zoneId,
+      'durationMinutes': durationMinutes,
+    }) as List<dynamic>;
+    return json.map((e) => ReservationSlot.fromJson(e as JsonMap)).toList();
+  }
+
+  /// Kreira rezervaciju u ime [userId] (Konobar/Admin) - vidi ReservationRequest.UserId na backendu.
+  Future<void> createForGuest({
+    required int userId,
+    required DateTime reservationAt,
+    required int durationMinutes,
+    required int guests,
+    required int zoneId,
+    String? note,
+  }) async {
+    await apiClient.post('/api/reservations', body: {
+      'userId': userId,
+      'reservationAt': reservationAt.toIso8601String(),
+      'durationMinutes': durationMinutes,
+      'guests': guests,
+      'zoneId': zoneId,
+      'note': note,
+    });
+    if (page != null) {
+      await loadList();
+    }
   }
 
   Future<void> _refreshAfterChange(int id) async {
