@@ -14,5 +14,9 @@ public class NewsRequestValidator : AbstractValidator<NewsRequest>
         RuleFor(x => x.Text)
             .NotEmpty().WithMessage("Tekst je obavezan.")
             .MaximumLength(4000).WithMessage("Tekst može imati najviše 4000 znakova.");
+
+        RuleFor(x => x.ExpiresAt)
+            .GreaterThan(x => x.PublishAt).WithMessage("Kraj prikaza mora biti poslije datuma objave.")
+            .When(x => x.ExpiresAt.HasValue);
     }
 }

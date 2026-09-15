@@ -15,18 +15,25 @@ public class NewsService(AppDbContext dbContext, IImageUploadService imageUpload
 {
     private static readonly Expression<Func<News, NewsResponse>> ProjectToResponse = x => new NewsResponse(
         x.Id, x.Title, x.Text, x.ImageUrl,
-        x.PublishAt, x.IsPublished, x.SendPush,
+        x.PublishAt, x.ExpiresAt, x.IsPublished, x.SendPush,
         x.CreatedById, x.CreatedBy.FirstName + " " + x.CreatedBy.LastName);
 
     public async Task<PagedResult<NewsResponse>> GetListAsync(NewsListRequest request, bool isStaff, CancellationToken cancellationToken = default)
     {
         var query = dbContext.News.AsNoTracking().AsQueryable();
 
-        // Gost/mobilni klijent nikad ne vidi nacrte, bez obzira sta posalje u upitu.
-        var isPublishedFilter = isStaff ? request.IsPublished : true;
-        if (isPublishedFilter.HasValue)
+        if (isStaff)
         {
-            query = query.Where(x => x.IsPublished == isPublishedFilter);
+            if (request.IsPublished.HasValue)
+            {
+                query = query.Where(x => x.IsPublished == request.IsPublished);
+            }
+        }
+        else
+        {
+            // Gost/mobilni klijent nikad ne vidi nacrte, zakazane (PublishAt u buducnosti) ni istekle obavijesti.
+            var now = DateTime.UtcNow;
+            query = query.Where(x => x.IsPublished && x.PublishAt <= now && (x.ExpiresAt == null || x.ExpiresAt > now));
         }
 
         if (!string.IsNullOrWhiteSpace(request.Search))
@@ -44,9 +51,14 @@ public class NewsService(AppDbContext dbContext, IImageUploadService imageUpload
         var entity = await dbContext.News.AsNoTracking().Where(x => x.Id == id).Select(ProjectToResponse).FirstOrDefaultAsync(cancellationToken)
             ?? throw new NotFoundException($"Obavijest sa Id {id} ne postoji.");
 
-        if (!isStaff && !entity.IsPublished)
+        if (!isStaff)
         {
-            throw new NotFoundException($"Obavijest sa Id {id} ne postoji.");
+            var now = DateTime.UtcNow;
+            var visible = entity.IsPublished && entity.PublishAt <= now && (entity.ExpiresAt == null || entity.ExpiresAt > now);
+            if (!visible)
+            {
+                throw new NotFoundException($"Obavijest sa Id {id} ne postoji.");
+            }
         }
 
         return entity;
@@ -59,6 +71,7 @@ public class NewsService(AppDbContext dbContext, IImageUploadService imageUpload
             Title = request.Title,
             Text = request.Text,
             PublishAt = request.PublishAt,
+            ExpiresAt = request.ExpiresAt,
             IsPublished = request.IsPublished,
             SendPush = request.SendPush,
             CreatedById = actorUserId,
@@ -78,6 +91,7 @@ public class NewsService(AppDbContext dbContext, IImageUploadService imageUpload
         entity.Title = request.Title;
         entity.Text = request.Text;
         entity.PublishAt = request.PublishAt;
+        entity.ExpiresAt = request.ExpiresAt;
         entity.IsPublished = request.IsPublished;
         entity.SendPush = request.SendPush;
 
