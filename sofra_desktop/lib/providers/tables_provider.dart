@@ -88,7 +88,7 @@ class TablesProvider extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final tablesFuture = apiClient.getPaged('/api/tables', DiningTable.fromJson, query: {'pageSize': 100});
+      final tablesFuture = apiClient.getPaged('/api/tables', DiningTable.fromJson, query: {'pageSize': 100, 'isActive': true});
       final zonesFuture = apiClient.getPaged('/api/zones', Zone.fromJson, query: {'pageSize': 100});
       final typesFuture = apiClient.getPaged('/api/table-types', TableType.fromJson, query: {'pageSize': 100});
       final results = await Future.wait([tablesFuture, zonesFuture, typesFuture]);

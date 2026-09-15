@@ -9,4 +9,5 @@ public class DiningTableListRequest : LookupListRequest
     public int? TableTypeId { get; set; }
     public TableStatus? Status { get; set; }
     public int? MinCapacity { get; set; }
+    public bool? IsActive { get; set; }
 }

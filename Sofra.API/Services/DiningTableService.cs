@@ -55,6 +55,11 @@ public class DiningTableService(AppDbContext dbContext) : IDiningTableService
             query = query.Where(x => x.Capacity >= request.MinCapacity);
         }
 
+        if (request.IsActive.HasValue)
+        {
+            query = query.Where(x => x.IsActive == request.IsActive);
+        }
+
         query = request.SortDesc ? query.OrderByDescending(x => x.Number) : query.OrderBy(x => x.Number);
 
         return await query.Select(ProjectToResponse).ToPagedResultAsync(request, cancellationToken);
