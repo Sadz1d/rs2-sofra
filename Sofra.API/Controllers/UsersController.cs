@@ -83,4 +83,12 @@ public class UsersController(IUserService service) : ControllerBase
         await service.DeactivateAsync(id, User.GetUserId(), cancellationToken);
         return NoContent();
     }
+
+    [HttpPost("{id:int}/image")]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<ActionResult<UserResponse>> UploadImage(int id, IFormFile file, CancellationToken cancellationToken)
+    {
+        var result = await service.SetProfileImageAsync(id, file, cancellationToken);
+        return Ok(result);
+    }
 }

@@ -23,5 +23,8 @@ public class UpdateUserRequestValidator : AbstractValidator<UpdateUserRequest>
         RuleFor(x => x.Role)
             .Must(role => Roles.All.Contains(role!)).WithMessage("Nepoznata uloga.")
             .When(x => x.Role is not null);
+
+        RuleFor(x => x.Position)
+            .MaximumLength(50).WithMessage("Pozicija može imati najviše 50 znakova.");
     }
 }

@@ -20,7 +20,8 @@ public class UserService(AppDbContext dbContext, UserManager<ApplicationUser> us
         u.FirstName, u.LastName, u.Phone,
         u.CityId, u.City == null ? null : u.City.Name, u.ImageUrl,
         u.IsActive,
-        dbContext.UserRoles.Where(ur => ur.UserId == u.Id).Join(dbContext.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => r.Name!).ToList());
+        dbContext.UserRoles.Where(ur => ur.UserId == u.Id).Join(dbContext.Roles, ur => ur.RoleId, r => r.Id, (ur, r) => r.Name!).ToList(),
+        dbContext.Employees.Where(e => e.UserId == u.Id).Select(e => e.Position).FirstOrDefault());
 
     public async Task<PagedResult<UserResponse>> GetListAsync(UserListRequest request, CancellationToken cancellationToken = default)
     {
@@ -39,6 +40,11 @@ public class UserService(AppDbContext dbContext, UserManager<ApplicationUser> us
         if (!string.IsNullOrWhiteSpace(request.Role))
         {
             query = query.Where(x => dbContext.UserRoles.Any(ur => ur.UserId == x.Id && dbContext.Roles.Any(r => r.Id == ur.RoleId && r.Name == request.Role)));
+        }
+
+        if (request.StaffOnly == true)
+        {
+            query = query.Where(x => dbContext.UserRoles.Any(ur => ur.UserId == x.Id && dbContext.Roles.Any(r => r.Id == ur.RoleId && r.Name != Roles.Gost)));
         }
 
         query = request.SortDesc ? query.OrderByDescending(x => x.LastName) : query.OrderBy(x => x.LastName);
@@ -151,6 +157,27 @@ public class UserService(AppDbContext dbContext, UserManager<ApplicationUser> us
             }
 
             await userManager.AddToRoleAsync(user, request.Role);
+        }
+
+        if (request.Position is not null)
+        {
+            var employee = await dbContext.Employees.FirstOrDefaultAsync(x => x.UserId == id, cancellationToken);
+            if (employee is null)
+            {
+                dbContext.Employees.Add(new Employee
+                {
+                    UserId = id,
+                    Position = request.Position,
+                    HireDate = DateOnly.FromDateTime(DateTime.UtcNow),
+                    IsActive = true,
+                });
+            }
+            else
+            {
+                employee.Position = request.Position;
+            }
+
+            await dbContext.SaveChangesAsync(cancellationToken);
         }
 
         return await GetByIdAsync(id, cancellationToken);

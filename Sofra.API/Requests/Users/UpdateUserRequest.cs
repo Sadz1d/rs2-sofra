@@ -8,4 +8,5 @@ public class UpdateUserRequest
     public int? CityId { get; set; }
     public string? Role { get; set; }
     public bool? IsActive { get; set; }
+    public string? Position { get; set; }
 }
