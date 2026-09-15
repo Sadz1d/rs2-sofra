@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'screens/dashboard/dashboard_screen.dart';
 import 'screens/error/not_found_screen.dart';
+import 'screens/inventory/inventory_screen.dart';
 import 'screens/kitchen/kitchen_screen.dart';
+import 'screens/menu/menu_screen.dart';
 import 'screens/orders/orders_screen.dart';
 import 'screens/reservations/reservations_screen.dart';
 import 'screens/shell/auth_gate.dart';
@@ -49,6 +51,8 @@ class SofraApp extends StatelessWidget {
       '/kitchen' => const KitchenScreen(),
       '/tables' => const TablesScreen(),
       '/reservations' => const ReservationsScreen(),
+      '/menu' => const MenuScreen(),
+      '/inventory' => const InventoryScreen(),
       _ => ComingSoonScreen(title: navItem.label),
     };
 
