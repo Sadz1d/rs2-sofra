@@ -31,6 +31,14 @@ public class ReviewService(AppDbContext dbContext) : IReviewService
             query = request.HasReply.Value ? query.Where(x => x.Reply != null) : query.Where(x => x.Reply == null);
         }
 
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            query = query.Where(x =>
+                x.User.FirstName.Contains(request.Search) ||
+                x.User.LastName.Contains(request.Search) ||
+                (x.Comment != null && x.Comment.Contains(request.Search)));
+        }
+
         query = request.SortDesc ? query.OrderBy(x => x.CreatedAt) : query.OrderByDescending(x => x.CreatedAt);
 
         return await query.Select(ProjectToResponse).ToPagedResultAsync(request, cancellationToken);
