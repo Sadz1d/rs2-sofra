@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../providers/notification_provider.dart';
+import '../../widgets/user_avatar.dart';
 
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   const AppTopBar({super.key, required this.title});
@@ -68,10 +69,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CircleAvatar(
-                  radius: 16,
-                  child: Text(user != null && user.firstName.isNotEmpty ? user.firstName[0] : '?'),
-                ),
+                UserAvatar(name: user?.fullName ?? '', imageUrl: user?.imageUrl),
                 const SizedBox(width: 8),
                 Text(user?.fullName ?? ''),
                 const Icon(Icons.arrow_drop_down),

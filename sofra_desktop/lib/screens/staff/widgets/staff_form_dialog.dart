@@ -95,11 +95,9 @@ class _StaffFormDialogState extends State<StaffFormDialog> {
     final position = _positionController.text.trim();
 
     try {
-      final int id;
       if (widget.existing != null) {
-        id = widget.existing!.id;
         await staffProvider.updateStaff(
-          id,
+          widget.existing!.id,
           firstName: firstName,
           lastName: lastName,
           phone: phone,
@@ -107,9 +105,11 @@ class _StaffFormDialogState extends State<StaffFormDialog> {
           role: _role,
           isActive: _isActive,
           position: position,
+          imageBytes: _pickedImageBytes,
+          imageFileName: _pickedImageName,
         );
       } else {
-        id = await staffProvider.createStaff(
+        await staffProvider.createStaff(
           username: _usernameController.text.trim(),
           email: _emailController.text.trim(),
           password: _passwordController.text,
@@ -119,11 +119,9 @@ class _StaffFormDialogState extends State<StaffFormDialog> {
           cityId: _cityId,
           role: _role,
           position: position,
+          imageBytes: _pickedImageBytes,
+          imageFileName: _pickedImageName,
         );
-      }
-
-      if (_pickedImageBytes != null) {
-        await staffProvider.uploadImage(id, _pickedImageBytes!, _pickedImageName!);
       }
 
       if (mounted) {

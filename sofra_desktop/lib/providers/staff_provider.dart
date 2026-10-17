@@ -51,6 +51,8 @@ class StaffProvider extends ChangeNotifier {
     int? cityId,
     required String role,
     required String position,
+    List<int>? imageBytes,
+    String? imageFileName,
   }) async {
     final json = await apiClient.post('/api/users', body: {
       'username': username,
@@ -63,8 +65,9 @@ class StaffProvider extends ChangeNotifier {
       'role': role,
       'position': position,
     }) as Map<String, dynamic>;
-    await loadStaff();
-    return json['id'] as int;
+    final id = json['id'] as int;
+    await _uploadImageAndReload(id, imageBytes, imageFileName);
+    return id;
   }
 
   Future<void> updateStaff(
@@ -76,6 +79,8 @@ class StaffProvider extends ChangeNotifier {
     required String role,
     required bool isActive,
     required String position,
+    List<int>? imageBytes,
+    String? imageFileName,
   }) async {
     await apiClient.put('/api/users/$id', body: {
       'firstName': firstName,
@@ -86,7 +91,7 @@ class StaffProvider extends ChangeNotifier {
       'isActive': isActive,
       'position': position,
     });
-    await loadStaff();
+    await _uploadImageAndReload(id, imageBytes, imageFileName);
   }
 
   Future<void> deactivateStaff(int id) async {
@@ -94,9 +99,21 @@ class StaffProvider extends ChangeNotifier {
     await loadStaff();
   }
 
-  Future<void> uploadImage(int id, List<int> fileBytes, String filename) async {
-    await apiClient.postMultipart('/api/users/$id/image', fileField: 'file', fileBytes: fileBytes, filename: filename);
-    await loadStaff();
+  /// Lista se osvjezava tek nakon uploada slike (i kad upload padne, jer je korisnik tada vec
+  /// kreiran/izmijenjen) - inace bi lista zadrzala verziju zapisa bez slike.
+  Future<void> _uploadImageAndReload(int id, List<int>? imageBytes, String? imageFileName) async {
+    try {
+      if (imageBytes != null && imageFileName != null) {
+        await apiClient.postMultipart(
+          '/api/users/$id/image',
+          fileField: 'file',
+          fileBytes: imageBytes,
+          filename: imageFileName,
+        );
+      }
+    } finally {
+      await loadStaff();
+    }
   }
 
   // --- Smjene ---

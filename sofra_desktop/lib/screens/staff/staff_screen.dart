@@ -12,6 +12,7 @@ import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/filter_bar.dart';
 import '../../widgets/loading_view.dart';
+import '../../widgets/user_avatar.dart';
 import 'widgets/shift_form_dialog.dart';
 import 'widgets/staff_form_dialog.dart';
 
@@ -242,7 +243,7 @@ class _EmployeesTable extends StatelessWidget {
       DataCell(Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircleAvatar(radius: 16, child: Text(_initials(member.fullName), style: const TextStyle(fontSize: 12))),
+          UserAvatar(name: member.fullName, imageUrl: member.imageUrl),
           const SizedBox(width: 10),
           Text(member.fullName),
         ],
@@ -288,12 +289,6 @@ class _EmployeesTable extends StatelessWidget {
     }
   }
 
-  String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
-    return (parts.first.substring(0, 1) + parts.last.substring(0, 1)).toUpperCase();
-  }
 }
 
 class _StatusPill extends StatelessWidget {
