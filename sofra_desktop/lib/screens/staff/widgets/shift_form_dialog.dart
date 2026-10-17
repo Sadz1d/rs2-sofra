@@ -6,6 +6,7 @@ import '../../../models/shift.dart';
 import '../../../providers/staff_provider.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/formatting.dart';
+import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/app_toast.dart';
 
 Future<void> showShiftFormDialog(
@@ -168,12 +169,12 @@ class _ShiftFormDialogState extends State<ShiftFormDialog> {
                     ),
                     child: Text(_generalError!, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
                   ),
-                DropdownButtonFormField<int>(
-                  initialValue: _userId,
-                  decoration: const InputDecoration(labelText: 'Zaposlenik *'),
-                  items: [
+                AppDropdown<int>(
+                  value: _userId,
+                  label: 'Zaposlenik *',
+                  options: [
                     for (final member in staffProvider.staff)
-                      DropdownMenuItem(value: member.id, child: Text(member.fullName)),
+                      DropdownOption(member.id, member.fullName),
                   ],
                   onChanged: (value) => setState(() => _userId = value),
                   validator: (value) => value == null ? 'Zaposlenik je obavezan.' : null,

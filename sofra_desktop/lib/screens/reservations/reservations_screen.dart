@@ -9,6 +9,7 @@ import '../../providers/reservations_provider.dart';
 import '../../providers/tables_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/formatting.dart';
+import '../../widgets/app_dropdown.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/filter_bar.dart';
@@ -165,13 +166,13 @@ class _StatusDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 180,
-      child: DropdownButtonFormField<ReservationStatus?>(
-        initialValue: value,
-        isDense: true,
-        decoration: const InputDecoration(labelText: 'Status'),
-        items: [
-          const DropdownMenuItem(value: null, child: Text('Svi')),
-          for (final status in ReservationStatus.values) DropdownMenuItem(value: status, child: Text(status.label)),
+      child: AppDropdown<ReservationStatus?>(
+        value: value,
+        dense: true,
+        label: 'Status',
+        options: [
+          DropdownOption(null, 'Svi'),
+          for (final status in ReservationStatus.values) DropdownOption(status, status.label),
         ],
         onChanged: (selected) => context.read<ReservationsProvider>().setFilters(
               status: selected,
@@ -192,13 +193,13 @@ class _ZoneDropdown extends StatelessWidget {
     final zones = context.watch<TablesProvider>().zones;
     return SizedBox(
       width: 180,
-      child: DropdownButtonFormField<int?>(
-        initialValue: value,
-        isDense: true,
-        decoration: const InputDecoration(labelText: 'Zona'),
-        items: [
-          const DropdownMenuItem(value: null, child: Text('Sve')),
-          for (final zone in zones) DropdownMenuItem(value: zone.id, child: Text(zone.name)),
+      child: AppDropdown<int?>(
+        value: value,
+        dense: true,
+        label: 'Zona',
+        options: [
+          DropdownOption(null, 'Sve'),
+          for (final zone in zones) DropdownOption(zone.id, zone.name),
         ],
         onChanged: (selected) => context.read<ReservationsProvider>().setFilters(
               zoneId: selected,

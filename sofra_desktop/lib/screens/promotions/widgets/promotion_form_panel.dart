@@ -6,6 +6,7 @@ import '../../../models/promotion.dart';
 import '../../../providers/menu_provider.dart';
 import '../../../providers/promotions_provider.dart';
 import '../../../utils/formatting.dart';
+import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/app_toast.dart';
 import '../../../widgets/form_error_text.dart';
 
@@ -211,10 +212,10 @@ class _PromotionFormPanelState extends State<PromotionFormPanel> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(
-                          child: DropdownButtonFormField<DiscountType>(
-                            initialValue: _discountType,
-                            decoration: const InputDecoration(labelText: 'Tip popusta *'),
-                            items: [for (final type in DiscountType.values) DropdownMenuItem(value: type, child: Text(type.label))],
+                          child: AppDropdown<DiscountType>(
+                            value: _discountType,
+                            label: 'Tip popusta *',
+                            options: [for (final type in DiscountType.values) DropdownOption(type, type.label)],
                             onChanged: (value) => setState(() => _discountType = value!),
                           ),
                         ),
@@ -235,20 +236,20 @@ class _PromotionFormPanelState extends State<PromotionFormPanel> {
                     ),
                     FormErrorText(errors: _fieldErrors?['Value']),
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<PromotionScope>(
-                      initialValue: _scope,
-                      decoration: const InputDecoration(labelText: 'Primjena na *'),
-                      items: [for (final scope in PromotionScope.values) DropdownMenuItem(value: scope, child: Text(scope.label))],
+                    AppDropdown<PromotionScope>(
+                      value: _scope,
+                      label: 'Primjena na *',
+                      options: [for (final scope in PromotionScope.values) DropdownOption(scope, scope.label)],
                       onChanged: (value) => setState(() => _scope = value!),
                     ),
                     if (_scope == PromotionScope.category) ...[
                       const SizedBox(height: 12),
-                      DropdownButtonFormField<int>(
-                        initialValue: _menuCategoryId,
-                        decoration: const InputDecoration(labelText: 'Kategorija *'),
-                        items: [
+                      AppDropdown<int>(
+                        value: _menuCategoryId,
+                        label: 'Kategorija *',
+                        options: [
                           for (final category in menuProvider.categories)
-                            DropdownMenuItem(value: category.id, child: Text(category.name)),
+                            DropdownOption(category.id, category.name),
                         ],
                         onChanged: (value) => setState(() => _menuCategoryId = value),
                         validator: (value) => value == null ? 'Kategorija je obavezna za ovaj opseg.' : null,

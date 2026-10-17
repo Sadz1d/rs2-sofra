@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../models/api_exception.dart';
 import '../../../models/dining_table.dart';
 import '../../../providers/tables_provider.dart';
+import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/app_toast.dart';
 import '../../../widgets/form_error_text.dart';
 
@@ -90,35 +91,35 @@ class _TableFormDialogState extends State<TableFormDialog> {
                 ),
                 FormErrorText(errors: _fieldErrors?['Capacity']),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<int>(
-                  initialValue: _zoneId,
-                  decoration: const InputDecoration(labelText: 'Zona'),
-                  items: [
-                    for (final zone in tablesProvider.zones) DropdownMenuItem(value: zone.id, child: Text(zone.name)),
+                AppDropdown<int>(
+                  value: _zoneId,
+                  label: 'Zona',
+                  options: [
+                    for (final zone in tablesProvider.zones) DropdownOption(zone.id, zone.name),
                   ],
                   onChanged: (value) => setState(() => _zoneId = value),
                   validator: (value) => value == null ? 'Zona je obavezna.' : null,
                 ),
                 FormErrorText(errors: _fieldErrors?['ZoneId']),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<int>(
-                  initialValue: _tableTypeId,
-                  decoration: const InputDecoration(labelText: 'Tip stola'),
-                  items: [
-                    for (final type in tablesProvider.tableTypes) DropdownMenuItem(value: type.id, child: Text(type.name)),
+                AppDropdown<int>(
+                  value: _tableTypeId,
+                  label: 'Tip stola',
+                  options: [
+                    for (final type in tablesProvider.tableTypes) DropdownOption(type.id, type.name),
                   ],
                   onChanged: (value) => setState(() => _tableTypeId = value),
                   validator: (value) => value == null ? 'Tip stola je obavezan.' : null,
                 ),
                 FormErrorText(errors: _fieldErrors?['TableTypeId']),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<int?>(
-                  initialValue: _waiterId,
-                  decoration: const InputDecoration(labelText: 'Dodijeljeni konobar'),
-                  items: [
-                    const DropdownMenuItem(value: null, child: Text('Bez konobara')),
+                AppDropdown<int?>(
+                  value: _waiterId,
+                  label: 'Dodijeljeni konobar',
+                  options: [
+                    DropdownOption(null, 'Bez konobara'),
                     for (final waiter in tablesProvider.konobarOptions)
-                      DropdownMenuItem(value: waiter.id, child: Text(waiter.fullName)),
+                      DropdownOption(waiter.id, waiter.fullName),
                   ],
                   onChanged: (value) => setState(() => _waiterId = value),
                 ),

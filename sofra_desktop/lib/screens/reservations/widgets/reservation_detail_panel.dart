@@ -8,6 +8,7 @@ import '../../../providers/reservations_provider.dart';
 import '../../../providers/tables_provider.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/formatting.dart';
+import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/app_toast.dart';
 import '../../../widgets/confirm_dialog.dart';
 import '../../../widgets/error_view.dart';
@@ -153,14 +154,14 @@ class _TableAssignment extends StatelessWidget {
       );
     }
 
-    return DropdownButtonFormField<int?>(
-      initialValue: reservation.diningTableId,
-      isDense: true,
-      decoration: const InputDecoration(labelText: 'Dodijeljeni sto'),
-      items: [
-        const DropdownMenuItem(value: null, child: Text('Bez dodijeljenog stola')),
+    return AppDropdown<int?>(
+      value: reservation.diningTableId,
+      dense: true,
+      label: 'Dodijeljeni sto',
+      options: [
+        DropdownOption(null, 'Bez dodijeljenog stola'),
         for (final table in zoneTables)
-          DropdownMenuItem(value: table.id, child: Text('Sto ${table.number} (${table.capacity} os.)')),
+          DropdownOption(table.id, 'Sto ${table.number} (${table.capacity} os.)'),
       ],
       onChanged: (tableId) async {
         if (tableId == null) return;

@@ -10,6 +10,7 @@ import '../../../models/api_exception.dart';
 import '../../../models/staff_member.dart';
 import '../../../providers/staff_provider.dart';
 import '../../../utils/image_url.dart';
+import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/app_toast.dart';
 import '../../../widgets/form_error_text.dart';
 
@@ -238,12 +239,12 @@ class _StaffFormDialogState extends State<StaffFormDialog> {
                 ),
                 FormErrorText(errors: _fieldErrors?['Phone']),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<int?>(
-                  initialValue: _cityId,
-                  decoration: const InputDecoration(labelText: 'Grad'),
-                  items: [
-                    const DropdownMenuItem(value: null, child: Text('Nije odabran')),
-                    for (final city in staffProvider.cities) DropdownMenuItem(value: city.id, child: Text(city.name)),
+                AppDropdown<int?>(
+                  value: _cityId,
+                  label: 'Grad',
+                  options: [
+                    DropdownOption(null, 'Nije odabran'),
+                    for (final city in staffProvider.cities) DropdownOption(city.id, city.name),
                   ],
                   onChanged: (value) => setState(() => _cityId = value),
                 ),
@@ -252,10 +253,10 @@ class _StaffFormDialogState extends State<StaffFormDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _role,
-                        decoration: const InputDecoration(labelText: 'Uloga *'),
-                        items: [for (final role in _staffRoles) DropdownMenuItem(value: role, child: Text(role))],
+                      child: AppDropdown<String>(
+                        value: _role,
+                        label: 'Uloga *',
+                        options: [for (final role in _staffRoles) DropdownOption(role, role)],
                         onChanged: (value) => setState(() => _role = value!),
                       ),
                     ),

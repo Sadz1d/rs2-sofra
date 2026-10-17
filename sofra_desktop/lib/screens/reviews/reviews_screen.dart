@@ -7,6 +7,7 @@ import '../../models/review.dart';
 import '../../providers/reviews_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/formatting.dart';
+import '../../widgets/app_dropdown.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_view.dart';
@@ -284,13 +285,13 @@ class _MenuItemDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 200,
-      child: DropdownButtonFormField<int?>(
-        initialValue: value,
-        isDense: true,
-        decoration: const InputDecoration(labelText: 'Jelo'),
-        items: [
-          const DropdownMenuItem(value: null, child: Text('Sva')),
-          for (final option in options) DropdownMenuItem(value: option.id, child: Text(option.name)),
+      child: AppDropdown<int?>(
+        value: value,
+        dense: true,
+        label: 'Jelo',
+        options: [
+          DropdownOption(null, 'Sva'),
+          for (final option in options) DropdownOption(option.id, option.name),
         ],
         onChanged: (selected) => context.read<ReviewsProvider>().setFilters(menuItemId: selected, clearMenuItem: selected == null),
       ),
@@ -307,13 +308,13 @@ class _RatingDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 140,
-      child: DropdownButtonFormField<int?>(
-        initialValue: value,
-        isDense: true,
-        decoration: const InputDecoration(labelText: 'Ocjena'),
-        items: [
-          const DropdownMenuItem(value: null, child: Text('Sve')),
-          for (var i = 5; i >= 1; i--) DropdownMenuItem(value: i, child: Text('$i ★')),
+      child: AppDropdown<int?>(
+        value: value,
+        dense: true,
+        label: 'Ocjena',
+        options: [
+          DropdownOption(null, 'Sve'),
+          for (var i = 5; i >= 1; i--) DropdownOption(i, '$i ★'),
         ],
         onChanged: (selected) => context.read<ReviewsProvider>().setFilters(rating: selected, clearRating: selected == null),
       ),

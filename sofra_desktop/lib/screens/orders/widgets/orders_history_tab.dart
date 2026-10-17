@@ -7,6 +7,7 @@ import '../../../models/order_type.dart';
 import '../../../providers/orders_provider.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/formatting.dart';
+import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/empty_view.dart';
 import '../../../widgets/error_view.dart';
 import '../../../widgets/filter_bar.dart';
@@ -146,13 +147,13 @@ class _StatusDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 180,
-      child: DropdownButtonFormField<OrderStatus?>(
-        initialValue: value,
-        isDense: true,
-        decoration: const InputDecoration(labelText: 'Status'),
-        items: [
-          const DropdownMenuItem(value: null, child: Text('Svi')),
-          for (final status in OrderStatus.values) DropdownMenuItem(value: status, child: Text(status.label)),
+      child: AppDropdown<OrderStatus?>(
+        value: value,
+        dense: true,
+        label: 'Status',
+        options: [
+          DropdownOption(null, 'Svi'),
+          for (final status in OrderStatus.values) DropdownOption(status, status.label),
         ],
         onChanged: (selected) => context.read<OrdersProvider>().setHistoryFilters(
               status: selected,
@@ -172,13 +173,13 @@ class _TypeDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 160,
-      child: DropdownButtonFormField<OrderType?>(
-        initialValue: value,
-        isDense: true,
-        decoration: const InputDecoration(labelText: 'Tip'),
-        items: [
-          const DropdownMenuItem(value: null, child: Text('Svi')),
-          for (final type in OrderType.values) DropdownMenuItem(value: type, child: Text(type.label)),
+      child: AppDropdown<OrderType?>(
+        value: value,
+        dense: true,
+        label: 'Tip',
+        options: [
+          DropdownOption(null, 'Svi'),
+          for (final type in OrderType.values) DropdownOption(type, type.label),
         ],
         onChanged: (selected) => context.read<OrdersProvider>().setHistoryFilters(
               type: selected,

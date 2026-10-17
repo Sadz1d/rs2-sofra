@@ -7,6 +7,7 @@ import '../../providers/news_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/formatting.dart';
 import '../../utils/image_url.dart';
+import '../../widgets/app_dropdown.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_view.dart';
@@ -92,16 +93,16 @@ class _NewsScreenState extends State<NewsScreen> {
                   extraFilters: [
                     SizedBox(
                       width: 160,
-                      child: DropdownButtonFormField<NewsStatus?>(
-                        initialValue: _statusFilter,
-                        isDense: true,
-                        decoration: const InputDecoration(labelText: 'Status'),
-                        items: const [
-                          DropdownMenuItem(value: null, child: Text('Sve')),
-                          DropdownMenuItem(value: NewsStatus.published, child: Text('Objavljeno')),
-                          DropdownMenuItem(value: NewsStatus.scheduled, child: Text('Zakazano')),
-                          DropdownMenuItem(value: NewsStatus.draft, child: Text('Nacrt')),
-                          DropdownMenuItem(value: NewsStatus.expired, child: Text('Isteklo')),
+                      child: AppDropdown<NewsStatus?>(
+                        value: _statusFilter,
+                        dense: true,
+                        label: 'Status',
+                        options: const [
+                          DropdownOption(null, 'Sve'),
+                          DropdownOption(NewsStatus.published, 'Objavljeno'),
+                          DropdownOption(NewsStatus.scheduled, 'Zakazano'),
+                          DropdownOption(NewsStatus.draft, 'Nacrt'),
+                          DropdownOption(NewsStatus.expired, 'Isteklo'),
                         ],
                         onChanged: (value) => setState(() => _statusFilter = value),
                       ),

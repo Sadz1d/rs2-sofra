@@ -10,6 +10,7 @@ import '../../../providers/reservations_provider.dart';
 import '../../../providers/tables_provider.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/formatting.dart';
+import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/app_toast.dart';
 import '../../../widgets/form_error_text.dart';
 
@@ -174,10 +175,10 @@ class _NewReservationDialogState extends State<NewReservationDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: DropdownButtonFormField<int>(
-                        initialValue: _zoneId,
-                        decoration: const InputDecoration(labelText: 'Zona'),
-                        items: [for (final zone in zones) DropdownMenuItem(value: zone.id, child: Text(zone.name))],
+                      child: AppDropdown<int>(
+                        value: _zoneId,
+                        label: 'Zona',
+                        options: [for (final zone in zones) DropdownOption(zone.id, zone.name)],
                         onChanged: (value) {
                           setState(() => _zoneId = value);
                           _resetSlots();
@@ -213,12 +214,12 @@ class _NewReservationDialogState extends State<NewReservationDialog> {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: DropdownButtonFormField<int>(
-                        initialValue: _durationMinutes,
-                        decoration: const InputDecoration(labelText: 'Trajanje'),
-                        items: [
+                      child: AppDropdown<int>(
+                        value: _durationMinutes,
+                        label: 'Trajanje',
+                        options: [
                           for (final minutes in _durationOptions)
-                            DropdownMenuItem(value: minutes, child: Text('$minutes min')),
+                            DropdownOption(minutes, '$minutes min'),
                         ],
                         onChanged: (value) {
                           if (value == null) return;

@@ -6,6 +6,7 @@ import '../../models/promotion.dart';
 import '../../providers/promotions_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/formatting.dart';
+import '../../widgets/app_dropdown.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_view.dart';
@@ -104,29 +105,29 @@ class _PromotionsScreenState extends State<PromotionsScreen> {
                   extraFilters: [
                     SizedBox(
                       width: 150,
-                      child: DropdownButtonFormField<_StatusFilter?>(
-                        initialValue: _statusFilter,
-                        isDense: true,
-                        decoration: const InputDecoration(labelText: 'Status'),
-                        items: const [
-                          DropdownMenuItem(value: null, child: Text('Svi')),
-                          DropdownMenuItem(value: _StatusFilter.active, child: Text('Aktivne')),
-                          DropdownMenuItem(value: _StatusFilter.scheduled, child: Text('Zakazane')),
-                          DropdownMenuItem(value: _StatusFilter.expired, child: Text('Istekle')),
-                          DropdownMenuItem(value: _StatusFilter.inactive, child: Text('Neaktivne')),
+                      child: AppDropdown<_StatusFilter?>(
+                        value: _statusFilter,
+                        dense: true,
+                        label: 'Status',
+                        options: const [
+                          DropdownOption(null, 'Svi'),
+                          DropdownOption(_StatusFilter.active, 'Aktivne'),
+                          DropdownOption(_StatusFilter.scheduled, 'Zakazane'),
+                          DropdownOption(_StatusFilter.expired, 'Istekle'),
+                          DropdownOption(_StatusFilter.inactive, 'Neaktivne'),
                         ],
                         onChanged: (value) => setState(() => _statusFilter = value),
                       ),
                     ),
                     SizedBox(
                       width: 170,
-                      child: DropdownButtonFormField<PromotionScope?>(
-                        initialValue: _scopeFilter,
-                        isDense: true,
-                        decoration: const InputDecoration(labelText: 'Opseg'),
-                        items: [
-                          const DropdownMenuItem(value: null, child: Text('Svi')),
-                          for (final scope in PromotionScope.values) DropdownMenuItem(value: scope, child: Text(scope.label)),
+                      child: AppDropdown<PromotionScope?>(
+                        value: _scopeFilter,
+                        dense: true,
+                        label: 'Opseg',
+                        options: [
+                          DropdownOption(null, 'Svi'),
+                          for (final scope in PromotionScope.values) DropdownOption(scope, scope.label),
                         ],
                         onChanged: (value) => setState(() => _scopeFilter = value),
                       ),

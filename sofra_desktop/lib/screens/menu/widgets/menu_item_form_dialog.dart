@@ -11,6 +11,7 @@ import '../../../models/menu_item.dart';
 import '../../../models/serving_period.dart';
 import '../../../providers/menu_provider.dart';
 import '../../../utils/image_url.dart';
+import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/app_toast.dart';
 import '../../../widgets/form_error_text.dart';
 
@@ -235,12 +236,12 @@ class _MenuItemFormDialogState extends State<MenuItemFormDialog> {
                   children: [
                     Expanded(
                       flex: 2,
-                      child: DropdownButtonFormField<int>(
-                        initialValue: _categoryId,
-                        decoration: const InputDecoration(labelText: 'Kategorija *'),
-                        items: [
+                      child: AppDropdown<int>(
+                        value: _categoryId,
+                        label: 'Kategorija *',
+                        options: [
                           for (final category in menuProvider.categories)
-                            DropdownMenuItem(value: category.id, child: Text(category.name)),
+                            DropdownOption(category.id, category.name),
                         ],
                         onChanged: (value) => setState(() => _categoryId = value),
                         validator: (value) => value == null ? 'Kategorija je obavezna.' : null,
@@ -454,12 +455,12 @@ class _IngredientRowWidget extends StatelessWidget {
         children: [
           Expanded(
             flex: 3,
-            child: DropdownButtonFormField<int>(
-              initialValue: row.inventoryItemId,
-              isDense: true,
-              decoration: const InputDecoration(labelText: 'Namirnica'),
-              items: [
-                for (final option in options) DropdownMenuItem(value: option.id, child: Text(option.name)),
+            child: AppDropdown<int>(
+              value: row.inventoryItemId,
+              dense: true,
+              label: 'Namirnica',
+              options: [
+                for (final option in options) DropdownOption(option.id, option.name),
               ],
               onChanged: onChanged,
             ),

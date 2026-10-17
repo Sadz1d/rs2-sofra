@@ -8,6 +8,7 @@ import '../../models/zone.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/tables_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/app_dropdown.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
@@ -83,13 +84,13 @@ class _TablesScreenState extends State<TablesScreen> {
                     const _Legend(),
                     SizedBox(
                       width: 200,
-                      child: DropdownButtonFormField<String?>(
-                        initialValue: _waiterFilter,
-                        isDense: true,
-                        decoration: const InputDecoration(labelText: 'Konobar'),
-                        items: [
-                          const DropdownMenuItem(value: null, child: Text('Svi')),
-                          for (final name in waiterNames) DropdownMenuItem(value: name, child: Text(name)),
+                      child: AppDropdown<String?>(
+                        value: _waiterFilter,
+                        dense: true,
+                        label: 'Konobar',
+                        options: [
+                          DropdownOption(null, 'Svi'),
+                          for (final name in waiterNames) DropdownOption(name, name),
                         ],
                         onChanged: (value) => setState(() => _waiterFilter = value),
                       ),
@@ -194,13 +195,12 @@ class _Legend extends StatelessWidget {
     final occupied = tables.where((t) => t.status == TableStatus.occupied).length;
     final reserved = tables.where((t) => t.status == TableStatus.reserved).length;
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    return Wrap(
+      spacing: 12,
+      runSpacing: 4,
       children: [
         _LegendDot(color: AppColors.success, label: 'Slobodan $free'),
-        const SizedBox(width: 12),
         _LegendDot(color: AppColors.danger, label: 'Zauzet $occupied'),
-        const SizedBox(width: 12),
         _LegendDot(color: Colors.amber.shade800, label: 'Rezervisan $reserved'),
       ],
     );

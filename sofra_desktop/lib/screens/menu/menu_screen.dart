@@ -9,6 +9,7 @@ import '../../providers/menu_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/formatting.dart';
 import '../../utils/image_url.dart';
+import '../../widgets/app_dropdown.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
@@ -233,13 +234,13 @@ class _CategoryDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 160,
-      child: DropdownButtonFormField<int?>(
-        initialValue: value,
-        isDense: true,
-        decoration: const InputDecoration(labelText: 'Kategorija'),
-        items: [
-          const DropdownMenuItem(value: null, child: Text('Sve')),
-          for (final category in categories) DropdownMenuItem(value: category.id, child: Text(category.name)),
+      child: AppDropdown<int?>(
+        value: value,
+        dense: true,
+        label: 'Kategorija',
+        options: [
+          DropdownOption(null, 'Sve'),
+          for (final category in categories) DropdownOption(category.id, category.name),
         ],
         onChanged: (selected) => context.read<MenuProvider>().setFilters(categoryId: selected, clearCategory: selected == null),
       ),
@@ -256,14 +257,14 @@ class _AvailabilityDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 150,
-      child: DropdownButtonFormField<bool?>(
-        initialValue: value,
-        isDense: true,
-        decoration: const InputDecoration(labelText: 'Dostupnost'),
-        items: const [
-          DropdownMenuItem(value: null, child: Text('Sve')),
-          DropdownMenuItem(value: true, child: Text('Dostupno')),
-          DropdownMenuItem(value: false, child: Text('Nedostupno')),
+      child: AppDropdown<bool?>(
+        value: value,
+        dense: true,
+        label: 'Dostupnost',
+        options: const [
+          DropdownOption(null, 'Sve'),
+          DropdownOption(true, 'Dostupno'),
+          DropdownOption(false, 'Nedostupno'),
         ],
         onChanged: (selected) => context.read<MenuProvider>().setFilters(isAvailable: selected, clearAvailable: selected == null),
       ),
@@ -280,13 +281,13 @@ class _ServingPeriodDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 150,
-      child: DropdownButtonFormField<ServingPeriod?>(
-        initialValue: value,
-        isDense: true,
-        decoration: const InputDecoration(labelText: 'Period'),
-        items: [
-          const DropdownMenuItem(value: null, child: Text('Svi')),
-          for (final period in ServingPeriod.values) DropdownMenuItem(value: period, child: Text(period.label)),
+      child: AppDropdown<ServingPeriod?>(
+        value: value,
+        dense: true,
+        label: 'Period',
+        options: [
+          DropdownOption(null, 'Svi'),
+          for (final period in ServingPeriod.values) DropdownOption(period, period.label),
         ],
         onChanged: (selected) =>
             context.read<MenuProvider>().setFilters(servingPeriod: selected, clearServingPeriod: selected == null),
@@ -305,13 +306,13 @@ class _AllergenDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 180,
-      child: DropdownButtonFormField<int?>(
-        initialValue: value,
-        isDense: true,
-        decoration: const InputDecoration(labelText: 'Bez alergena'),
-        items: [
-          const DropdownMenuItem(value: null, child: Text('Svi')),
-          for (final allergen in allergens) DropdownMenuItem(value: allergen.id, child: Text(allergen.name)),
+      child: AppDropdown<int?>(
+        value: value,
+        dense: true,
+        label: 'Bez alergena',
+        options: [
+          DropdownOption(null, 'Svi'),
+          for (final allergen in allergens) DropdownOption(allergen.id, allergen.name),
         ],
         onChanged: (selected) => context.read<MenuProvider>().setFilters(allergenId: selected, clearAllergen: selected == null),
       ),
@@ -329,13 +330,13 @@ class _DietaryTagDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: 160,
-      child: DropdownButtonFormField<int?>(
-        initialValue: value,
-        isDense: true,
-        decoration: const InputDecoration(labelText: 'Oznaka'),
-        items: [
-          const DropdownMenuItem(value: null, child: Text('Sve')),
-          for (final tag in tags) DropdownMenuItem(value: tag.id, child: Text(tag.name)),
+      child: AppDropdown<int?>(
+        value: value,
+        dense: true,
+        label: 'Oznaka',
+        options: [
+          DropdownOption(null, 'Sve'),
+          for (final tag in tags) DropdownOption(tag.id, tag.name),
         ],
         onChanged: (selected) => context.read<MenuProvider>().setFilters(dietaryTagId: selected, clearDietaryTag: selected == null),
       ),

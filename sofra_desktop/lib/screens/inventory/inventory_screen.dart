@@ -8,6 +8,7 @@ import '../../models/inventory_transaction.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/inventory_provider.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/app_dropdown.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_view.dart';
@@ -74,14 +75,14 @@ class _InventoryScreenState extends State<InventoryScreen> {
             extraFilters: [
               SizedBox(
                 width: 170,
-                child: DropdownButtonFormField<int?>(
-                  initialValue: _categoryFilter,
-                  isDense: true,
-                  decoration: const InputDecoration(labelText: 'Kategorija'),
-                  items: [
-                    const DropdownMenuItem(value: null, child: Text('Sve')),
+                child: AppDropdown<int?>(
+                  value: _categoryFilter,
+                  dense: true,
+                  label: 'Kategorija',
+                  options: [
+                    DropdownOption(null, 'Sve'),
                     for (final category in inventory.categories)
-                      DropdownMenuItem(value: category.id, child: Text(category.name)),
+                      DropdownOption(category.id, category.name),
                   ],
                   onChanged: (value) => setState(() => _categoryFilter = value),
                 ),

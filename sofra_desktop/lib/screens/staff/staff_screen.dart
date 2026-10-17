@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../constants/roles.dart';
 import '../../models/shift.dart';
 import '../../models/staff_member.dart';
 import '../../providers/staff_provider.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/formatting.dart';
+import '../../widgets/app_dropdown.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_view.dart';
@@ -168,29 +170,29 @@ class _EmployeesTab extends StatelessWidget {
           extraFilters: [
             SizedBox(
               width: 150,
-              child: DropdownButtonFormField<String?>(
-                initialValue: roleFilter,
-                isDense: true,
-                decoration: const InputDecoration(labelText: 'Uloga'),
-                items: const [
-                  DropdownMenuItem(value: null, child: Text('Sve')),
-                  DropdownMenuItem(value: 'Admin', child: Text('Admin')),
-                  DropdownMenuItem(value: 'Konobar', child: Text('Konobar')),
-                  DropdownMenuItem(value: 'Kuhar', child: Text('Kuhar')),
+              child: AppDropdown<String?>(
+                label: 'Uloga',
+                dense: true,
+                value: roleFilter,
+                options: const [
+                  DropdownOption(null, 'Sve'),
+                  DropdownOption(Roles.admin, Roles.admin),
+                  DropdownOption(Roles.konobar, Roles.konobar),
+                  DropdownOption(Roles.kuhar, Roles.kuhar),
                 ],
                 onChanged: onRoleChanged,
               ),
             ),
             SizedBox(
               width: 150,
-              child: DropdownButtonFormField<bool?>(
-                initialValue: isActiveFilter,
-                isDense: true,
-                decoration: const InputDecoration(labelText: 'Status'),
-                items: const [
-                  DropdownMenuItem(value: null, child: Text('Svi')),
-                  DropdownMenuItem(value: true, child: Text('Aktivan')),
-                  DropdownMenuItem(value: false, child: Text('Neaktivan')),
+              child: AppDropdown<bool?>(
+                label: 'Status',
+                dense: true,
+                value: isActiveFilter,
+                options: const [
+                  DropdownOption(null, 'Svi'),
+                  DropdownOption(true, 'Aktivan'),
+                  DropdownOption(false, 'Neaktivan'),
                 ],
                 onChanged: onActiveChanged,
               ),

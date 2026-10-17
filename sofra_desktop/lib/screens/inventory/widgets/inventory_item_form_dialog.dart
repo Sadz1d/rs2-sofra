@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../models/api_exception.dart';
 import '../../../models/inventory_item.dart';
 import '../../../providers/inventory_provider.dart';
+import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/app_toast.dart';
 import '../../../widgets/form_error_text.dart';
 
@@ -130,24 +131,24 @@ class _InventoryItemFormDialogState extends State<InventoryItemFormDialog> {
                 ),
                 FormErrorText(errors: _fieldErrors?['Name']),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<int>(
-                  initialValue: _categoryId,
-                  decoration: const InputDecoration(labelText: 'Kategorija namirnice *'),
-                  items: [
+                AppDropdown<int>(
+                  value: _categoryId,
+                  label: 'Kategorija namirnice *',
+                  options: [
                     for (final category in inventoryProvider.categories)
-                      DropdownMenuItem(value: category.id, child: Text(category.name)),
+                      DropdownOption(category.id, category.name),
                   ],
                   onChanged: (value) => setState(() => _categoryId = value),
                   validator: (value) => value == null ? 'Kategorija je obavezna.' : null,
                 ),
                 FormErrorText(errors: _fieldErrors?['InventoryCategoryId']),
                 const SizedBox(height: 12),
-                DropdownButtonFormField<int>(
-                  initialValue: _unitId,
-                  decoration: const InputDecoration(labelText: 'Jedinica mjere *'),
-                  items: [
+                AppDropdown<int>(
+                  value: _unitId,
+                  label: 'Jedinica mjere *',
+                  options: [
                     for (final unit in inventoryProvider.units)
-                      DropdownMenuItem(value: unit.id, child: Text('${unit.name} (${unit.abbreviation})')),
+                      DropdownOption(unit.id, '${unit.name} (${unit.abbreviation})'),
                   ],
                   onChanged: (value) => setState(() => _unitId = value),
                   validator: (value) => value == null ? 'Jedinica mjere je obavezna.' : null,
