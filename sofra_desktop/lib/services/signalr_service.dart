@@ -21,7 +21,7 @@ class SignalRService {
   Stream<NotificationMessage> get notifications => _notificationsController.stream;
 
   final _rawEventsController = StreamController<SignalREvent>.broadcast();
-  /// Sirovi tok sa oba huba - koristi ga privremeni ekran koji dokazuje da veza radi.
+  /// Sirovi tok sa oba huba - provideri se pretplacuju na njega i filtriraju po metodi.
   Stream<SignalREvent> get rawEvents => _rawEventsController.stream;
 
   static const _orderHubMethods = [

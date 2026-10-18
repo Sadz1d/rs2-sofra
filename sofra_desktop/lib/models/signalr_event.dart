@@ -1,4 +1,4 @@
-/// Sirov dogadjaj sa bilo kojeg huba, koristi ga privremeni ekran koji dokazuje da SignalR radi.
+/// Sirov dogadjaj sa bilo kojeg huba - provideri (narudzbe, rezervacije, stolovi) filtriraju ga po hubu i metodi.
 class SignalREvent {
   SignalREvent({required this.hub, required this.method, required this.data})
       : receivedAt = DateTime.now();

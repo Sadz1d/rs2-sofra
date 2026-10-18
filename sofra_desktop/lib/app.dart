@@ -16,7 +16,6 @@ import 'screens/shell/auth_gate.dart';
 import 'screens/statistics/statistics_screen.dart';
 import 'screens/staff/staff_screen.dart';
 import 'screens/tables/tables_screen.dart';
-import 'screens/shell/coming_soon_screen.dart';
 import 'theme/app_theme.dart';
 import 'utils/nav_items.dart';
 
@@ -67,7 +66,7 @@ class SofraApp extends StatelessWidget {
       '/reports' => const ReportsScreen(),
       '/statistics' => const StatisticsScreen(),
       '/lookups' => const LookupsScreen(),
-      _ => ComingSoonScreen(title: navItem.label),
+      _ => const NotFoundScreen(),
     };
 
     return MaterialPageRoute(

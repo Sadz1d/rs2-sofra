@@ -17,7 +17,6 @@ class NavItem {
 }
 
 /// Stavke sidebara - vidljivost svake se odredjuje prema ulozi prijavljenog korisnika.
-/// Rute osim '/' za sada vode na privremeni "uskoro dostupno" ekran dok se moduli ne izgrade.
 const List<NavItem> kNavItems = [
   NavItem(
     label: 'Početna',
