@@ -9,9 +9,11 @@ import 'screens/auth/register_screen.dart';
 import 'screens/auth/reset_password_screen.dart';
 import 'screens/cart/cart_screen.dart';
 import 'screens/cart/select_table_screen.dart';
+import 'screens/checkout/payment_screen.dart';
 import 'screens/favorites/favorites_screen.dart';
 import 'screens/menu/menu_item_detail_screen.dart';
 import 'screens/notifications/notifications_screen.dart';
+import 'screens/orders/order_tracking_screen.dart';
 import 'screens/shell/auth_gate.dart';
 import 'theme/app_theme.dart';
 import 'utils/routes.dart';
@@ -72,6 +74,8 @@ class _SofraAppState extends State<SofraApp> {
       AppRoutes.favorites => const FavoritesScreen(),
       AppRoutes.cart => const CartScreen(),
       AppRoutes.selectTable => const SelectTableScreen(),
+      AppRoutes.checkout => PaymentScreen(orderId: arguments as int?),
+      AppRoutes.orderTracking => OrderTrackingScreen(orderId: arguments as int),
       _ => AuthGate(initialTab: arguments is MainTab ? arguments : MainTab.home),
     };
     return MaterialPageRoute(builder: (_) => screen, settings: settings);

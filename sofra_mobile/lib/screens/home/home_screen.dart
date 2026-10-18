@@ -83,7 +83,10 @@ class _HomeView extends StatelessWidget {
             for (final order in home.activeOrders.items!)
               Padding(
                 padding: sidePadding.copyWith(bottom: AppSpacing.gap),
-                child: ActiveOrderCard(order: order),
+                child: ActiveOrderCard(
+                  order: order,
+                  onTap: () => Navigator.of(context).pushNamed(AppRoutes.orderTracking, arguments: order.id),
+                ),
               ),
           ],
           if (home.promotions.items?.isNotEmpty ?? false) ...[
