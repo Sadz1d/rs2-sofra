@@ -9,6 +9,7 @@ import '../../utils/validators.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/form_message.dart';
+import '../../widgets/submit_button.dart';
 import 'auth_layout.dart';
 
 /// Prvi korak reseta lozinke: unos e-maila. Server uvijek odgovara isto (ne otkriva koji su e-mailovi registrovani),

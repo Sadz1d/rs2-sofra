@@ -7,6 +7,7 @@ import '../../utils/form_submit_mixin.dart';
 import '../../utils/validators.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/form_message.dart';
+import '../../widgets/submit_button.dart';
 import 'auth_layout.dart';
 
 /// Registracija gosta. Uloga se ne salje - server svakog novog korisnika upisuje kao Gost. Po uspjehu je korisnik

@@ -7,7 +7,7 @@ import '../../utils/form_submit_mixin.dart';
 import '../../utils/validators.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/form_message.dart';
-import 'auth_layout.dart';
+import '../../widgets/submit_button.dart';
 
 /// Promjena lozinke prijavljenog gosta. Server opoziva sve sesije, pa nakon uspjeha korisnik zavrsava na prijavi
 /// (AuthProvider.changePassword), a korijenski ekran zatvara ovaj.

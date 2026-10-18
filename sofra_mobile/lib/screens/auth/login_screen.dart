@@ -8,6 +8,7 @@ import '../../utils/routes.dart';
 import '../../utils/validators.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/form_message.dart';
+import '../../widgets/submit_button.dart';
 import 'auth_layout.dart';
 
 class LoginScreen extends StatefulWidget {

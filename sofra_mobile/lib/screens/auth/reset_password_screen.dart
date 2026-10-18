@@ -10,6 +10,7 @@ import '../../utils/validators.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/form_message.dart';
+import '../../widgets/submit_button.dart';
 import 'auth_layout.dart';
 
 /// Drugi korak reseta lozinke: kod iz e-maila i nova lozinka. Nevazeci ili istekao kod server vraca kao poruku
