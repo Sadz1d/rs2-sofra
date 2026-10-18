@@ -13,6 +13,7 @@ import 'providers/promotions_provider.dart';
 import 'providers/reports_provider.dart';
 import 'providers/reservations_provider.dart';
 import 'providers/reviews_provider.dart';
+import 'providers/statistics_provider.dart';
 import 'providers/staff_provider.dart';
 import 'providers/tables_provider.dart';
 import 'services/api_client.dart';
@@ -59,6 +60,7 @@ void main() {
   final promotionsProvider = PromotionsProvider(apiClient: apiClient);
   final newsProvider = NewsProvider(apiClient: apiClient);
   final reportsProvider = ReportsProvider(apiClient: apiClient);
+  final statisticsProvider = StatisticsProvider(apiClient: apiClient);
 
   authProvider.bootstrap();
 
@@ -80,6 +82,7 @@ void main() {
         ChangeNotifierProvider<PromotionsProvider>.value(value: promotionsProvider),
         ChangeNotifierProvider<NewsProvider>.value(value: newsProvider),
         ChangeNotifierProvider<ReportsProvider>.value(value: reportsProvider),
+        ChangeNotifierProvider<StatisticsProvider>.value(value: statisticsProvider),
       ],
       child: const SofraApp(),
     ),
