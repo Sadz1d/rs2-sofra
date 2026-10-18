@@ -17,7 +17,7 @@ public class LowStockDetectedConsumer(
     : EventConsumerBase<LowStockDetectedEvent>(connectionService, rabbitOptions, scopeFactory, logger, "sofra.low-stock-detected", EventRoutingKeys.LowStockDetected)
 {
     // Nema e-mail sablon za ovaj dogadjaj (nije trazen) - samo interna notifikacija za sve Admin korisnike.
-    protected override Task HandleAsync(LowStockDetectedEvent @event, IServiceProvider services, CancellationToken cancellationToken)
+    protected override Task PersistAsync(LowStockDetectedEvent @event, IServiceProvider services, CancellationToken cancellationToken)
     {
         var dbContext = services.GetRequiredService<WorkerDbContext>();
 

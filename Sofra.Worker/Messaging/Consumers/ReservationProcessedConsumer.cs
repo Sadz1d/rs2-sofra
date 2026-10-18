@@ -17,12 +17,9 @@ public class ReservationProcessedConsumer(
     ILogger<ReservationProcessedConsumer> logger)
     : EventConsumerBase<ReservationProcessedEvent>(connectionService, rabbitOptions, scopeFactory, logger, "sofra.reservation-processed", EventRoutingKeys.ReservationProcessed)
 {
-    protected override async Task HandleAsync(ReservationProcessedEvent @event, IServiceProvider services, CancellationToken cancellationToken)
+    protected override Task PersistAsync(ReservationProcessedEvent @event, IServiceProvider services, CancellationToken cancellationToken)
     {
-        var emailSender = services.GetRequiredService<IEmailSender>();
         var dbContext = services.GetRequiredService<WorkerDbContext>();
-
-        await emailSender.SendAsync(@event.UserEmail, @event.UserName, "Sofra - vaša rezervacija", BuildBody(@event), cancellationToken);
 
         dbContext.Notifications.Add(new Notification
         {
@@ -34,6 +31,15 @@ public class ReservationProcessedConsumer(
             IsRead = false,
             CreatedAt = DateTime.UtcNow,
         });
+
+        return Task.CompletedTask;
+    }
+
+    protected override async Task SendEmailAsync(ReservationProcessedEvent @event, IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var emailSender = services.GetRequiredService<IEmailSender>();
+
+        await emailSender.SendAsync(@event.UserEmail, @event.UserName, "Sofra - vaša rezervacija", BuildBody(@event), cancellationToken);
     }
 
     // NewStatus dolazi kao gotov bosanski naziv iz ReservationStateMachine.GetStatusLabel - mora ostati usklađeno.

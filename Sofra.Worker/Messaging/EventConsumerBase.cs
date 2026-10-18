@@ -19,8 +19,9 @@ namespace Sofra.Worker.Messaging;
 /// preko datog routing key-a, manual ack, idempotentna obrada preko ProcessedEvents (EventId), retry sa
 /// eksponencijalnim backoff-om (1-2-4-8s) unutar iste poruke, a nakon iscrpljenih pokusaja poruka ide u
 /// dead-letter queue (ne u beskonacnu RabbitMQ redelivery petlju - dead-letter je eksplicitan publish + ack).
-/// Izvedene klase samo obradjuju konkretan dogadjaj (HandleAsync) - ne pozivaju SaveChangesAsync same,
-/// to radi baza klasa u istom SaveChanges pozivu kao i upis u ProcessedEvents (atomicno).
+/// Obrada ima dvije faze: PersistAsync (upis u bazu; ne poziva SaveChangesAsync - to radi baza klasa u istom
+/// SaveChanges pozivu kao i upis u ProcessedEvents, atomicno) pa SendEmailAsync (tek nakon trajnog upisa, sa
+/// vlastitim retry-em). Pad e-maila tako nikad ne brise notifikaciju.
 ///
 /// Prefetch je veci od 1 i obrada poruka je konkurentna (ogranicena na PrefetchCount istovremeno) -
 /// consumer.ReceivedAsync samo zauzme slot i odmah vrati kontrolu dispatcheru, obrada ide u pozadini.
@@ -44,8 +45,20 @@ public abstract class EventConsumerBase<TEvent>(
     private readonly SemaphoreSlim _concurrencyLimiter = new(PrefetchCount, PrefetchCount);
     private readonly SemaphoreSlim _channelLock = new(1, 1);
 
-    /// <summary>Obradi dogadjaj koristeci servise iz datog scope-a. NE poziva SaveChangesAsync - to radi baza klasa.</summary>
-    protected abstract Task HandleAsync(TEvent @event, IServiceProvider scopedServices, CancellationToken cancellationToken);
+    /// <summary>
+    /// Faza 1 - upis u bazu (npr. Notification): dodaje entitete u WorkerDbContext iz datog scope-a. NE poziva
+    /// SaveChangesAsync - to radi baza klasa, atomicno zajedno sa markerom u ProcessedEvents. Radi se PRIJE
+    /// slanja e-maila, da pad SMTP-a nikad ne moze sprijeciti da notifikacija postoji.
+    /// </summary>
+    protected virtual Task PersistAsync(TEvent @event, IServiceProvider scopedServices, CancellationToken cancellationToken) =>
+        Task.CompletedTask;
+
+    /// <summary>
+    /// Faza 2 - slanje e-maila, tek nakon sto je faza 1 trajno upisana. Ponavlja se sa backoff-om; ako ne prode
+    /// ni nakon svih pokusaja, greska se logira i poruka ide u dead-letter, a upisani podaci ostaju.
+    /// </summary>
+    protected virtual Task SendEmailAsync(TEvent @event, IServiceProvider scopedServices, CancellationToken cancellationToken) =>
+        Task.CompletedTask;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -69,7 +82,11 @@ public abstract class EventConsumerBase<TEvent>(
             // Zauzmi slot pa odmah vrati kontrolu dispatcheru - obrada (ukljucujuci retry-backoff) ide
             // konkurentno u pozadini, ne blokira preuzimanje sljedece poruke iz reda.
             await _concurrencyLimiter.WaitAsync(stoppingToken);
-            _ = ProcessDeliveryAsync(channel, deadLetterQueue, ea, stoppingToken);
+
+            // ea.Body je pozajmljena memorija koju RabbitMQ.Client reciklira cim ovaj handler zavrsi, a obrada
+            // (i eventualni dead-letter publish) traje u pozadini - zato se tijelo kopira prije predaje.
+            var body = ea.Body.ToArray();
+            _ = ProcessDeliveryAsync(channel, deadLetterQueue, ea.DeliveryTag, body, stoppingToken);
         };
 
         await channel.BasicConsumeAsync(queueName, autoAck: false, consumer, stoppingToken);
@@ -88,11 +105,11 @@ public abstract class EventConsumerBase<TEvent>(
         }
     }
 
-    private async Task ProcessDeliveryAsync(IChannel channel, string deadLetterQueue, BasicDeliverEventArgs ea, CancellationToken stoppingToken)
+    private async Task ProcessDeliveryAsync(IChannel channel, string deadLetterQueue, ulong deliveryTag, byte[] body, CancellationToken stoppingToken)
     {
         try
         {
-            await OnMessageAsync(channel, deadLetterQueue, ea, stoppingToken);
+            await OnMessageAsync(channel, deadLetterQueue, deliveryTag, body, stoppingToken);
         }
         catch (Exception ex)
         {
@@ -104,14 +121,14 @@ public abstract class EventConsumerBase<TEvent>(
         }
     }
 
-    private async Task OnMessageAsync(IChannel channel, string deadLetterQueue, BasicDeliverEventArgs ea, CancellationToken stoppingToken)
+    private async Task OnMessageAsync(IChannel channel, string deadLetterQueue, ulong deliveryTag, byte[] body, CancellationToken stoppingToken)
     {
         async Task AckAsync()
         {
             await _channelLock.WaitAsync(stoppingToken);
             try
             {
-                await channel.BasicAckAsync(ea.DeliveryTag, multiple: false, stoppingToken);
+                await channel.BasicAckAsync(deliveryTag, multiple: false, stoppingToken);
             }
             finally
             {
@@ -126,8 +143,8 @@ public abstract class EventConsumerBase<TEvent>(
             await _channelLock.WaitAsync(stoppingToken);
             try
             {
-                await channel.BasicPublishAsync(string.Empty, deadLetterQueue, mandatory: false, dlqProperties, ea.Body, stoppingToken);
-                await channel.BasicAckAsync(ea.DeliveryTag, multiple: false, stoppingToken);
+                await channel.BasicPublishAsync(string.Empty, deadLetterQueue, mandatory: false, dlqProperties, body, stoppingToken);
+                await channel.BasicAckAsync(deliveryTag, multiple: false, stoppingToken);
             }
             finally
             {
@@ -138,7 +155,7 @@ public abstract class EventConsumerBase<TEvent>(
         TEvent? @event;
         try
         {
-            var json = Encoding.UTF8.GetString(ea.Body.Span);
+            var json = Encoding.UTF8.GetString(body);
             @event = JsonSerializer.Deserialize<TEvent>(json);
         }
         catch (Exception ex)
@@ -166,6 +183,7 @@ public abstract class EventConsumerBase<TEvent>(
             }
         }
 
+        // Faza 1: upis u bazu + marker u ProcessedEvents u jednom SaveChanges pozivu.
         for (var attempt = 0; attempt <= BackoffSeconds.Length; attempt++)
         {
             try
@@ -173,13 +191,11 @@ public abstract class EventConsumerBase<TEvent>(
                 using var scope = scopeFactory.CreateScope();
                 var dbContext = scope.ServiceProvider.GetRequiredService<WorkerDbContext>();
 
-                await HandleAsync(@event, scope.ServiceProvider, stoppingToken);
+                await PersistAsync(@event, scope.ServiceProvider, stoppingToken);
 
                 dbContext.ProcessedEvents.Add(new ProcessedEvent { EventId = @event.EventId, ProcessedAt = DateTime.UtcNow });
                 await dbContext.SaveChangesAsync(stoppingToken);
-
-                await AckAsync();
-                return;
+                break;
             }
             catch (Exception ex)
             {
@@ -197,22 +213,55 @@ public abstract class EventConsumerBase<TEvent>(
 
                 if (attempt < BackoffSeconds.Length)
                 {
-                    var delaySeconds = BackoffSeconds[attempt];
-                    logger.LogWarning(ex,
-                        "Obrada događaja {EventId} ({EventType}) neuspjela, pokušaj {Attempt}/{MaxAttempts}, novi pokušaj za {Delay}s.",
-                        @event.EventId, typeof(TEvent).Name, attempt + 1, BackoffSeconds.Length, delaySeconds);
-                    await Task.Delay(TimeSpan.FromSeconds(delaySeconds), stoppingToken);
+                    await WaitBeforeRetryAsync(ex, "upis u bazu", @event.EventId, attempt, stoppingToken);
+                    continue;
                 }
-                else
-                {
-                    logger.LogError(ex,
-                        "Obrada događaja {EventId} ({EventType}) neuspjela nakon {MaxAttempts} pokušaja - ide u dead-letter.",
-                        @event.EventId, typeof(TEvent).Name, BackoffSeconds.Length + 1);
-                    await DeadLetterAndAckAsync();
-                    return;
-                }
+
+                logger.LogError(ex,
+                    "Upis događaja {EventId} ({EventType}) neuspjeo nakon {MaxAttempts} pokušaja - ide u dead-letter.",
+                    @event.EventId, typeof(TEvent).Name, BackoffSeconds.Length + 1);
+                await DeadLetterAndAckAsync();
+                return;
             }
         }
+
+        // Faza 2: e-mail tek poslije trajnog upisa. Marker je vec u bazi, pa ponovna isporuka iste poruke
+        // ne duplira notifikaciju; retry ovdje ponavlja samo slanje e-maila.
+        for (var attempt = 0; attempt <= BackoffSeconds.Length; attempt++)
+        {
+            try
+            {
+                using var scope = scopeFactory.CreateScope();
+                await SendEmailAsync(@event, scope.ServiceProvider, stoppingToken);
+
+                await AckAsync();
+                return;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                if (attempt < BackoffSeconds.Length)
+                {
+                    await WaitBeforeRetryAsync(ex, "slanje e-maila", @event.EventId, attempt, stoppingToken);
+                    continue;
+                }
+
+                logger.LogError(ex,
+                    "E-mail za događaj {EventId} ({EventType}) nije poslan nakon {MaxAttempts} pokušaja - ide u dead-letter, " +
+                    "upisani podaci (notifikacija) ostaju.",
+                    @event.EventId, typeof(TEvent).Name, BackoffSeconds.Length + 1);
+                await DeadLetterAndAckAsync();
+                return;
+            }
+        }
+    }
+
+    private async Task WaitBeforeRetryAsync(Exception ex, string phase, Guid eventId, int attempt, CancellationToken stoppingToken)
+    {
+        var delaySeconds = BackoffSeconds[attempt];
+        logger.LogWarning(ex,
+            "Obrada događaja {EventId} ({EventType}), faza \"{Phase}\" neuspjela, pokušaj {Attempt}/{MaxAttempts}, novi pokušaj za {Delay}s.",
+            eventId, typeof(TEvent).Name, phase, attempt + 1, BackoffSeconds.Length, delaySeconds);
+        await Task.Delay(TimeSpan.FromSeconds(delaySeconds), stoppingToken);
     }
 
     private async Task<bool> IsAlreadyProcessedAsync(Guid eventId, CancellationToken cancellationToken)

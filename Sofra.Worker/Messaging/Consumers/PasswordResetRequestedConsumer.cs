@@ -15,7 +15,7 @@ public class PasswordResetRequestedConsumer(
     : EventConsumerBase<PasswordResetRequestedEvent>(connectionService, rabbitOptions, scopeFactory, logger, "sofra.password-reset-requested", EventRoutingKeys.PasswordResetRequested)
 {
     // Namjerno bez Notification zapisa - korisnik u ovom trenutku nije prijavljen, samo e-mail ima smisla.
-    protected override async Task HandleAsync(PasswordResetRequestedEvent @event, IServiceProvider services, CancellationToken cancellationToken)
+    protected override async Task SendEmailAsync(PasswordResetRequestedEvent @event, IServiceProvider services, CancellationToken cancellationToken)
     {
         var emailSender = services.GetRequiredService<IEmailSender>();
 

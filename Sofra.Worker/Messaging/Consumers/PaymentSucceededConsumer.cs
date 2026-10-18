@@ -17,19 +17,9 @@ public class PaymentSucceededConsumer(
     ILogger<PaymentSucceededConsumer> logger)
     : EventConsumerBase<PaymentSucceededEvent>(connectionService, rabbitOptions, scopeFactory, logger, "sofra.payment-succeeded", EventRoutingKeys.PaymentSucceeded)
 {
-    protected override async Task HandleAsync(PaymentSucceededEvent @event, IServiceProvider services, CancellationToken cancellationToken)
+    protected override Task PersistAsync(PaymentSucceededEvent @event, IServiceProvider services, CancellationToken cancellationToken)
     {
-        var emailSender = services.GetRequiredService<IEmailSender>();
         var dbContext = services.GetRequiredService<WorkerDbContext>();
-
-        var subject = $"Sofra - potvrda plaćanja za narudžbu {@event.OrderNumber}";
-        var body = $"""
-            <p>Poštovani/a {@event.UserName},</p>
-            <p>Vaše plaćanje za narudžbu <strong>{@event.OrderNumber}</strong> u iznosu od <strong>{@event.Amount:0.00} KM</strong> je uspješno primljeno.</p>
-            <p>Hvala što ste izabrali Sofra.</p>
-            """;
-
-        await emailSender.SendAsync(@event.UserEmail, @event.UserName, subject, body, cancellationToken);
 
         dbContext.Notifications.Add(new Notification
         {
@@ -41,5 +31,21 @@ public class PaymentSucceededConsumer(
             IsRead = false,
             CreatedAt = DateTime.UtcNow,
         });
+
+        return Task.CompletedTask;
+    }
+
+    protected override async Task SendEmailAsync(PaymentSucceededEvent @event, IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var emailSender = services.GetRequiredService<IEmailSender>();
+
+        var subject = $"Sofra - potvrda plaćanja za narudžbu {@event.OrderNumber}";
+        var body = $"""
+            <p>Poštovani/a {@event.UserName},</p>
+            <p>Vaše plaćanje za narudžbu <strong>{@event.OrderNumber}</strong> u iznosu od <strong>{@event.Amount:0.00} KM</strong> je uspješno primljeno.</p>
+            <p>Hvala što ste izabrali Sofra.</p>
+            """;
+
+        await emailSender.SendAsync(@event.UserEmail, @event.UserName, subject, body, cancellationToken);
     }
 }

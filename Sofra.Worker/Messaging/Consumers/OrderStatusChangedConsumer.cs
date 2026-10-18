@@ -17,21 +17,9 @@ public class OrderStatusChangedConsumer(
     ILogger<OrderStatusChangedConsumer> logger)
     : EventConsumerBase<OrderStatusChangedEvent>(connectionService, rabbitOptions, scopeFactory, logger, "sofra.order-status-changed", EventRoutingKeys.OrderStatusChanged)
 {
-    protected override async Task HandleAsync(OrderStatusChangedEvent @event, IServiceProvider services, CancellationToken cancellationToken)
+    protected override Task PersistAsync(OrderStatusChangedEvent @event, IServiceProvider services, CancellationToken cancellationToken)
     {
-        var emailSender = services.GetRequiredService<IEmailSender>();
         var dbContext = services.GetRequiredService<WorkerDbContext>();
-
-        var subject = $"Sofra - narudžba {@event.OrderNumber}";
-        var reasonLine = string.IsNullOrWhiteSpace(@event.CancelReason) ? string.Empty : $"<p>Razlog: {@event.CancelReason}</p>";
-        var body = $"""
-            <p>Poštovani/a {@event.UserName},</p>
-            <p>Status vaše narudžbe <strong>{@event.OrderNumber}</strong> je promijenjen iz "{@event.OldStatus}" u "<strong>{@event.NewStatus}</strong>".</p>
-            {reasonLine}
-            <p>Hvala što ste izabrali Sofra.</p>
-            """;
-
-        await emailSender.SendAsync(@event.UserEmail, @event.UserName, subject, body, cancellationToken);
 
         dbContext.Notifications.Add(new Notification
         {
@@ -43,5 +31,23 @@ public class OrderStatusChangedConsumer(
             IsRead = false,
             CreatedAt = DateTime.UtcNow,
         });
+
+        return Task.CompletedTask;
+    }
+
+    protected override async Task SendEmailAsync(OrderStatusChangedEvent @event, IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var emailSender = services.GetRequiredService<IEmailSender>();
+
+        var subject = $"Sofra - narudžba {@event.OrderNumber}";
+        var reasonLine = string.IsNullOrWhiteSpace(@event.CancelReason) ? string.Empty : $"<p>Razlog: {@event.CancelReason}</p>";
+        var body = $"""
+            <p>Poštovani/a {@event.UserName},</p>
+            <p>Status vaše narudžbe <strong>{@event.OrderNumber}</strong> je promijenjen iz "{@event.OldStatus}" u "<strong>{@event.NewStatus}</strong>".</p>
+            {reasonLine}
+            <p>Hvala što ste izabrali Sofra.</p>
+            """;
+
+        await emailSender.SendAsync(@event.UserEmail, @event.UserName, subject, body, cancellationToken);
     }
 }
