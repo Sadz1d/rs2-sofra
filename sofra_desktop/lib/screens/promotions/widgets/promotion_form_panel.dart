@@ -33,6 +33,7 @@ class _PromotionFormPanelState extends State<PromotionFormPanel> {
   int? _menuCategoryId;
   DateTime? _validFrom;
   DateTime? _validTo;
+  String? _periodError;
   late bool _isActive;
   bool _saving = false;
   Map<String, List<String>>? _fieldErrors;
@@ -84,6 +85,7 @@ class _PromotionFormPanelState extends State<PromotionFormPanel> {
     );
     if (picked != null && mounted) {
       setState(() {
+        _periodError = null;
         if (isFrom) {
           _validFrom = picked;
         } else {
@@ -96,7 +98,7 @@ class _PromotionFormPanelState extends State<PromotionFormPanel> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     if (_validFrom == null || _validTo == null) {
-      showAppToast(context, 'Odaberite period važenja.', isError: true);
+      setState(() => _periodError = 'Odaberite datum početka i kraja važenja promocije.');
       return;
     }
 
@@ -273,7 +275,7 @@ class _PromotionFormPanelState extends State<PromotionFormPanel> {
                         ),
                       ],
                     ),
-                    FormErrorText(errors: _fieldErrors?['ValidTo']),
+                    FormErrorText(errors: [?_periodError, ...?_fieldErrors?['ValidTo']]),
                     const SizedBox(height: 12),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,

@@ -34,6 +34,9 @@ class _NewsFormPanelState extends State<NewsFormPanel> {
   TimeOfDay? _expiresTime;
   late bool _sendPush;
   List<int>? _pickedImageBytes;
+  String? _imageError;
+  String? _publishError;
+  String? _expiresError;
   String? _pickedImageName;
   bool _saving = false;
   Map<String, List<String>>? _fieldErrors;
@@ -68,6 +71,7 @@ class _NewsFormPanelState extends State<NewsFormPanel> {
     setState(() {
       _pickedImageBytes = bytes;
       _pickedImageName = file.name;
+      _imageError = null;
     });
   }
 
@@ -81,6 +85,8 @@ class _NewsFormPanelState extends State<NewsFormPanel> {
     );
     if (picked != null && mounted) {
       setState(() {
+        _publishError = null;
+        _expiresError = null;
         if (isPublish) {
           _publishDate = picked;
         } else {
@@ -108,12 +114,11 @@ class _NewsFormPanelState extends State<NewsFormPanel> {
 
   Future<void> _submit({required bool publish}) async {
     if (!_formKey.currentState!.validate()) return;
-    if (_publishDate == null) {
-      showAppToast(context, 'Odaberite datum objave.', isError: true);
-      return;
-    }
-    if (widget.existing == null && _pickedImageBytes == null) {
-      showAppToast(context, 'Slika je obavezna.', isError: true);
+    if (_publishDate == null || (widget.existing == null && _pickedImageBytes == null)) {
+      setState(() {
+        _publishError = _publishDate == null ? 'Odaberite datum objave.' : null;
+        _imageError = (widget.existing == null && _pickedImageBytes == null) ? 'Slika je obavezna (JPG, PNG ili WEBP do 5 MB).' : null;
+      });
       return;
     }
 
@@ -128,7 +133,7 @@ class _NewsFormPanelState extends State<NewsFormPanel> {
         _expiresTime?.hour ?? 23, _expiresTime?.minute ?? 59,
       );
       if (!expiresAt.isAfter(publishAt)) {
-        showAppToast(context, 'Kraj prikaza mora biti poslije datuma objave.', isError: true);
+        setState(() => _expiresError = 'Kraj prikaza mora biti poslije datuma objave.');
         return;
       }
     }
@@ -263,6 +268,7 @@ class _NewsFormPanelState extends State<NewsFormPanel> {
                       ],
                     ),
                     Text('JPG/PNG do 5 MB', style: Theme.of(context).textTheme.bodySmall),
+                    FormErrorText(errors: _imageError == null ? null : [_imageError!]),
                     const SizedBox(height: 16),
                     Text('Datum objave *', style: Theme.of(context).textTheme.titleSmall),
                     const SizedBox(height: 8),
@@ -285,6 +291,7 @@ class _NewsFormPanelState extends State<NewsFormPanel> {
                         ),
                       ],
                     ),
+                    FormErrorText(errors: _publishError == null ? null : [_publishError!]),
                     const SizedBox(height: 16),
                     Text('Kraj prikaza (opcionalno)', style: Theme.of(context).textTheme.titleSmall),
                     const SizedBox(height: 8),
@@ -315,7 +322,7 @@ class _NewsFormPanelState extends State<NewsFormPanel> {
                           ),
                       ],
                     ),
-                    FormErrorText(errors: _fieldErrors?['ExpiresAt']),
+                    FormErrorText(errors: [?_expiresError, ...?_fieldErrors?['ExpiresAt']]),
                     const SizedBox(height: 12),
                     CheckboxListTile(
                       value: _sendPush,

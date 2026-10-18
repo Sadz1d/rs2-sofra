@@ -38,6 +38,8 @@ class _MenuItemFormDialogState extends State<MenuItemFormDialog> {
   late final TextEditingController _priceController;
   int? _categoryId;
   final Set<ServingPeriod> _servingPeriods = {};
+  String? _periodsError;
+  String? _ingredientsError;
   late bool _isAvailable;
   final Set<int> _allergenIds = {};
   final Set<int> _dietaryTagIds = {};
@@ -129,19 +131,21 @@ class _MenuItemFormDialogState extends State<MenuItemFormDialog> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     if (_servingPeriods.isEmpty) {
-      showAppToast(context, 'Odaberite barem jedan period posluživanja.', isError: true);
+      setState(() => _periodsError = 'Odaberite barem jedan period posluživanja.');
       return;
     }
 
     final ingredientIds = _ingredients.where((r) => r.inventoryItemId != null).map((r) => r.inventoryItemId).toList();
     if (ingredientIds.toSet().length != ingredientIds.length) {
-      showAppToast(context, 'Ista namirnica se ne može navesti dva puta u normativu.', isError: true);
+      setState(() => _ingredientsError = 'Ista namirnica se ne može navesti dva puta u normativu.');
       return;
     }
 
     setState(() {
       _saving = true;
       _fieldErrors = null;
+      _periodsError = null;
+      _ingredientsError = null;
     });
 
     final menuProvider = context.read<MenuProvider>();
@@ -287,6 +291,7 @@ class _MenuItemFormDialogState extends State<MenuItemFormDialog> {
                               contentPadding: EdgeInsets.zero,
                               controlAffinity: ListTileControlAffinity.leading,
                               onChanged: (checked) => setState(() {
+                                _periodsError = null;
                                 if (checked ?? false) {
                                   _servingPeriods.add(period);
                                 } else {
@@ -294,6 +299,7 @@ class _MenuItemFormDialogState extends State<MenuItemFormDialog> {
                                 }
                               }),
                             ),
+                          FormErrorText(errors: _periodsError == null ? null : [_periodsError!]),
                         ],
                       ),
                     ),
@@ -366,10 +372,13 @@ class _MenuItemFormDialogState extends State<MenuItemFormDialog> {
                 for (final row in _ingredients) _IngredientRowWidget(
                       row: row,
                       options: menuProvider.inventoryOptions,
-                      onChanged: (id) => setState(() => row.inventoryItemId = id),
+                      onChanged: (id) => setState(() {
+                        row.inventoryItemId = id;
+                        _ingredientsError = null;
+                      }),
                       onRemove: () => _removeIngredientRow(row),
                     ),
-                FormErrorText(errors: _fieldErrors?['Ingredients']),
+                FormErrorText(errors: [?_ingredientsError, ...?_fieldErrors?['Ingredients']]),
               ],
             ),
           ),

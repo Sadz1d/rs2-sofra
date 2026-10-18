@@ -6,6 +6,7 @@ import '../../../models/inventory_item.dart';
 import '../../../models/inventory_transaction.dart';
 import '../../../providers/inventory_provider.dart';
 import '../../../widgets/app_toast.dart';
+import '../../../widgets/form_error_text.dart';
 
 Future<void> showAdjustInventoryDialog(
   BuildContext context, {
@@ -34,6 +35,7 @@ class _AdjustInventoryDialogState extends State<AdjustInventoryDialog> {
   final _noteController = TextEditingController();
   late InventoryTransactionType _type;
   bool _saving = false;
+  Map<String, List<String>>? _fieldErrors;
 
   @override
   void initState() {
@@ -51,7 +53,10 @@ class _AdjustInventoryDialogState extends State<AdjustInventoryDialog> {
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _fieldErrors = null;
+    });
     final inventoryProvider = context.read<InventoryProvider>();
     try {
       await inventoryProvider.adjust(
@@ -65,8 +70,12 @@ class _AdjustInventoryDialogState extends State<AdjustInventoryDialog> {
         showAppToast(context, 'Stanje namirnice "${widget.item.name}" je ažurirano.');
       }
     } on ApiException catch (e) {
-      setState(() => _saving = false);
-      if (mounted) showAppToast(context, e.message, isError: true);
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _fieldErrors = e.fieldErrors;
+      });
+      if (e.fieldErrors == null) showAppToast(context, e.message, isError: true);
     } catch (e) {
       setState(() => _saving = false);
       if (mounted) showAppToast(context, e.toString(), isError: true);
@@ -108,6 +117,7 @@ class _AdjustInventoryDialogState extends State<AdjustInventoryDialog> {
                   return null;
                 },
               ),
+              FormErrorText(errors: _fieldErrors?['Quantity']),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _noteController,
@@ -115,6 +125,7 @@ class _AdjustInventoryDialogState extends State<AdjustInventoryDialog> {
                 maxLines: 2,
                 validator: (value) => (value == null || value.trim().isEmpty) ? 'Razlog je obavezan.' : null,
               ),
+              FormErrorText(errors: _fieldErrors?['Note']),
             ],
           ),
         ),
