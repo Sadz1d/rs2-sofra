@@ -42,6 +42,17 @@ class Validators {
   }
 
   /// Ista politika kao registracija i promjena lozinke na serveru: najmanje 8 znakova, veliko i malo slovo, cifra.
+  /// Iznos u KM s tackom ili zarezom kao decimalnim separatorom; prazno polje daje null (nije uneseno).
+  static double? parseAmount(String? value) => double.tryParse((value ?? '').trim().replaceAll(',', '.'));
+
+  /// Opcioni iznos: prazno je u redu, ali uneseno mora biti nenegativan broj.
+  static String? optionalAmount(String? value) {
+    if ((value ?? '').trim().isEmpty) return null;
+    final amount = parseAmount(value);
+    if (amount == null || amount < 0) return 'Unesite iznos u KM, npr. 12,50.';
+    return null;
+  }
+
   static String? newPassword(String? value, {String requiredMessage = 'Lozinka je obavezna.'}) {
     final text = value ?? '';
     if (text.isEmpty) return requiredMessage;
