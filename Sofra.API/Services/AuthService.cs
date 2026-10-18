@@ -179,15 +179,52 @@ public class AuthService(
         resetCode.UsedAt = DateTime.UtcNow;
 
         // Stare sesije ne smiju ostati validne nakon reseta lozinke.
+        await RevokeActiveRefreshTokensAsync(user.Id, cancellationToken);
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task ChangePasswordAsync(int userId, ChangePasswordRequest request, CancellationToken cancellationToken = default)
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString())
+            ?? throw new NotFoundException("Korisnik ne postoji.");
+
+        if (!await userManager.CheckPasswordAsync(user, request.CurrentPassword))
+        {
+            throw new ValidationException(new Dictionary<string, string[]>
+            {
+                ["CurrentPassword"] = ["Trenutna lozinka nije ispravna."],
+            });
+        }
+
+        // Promjena lozinke i opoziv sesija su dva SaveChanges poziva - jedna transakcija.
+        await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+        var result = await userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+        if (!result.Succeeded)
+        {
+            throw new ValidationException(new Dictionary<string, string[]>
+            {
+                ["NewPassword"] = [.. result.Errors.Select(e => e.Description)],
+            });
+        }
+
+        // Isto kao nakon reseta: sve aktivne sesije (pa i ova) moraju se ponovo prijaviti novom lozinkom.
+        await RevokeActiveRefreshTokensAsync(user.Id, cancellationToken);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    private async Task RevokeActiveRefreshTokensAsync(int userId, CancellationToken cancellationToken)
+    {
         var activeRefreshTokens = await dbContext.RefreshTokens
-            .Where(x => x.UserId == user.Id && x.RevokedAt == null)
+            .Where(x => x.UserId == userId && x.RevokedAt == null)
             .ToListAsync(cancellationToken);
         foreach (var token in activeRefreshTokens)
         {
             token.RevokedAt = DateTime.UtcNow;
         }
-
-        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
     private static string HashCode(string code) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(code)));

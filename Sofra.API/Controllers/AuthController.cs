@@ -63,4 +63,12 @@ public class AuthController(IAuthService authService) : ControllerBase
         await authService.ResetPasswordAsync(request, cancellationToken);
         return NoContent();
     }
+
+    /// <summary>Promjena lozinke prijavljenog korisnika; opoziva sve aktivne refresh tokene.</summary>
+    [HttpPost("change-password")]
+    public async Task<IActionResult> ChangePassword(ChangePasswordRequest request, CancellationToken cancellationToken)
+    {
+        await authService.ChangePasswordAsync(User.GetUserId(), request, cancellationToken);
+        return NoContent();
+    }
 }

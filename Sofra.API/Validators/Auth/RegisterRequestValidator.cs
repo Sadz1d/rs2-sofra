@@ -19,10 +19,7 @@ public class RegisterRequestValidator : AbstractValidator<RegisterRequest>
 
         RuleFor(x => x.Password)
             .NotEmpty().WithMessage("Lozinka je obavezna.")
-            .MinimumLength(8).WithMessage("Lozinka mora imati najmanje 8 znakova.")
-            .Matches("[A-Z]").WithMessage("Lozinka mora sadržavati najmanje jedno veliko slovo.")
-            .Matches("[a-z]").WithMessage("Lozinka mora sadržavati najmanje jedno malo slovo.")
-            .Matches("[0-9]").WithMessage("Lozinka mora sadržavati najmanje jednu cifru.");
+            .MeetsPasswordPolicy();
 
         RuleFor(x => x.FirstName)
             .NotEmpty().WithMessage("Ime je obavezno.")
