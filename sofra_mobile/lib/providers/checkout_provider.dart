@@ -77,7 +77,7 @@ class CheckoutProvider extends ChangeNotifier {
   bool _disposed = false;
 
   CheckoutPhase phase = CheckoutPhase.choosing;
-  PayMethod method = PayMethod.card;
+  late PayMethod method = _gateway.isConfigured ? PayMethod.card : PayMethod.cash;
   OrderDetail? order;
 
   /// Greska koja se prikazuje uz trenutni korak (narudzba odbijena, otkazivanje nije uspjelo...).
