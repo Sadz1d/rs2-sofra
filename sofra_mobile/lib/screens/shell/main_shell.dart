@@ -1,0 +1,42 @@
+import 'package:flutter/material.dart';
+
+import '../../utils/routes.dart';
+import '../home/home_screen.dart';
+import 'tab_placeholder.dart';
+
+/// Glavni ekran prijavljenog gosta: donja navigacija (pocetna, meni, rezervacije, narudzbe, profil). Tabovi
+/// ostaju ziv u [IndexedStack]-u, pa se pri prebacivanju ne gubi skrol ni stanje ekrana.
+class MainShell extends StatefulWidget {
+  const MainShell({super.key, this.initialTab = MainTab.home});
+
+  final MainTab initialTab;
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  late MainTab _current = widget.initialTab;
+
+  Widget _screenFor(MainTab tab) => switch (tab) {
+    MainTab.home => const HomeScreen(),
+    _ => TabPlaceholder(tab: tab),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: IndexedStack(index: _current.index, children: [for (final tab in MainTab.values) _screenFor(tab)]),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _current.index,
+        onDestinationSelected: (index) => setState(() => _current = MainTab.values[index]),
+        destinations: [
+          for (final tab in MainTab.values)
+            NavigationDestination(icon: Icon(tab.icon), selectedIcon: Icon(tab.selectedIcon), label: tab.label),
+        ],
+      ),
+    );
+  }
+}

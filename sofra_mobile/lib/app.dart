@@ -1,0 +1,70 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'providers/auth_provider.dart';
+import 'screens/auth/change_password_screen.dart';
+import 'screens/auth/forgot_password_screen.dart';
+import 'screens/auth/register_screen.dart';
+import 'screens/auth/reset_password_screen.dart';
+import 'screens/notifications/notifications_screen.dart';
+import 'screens/shell/auth_gate.dart';
+import 'theme/app_theme.dart';
+import 'utils/routes.dart';
+
+class SofraApp extends StatefulWidget {
+  const SofraApp({super.key});
+
+  @override
+  State<SofraApp> createState() => _SofraAppState();
+}
+
+class _SofraAppState extends State<SofraApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+  late final AuthProvider _auth = context.read<AuthProvider>();
+  late AuthStatus _lastStatus = _auth.status;
+
+  @override
+  void initState() {
+    super.initState();
+    _auth.addListener(_onAuthChanged);
+  }
+
+  @override
+  void dispose() {
+    _auth.removeListener(_onAuthChanged);
+    super.dispose();
+  }
+
+  /// Prijava/odjava/istekla sesija mijenjaju korijenski ekran (AuthGate), ali ekrani gurnuti preko njega
+  /// (registracija, promjena lozinke...) bi ostali - zato se stek vraca na korijen cim se status prijave promijeni.
+  void _onAuthChanged() {
+    if (_auth.status == _lastStatus) return;
+    _lastStatus = _auth.status;
+    _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Sofra',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.light,
+      navigatorKey: _navigatorKey,
+      initialRoute: AppRoutes.root,
+      onGenerateRoute: _onGenerateRoute,
+    );
+  }
+
+  static Route<dynamic> _onGenerateRoute(RouteSettings settings) {
+    final arguments = settings.arguments;
+    final Widget screen = switch (settings.name) {
+      AppRoutes.register => const RegisterScreen(),
+      AppRoutes.forgotPassword => const ForgotPasswordScreen(),
+      AppRoutes.resetPassword => ResetPasswordScreen(email: arguments as String),
+      AppRoutes.changePassword => const ChangePasswordScreen(),
+      AppRoutes.notifications => const NotificationsScreen(),
+      _ => AuthGate(initialTab: arguments is MainTab ? arguments : MainTab.home),
+    };
+    return MaterialPageRoute(builder: (_) => screen, settings: settings);
+  }
+}

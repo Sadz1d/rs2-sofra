@@ -1,0 +1,32 @@
+import 'package:flutter/material.dart';
+
+/// Imenovane rute aplikacije - jedino mjesto gdje se definisu nazivi, da se nigdje ne pisu kao string literali.
+class AppRoutes {
+  const AppRoutes._();
+
+  /// Korijen: prema stanju prijave prikazuje splash, prijavu ili glavni ekran s donjom navigacijom.
+  /// Opcioni argument je [MainTab] koji treba otvoriti.
+  static const root = '/';
+  static const register = '/register';
+  static const forgotPassword = '/forgot-password';
+
+  /// Argument: e-mail na koji je poslan kod ([String]).
+  static const resetPassword = '/reset-password';
+  static const changePassword = '/change-password';
+  static const notifications = '/notifications';
+}
+
+/// Tabovi donje navigacije, redoslijedom kako su prikazani.
+enum MainTab {
+  home('Početna', Icons.home_outlined, Icons.home),
+  menu('Meni', Icons.restaurant_menu_outlined, Icons.restaurant_menu),
+  reservations('Rezervacije', Icons.calendar_today_outlined, Icons.calendar_today),
+  orders('Narudžbe', Icons.assignment_outlined, Icons.assignment),
+  profile('Profil', Icons.person_outline, Icons.person);
+
+  const MainTab(this.label, this.icon, this.selectedIcon);
+
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+}
