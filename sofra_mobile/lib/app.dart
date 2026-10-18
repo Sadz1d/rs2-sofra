@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'models/menu_item.dart';
 import 'providers/auth_provider.dart';
 import 'screens/auth/change_password_screen.dart';
 import 'screens/auth/forgot_password_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/auth/reset_password_screen.dart';
+import 'screens/menu/menu_item_detail_screen.dart';
 import 'screens/notifications/notifications_screen.dart';
 import 'screens/shell/auth_gate.dart';
 import 'theme/app_theme.dart';
@@ -63,6 +65,7 @@ class _SofraAppState extends State<SofraApp> {
       AppRoutes.resetPassword => ResetPasswordScreen(email: arguments as String),
       AppRoutes.changePassword => const ChangePasswordScreen(),
       AppRoutes.notifications => const NotificationsScreen(),
+      AppRoutes.menuItem => MenuItemDetailScreen(item: arguments as MenuItem),
       _ => AuthGate(initialTab: arguments is MainTab ? arguments : MainTab.home),
     };
     return MaterialPageRoute(builder: (_) => screen, settings: settings);

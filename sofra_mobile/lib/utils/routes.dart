@@ -14,6 +14,9 @@ class AppRoutes {
   static const resetPassword = '/reset-password';
   static const changePassword = '/change-password';
   static const notifications = '/notifications';
+
+  /// Argument: jelo koje se prikazuje ([MenuItem]).
+  static const menuItem = '/menu-item';
 }
 
 /// Tabovi donje navigacije, redoslijedom kako su prikazani.
