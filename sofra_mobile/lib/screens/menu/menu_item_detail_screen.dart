@@ -1,15 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/menu_item.dart';
 import '../../models/review.dart';
+import '../../providers/cart_provider.dart';
 import '../../services/review_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/formatting.dart';
 import '../../utils/paged_list_controller.dart';
 import '../../widgets/app_network_image.dart';
+import '../../widgets/app_toast.dart';
 import '../../widgets/favorite_button.dart';
 import '../../widgets/paged_list_view.dart';
+import '../../widgets/quantity_stepper.dart';
 import '../../widgets/rating_badge.dart';
 import '../../widgets/tag_pill.dart';
 import 'widgets/review_tile.dart';
@@ -31,10 +36,25 @@ class _MenuItemDetailScreenState extends State<MenuItemDetailScreen> {
     pageSize: 10,
   )..refresh();
 
+  final _note = TextEditingController();
+  int _quantity = 1;
+
   @override
   void dispose() {
     _reviews.dispose();
+    _note.dispose();
     super.dispose();
+  }
+
+  void _addToCart() {
+    final item = widget.item;
+    // Stavka je u korpi odmah, a rekapitulaciju iznosa servis trazi u pozadini - ekran ne ceka na nju.
+    unawaited(context.read<CartProvider>().add(item, quantity: _quantity, note: _note.text));
+    setState(() {
+      _quantity = 1;
+      _note.clear();
+    });
+    showAppToast(context, '${item.name} je dodano u korpu.');
   }
 
   @override
@@ -43,20 +63,86 @@ class _MenuItemDetailScreenState extends State<MenuItemDetailScreen> {
     return Scaffold(
       body: PagedListView<Review>(
         controller: _reviews,
-        header: _Header(item: item),
+        header: _Header(item: item, note: _note),
         itemBuilder: (context, review, _) => ReviewTile(review: review),
         emptyMessage: 'Za ovo jelo još nema recenzija.',
         emptyIcon: Icons.rate_review_outlined,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenInset),
+      ),
+      bottomNavigationBar: _AddToCartBar(
+        available: item.isAvailable,
+        quantity: _quantity,
+        onDecrease: _quantity > 1 ? () => setState(() => _quantity--) : null,
+        onIncrease: _quantity < CartProvider.maxQuantity ? () => setState(() => _quantity++) : null,
+        onAdd: _addToCart,
+      ),
+    );
+  }
+}
+
+/// Donja traka detalja: kolicina i "Dodaj u korpu". Za nedostupno jelo dugme je onemoguceno, a razlog pise uz njega.
+class _AddToCartBar extends StatelessWidget {
+  const _AddToCartBar({
+    required this.available,
+    required this.quantity,
+    required this.onDecrease,
+    required this.onIncrease,
+    required this.onAdd,
+  });
+
+  final bool available;
+  final int quantity;
+  final VoidCallback? onDecrease;
+  final VoidCallback? onIncrease;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      elevation: 8,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.section),
+          child: available
+              ? Row(
+                  children: [
+                    QuantityStepper(quantity: quantity, onDecrease: onDecrease, onIncrease: onIncrease),
+                    const SizedBox(width: AppSpacing.gap),
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: onAdd,
+                        icon: const Icon(Icons.add_shopping_cart),
+                        label: const Text('Dodaj u korpu'),
+                      ),
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    const Icon(Icons.block, color: AppColors.muted),
+                    const SizedBox(width: AppSpacing.gap),
+                    Expanded(
+                      child: Text(
+                        'Ovo jelo trenutno nije dostupno za narudžbu.',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                      ),
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.item});
+  const _Header({required this.item, required this.note});
 
   final MenuItem item;
+
+  /// Napomena za jelo koju gost upisuje prije dodavanja u korpu.
+  final TextEditingController note;
 
   static const _imageHeight = 260.0;
 
@@ -127,6 +213,19 @@ class _Header extends StatelessWidget {
               if (description != null && description.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.section),
                 Text(description, style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.muted)),
+              ],
+              if (item.isAvailable) ...[
+                const SizedBox(height: AppSpacing.section),
+                TextField(
+                  controller: note,
+                  maxLength: CartProvider.maxItemNoteLength,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    hintText: 'Napomena za ovo jelo (opcionalno)',
+                    prefixIcon: Icon(Icons.chat_bubble_outline),
+                    counterText: '',
+                  ),
+                ),
               ],
               const SizedBox(height: AppSpacing.section + 4),
               Text(

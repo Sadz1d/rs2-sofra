@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/menu_item.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatting.dart';
+import 'add_to_cart_sheet.dart';
 import 'app_network_image.dart';
 import 'favorite_button.dart';
 import 'rating_badge.dart';
@@ -76,7 +77,23 @@ class MenuItemCard extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 6),
-                      Text(formatMoney(item.price), style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              formatMoney(item.price),
+                              style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                          ),
+                          if (item.isAvailable)
+                            IconButton.filled(
+                              tooltip: 'Dodaj u korpu',
+                              icon: const Icon(Icons.add),
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () => showAddToCartSheet(context, item),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
