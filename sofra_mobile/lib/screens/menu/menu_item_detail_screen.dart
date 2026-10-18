@@ -11,7 +11,6 @@ import '../../widgets/app_network_image.dart';
 import '../../widgets/paged_list_view.dart';
 import '../../widgets/rating_badge.dart';
 import '../../widgets/tag_pill.dart';
-import 'widgets/add_to_cart_bar.dart';
 import 'widgets/review_tile.dart';
 
 /// Detalji jela: slika, cijena, ocjena, oznake i alergeni, opis i recenzije (s odgovorima menadzera) koje se
@@ -49,7 +48,6 @@ class _MenuItemDetailScreenState extends State<MenuItemDetailScreen> {
         emptyIcon: Icons.rate_review_outlined,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenInset),
       ),
-      bottomNavigationBar: AddToCartBar(item: item),
     );
   }
 }

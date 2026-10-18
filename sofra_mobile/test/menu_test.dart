@@ -6,7 +6,6 @@ import 'package:sofra_mobile/models/lookup_option.dart';
 import 'package:sofra_mobile/models/menu_filter.dart';
 import 'package:sofra_mobile/models/order_status.dart';
 import 'package:sofra_mobile/models/review.dart';
-import 'package:sofra_mobile/screens/menu/widgets/add_to_cart_bar.dart';
 import 'package:sofra_mobile/screens/menu/widgets/menu_filter_dialog.dart';
 import 'package:sofra_mobile/screens/menu/widgets/review_tile.dart';
 import 'package:sofra_mobile/services/api_client.dart';
@@ -202,15 +201,6 @@ void main() {
       await tester.pumpWidget(host(ReviewTile(review: review(reply: 'Hvala na povjerenju.'))));
       expect(find.text('Odgovor restorana'), findsOneWidget);
       expect(find.text('Hvala na povjerenju.'), findsOneWidget);
-    });
-
-    testWidgets('dugme "Dodaj u korpu" je onemoguceno i objasnjava zasto', (tester) async {
-      await tester.pumpWidget(host(AddToCartBar(item: testMenuItem())));
-      expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
-      expect(find.text('Dodaj u korpu · 12,00 KM'), findsOneWidget);
-
-      await tester.pumpWidget(host(AddToCartBar(item: testMenuItem(isAvailable: false))));
-      expect(find.text('Jelo trenutno nije dostupno.'), findsOneWidget);
     });
   });
 
