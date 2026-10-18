@@ -27,6 +27,14 @@ public class TablesController(IDiningTableService service) : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>Gost skenira QR kod (ili ga unese rucno) i prije narudzbe vidi koji je to sto.</summary>
+    [HttpGet("by-code/{qrCode}")]
+    public async Task<ActionResult<DiningTableResponse>> GetByQrCode(string qrCode, CancellationToken cancellationToken)
+    {
+        var result = await service.GetByQrCodeAsync(qrCode, cancellationToken);
+        return Ok(result);
+    }
+
     [HttpPost]
     [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult<DiningTableResponse>> Create(DiningTableRequest request, CancellationToken cancellationToken)

@@ -75,6 +75,17 @@ public class DiningTableService(AppDbContext dbContext) : IDiningTableService
         return response ?? throw new NotFoundException($"Sto sa Id {id} ne postoji.");
     }
 
+    public async Task<DiningTableResponse> GetByQrCodeAsync(string qrCode, CancellationToken cancellationToken = default)
+    {
+        var code = qrCode.Trim();
+        var response = await dbContext.DiningTables.AsNoTracking()
+            .Where(x => x.QrCode == code && x.IsActive)
+            .Select(ProjectToResponse)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return response ?? throw new NotFoundException($"Sto sa QR kodom '{code}' ne postoji ili nije aktivan.");
+    }
+
     public async Task<DiningTableResponse> CreateAsync(DiningTableRequest request, CancellationToken cancellationToken = default)
     {
         await EnsureReferencesExistAsync(request, cancellationToken);
