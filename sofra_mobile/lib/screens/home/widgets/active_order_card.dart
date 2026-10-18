@@ -39,7 +39,7 @@ class ActiveOrderCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.gap),
                 Expanded(
                   child: Text(
-                    'Narudžba ${order.number}',
+                    'Narudžba u toku',
                     style: theme.textTheme.titleSmall?.copyWith(color: Colors.white),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -66,7 +66,7 @@ class ActiveOrderCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.gap),
             Text(
-              '$itemsLabel · ${formatMoney(order.total)}',
+              '${order.number} · $itemsLabel · ${formatMoney(order.total)}',
               style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70),
             ),
           ],
