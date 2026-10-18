@@ -12,6 +12,7 @@ import '../../utils/formatting.dart';
 import '../../utils/paged_list_controller.dart';
 import '../../utils/routes.dart';
 import '../../widgets/app_dropdown.dart';
+import '../../widgets/cart_button.dart';
 import '../../widgets/menu_item_card.dart';
 import '../../widgets/notification_bell.dart';
 import '../../widgets/paged_list_view.dart';
@@ -95,6 +96,8 @@ class _MenuScreenState extends State<MenuScreen> {
           child: Row(
             children: [
               Expanded(child: Text('Meni', style: Theme.of(context).textTheme.headlineSmall)),
+              const CartButton(),
+              const SizedBox(width: 8),
               const NotificationBell(),
             ],
           ),

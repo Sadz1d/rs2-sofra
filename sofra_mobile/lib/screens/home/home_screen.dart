@@ -11,6 +11,7 @@ import '../../services/promotion_service.dart';
 import '../../services/signalr_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/routes.dart';
+import '../../widgets/cart_button.dart';
 import '../../widgets/notification_bell.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/state_views.dart';
@@ -70,6 +71,8 @@ class _HomeView extends StatelessWidget {
                     ],
                   ),
                 ),
+                const CartButton(),
+                const SizedBox(width: 8),
                 const NotificationBell(),
               ],
             ),

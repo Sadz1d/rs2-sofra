@@ -7,6 +7,8 @@ import 'screens/auth/change_password_screen.dart';
 import 'screens/auth/forgot_password_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/auth/reset_password_screen.dart';
+import 'screens/cart/cart_screen.dart';
+import 'screens/cart/select_table_screen.dart';
 import 'screens/favorites/favorites_screen.dart';
 import 'screens/menu/menu_item_detail_screen.dart';
 import 'screens/notifications/notifications_screen.dart';
@@ -68,6 +70,8 @@ class _SofraAppState extends State<SofraApp> {
       AppRoutes.notifications => const NotificationsScreen(),
       AppRoutes.menuItem => MenuItemDetailScreen(item: arguments as MenuItem),
       AppRoutes.favorites => const FavoritesScreen(),
+      AppRoutes.cart => const CartScreen(),
+      AppRoutes.selectTable => const SelectTableScreen(),
       _ => AuthGate(initialTab: arguments is MainTab ? arguments : MainTab.home),
     };
     return MaterialPageRoute(builder: (_) => screen, settings: settings);

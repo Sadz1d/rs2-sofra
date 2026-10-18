@@ -18,6 +18,16 @@ class AppRoutes {
   /// Argument: jelo koje se prikazuje ([MenuItem]).
   static const menuItem = '/menu-item';
   static const favorites = '/favorites';
+  static const cart = '/cart';
+
+  /// Odabir stola (QR skener ili rucni unos koda). Vraca odabrani [DiningTable] ili null ako gost odustane.
+  static const selectTable = '/select-table';
+
+  /// Argument: id vec kreirane narudzbe koju treba platiti ([int]); bez argumenta se narucuje i placa sadrzaj korpe.
+  static const checkout = '/checkout';
+
+  /// Argument: id narudzbe ([int]).
+  static const orderTracking = '/order-tracking';
 }
 
 /// Tabovi donje navigacije, redoslijedom kako su prikazani.

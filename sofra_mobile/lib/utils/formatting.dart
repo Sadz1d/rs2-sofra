@@ -38,3 +38,8 @@ DateTime parseServerTime(String value) {
   final parsed = DateTime.parse(value);
   return parsed.isUtc ? parsed : DateTime.parse('${value}Z');
 }
+
+final _percentFormat = NumberFormat('0.##', 'de_DE');
+
+/// "17" za 17.0, "7,5" za 7.5 - uz znak postotka ga dodaje pozivalac.
+String formatPercent(num value) => _percentFormat.format(value);
