@@ -55,6 +55,22 @@ void main() {
     expect(seen.single.url.queryParameters, {'search': 'ćevapi', 'page': '1'});
   });
 
+  test('lista u upitu postaje ponovljen parametar', () async {
+    late Uri seen;
+    final client = ApiClient(
+      tokenStore: tokens,
+      client: MockClient((request) async {
+        seen = request.url;
+        return jsonResponse({});
+      }),
+    );
+
+    await client.get('/api/orders', query: {'status': [1, 2], 'pageSize': 5});
+
+    expect(seen.queryParametersAll['status'], ['1', '2']);
+    expect(seen.queryParameters['pageSize'], '5');
+  });
+
   test('422 postaje ApiException s greskama po poljima', () async {
     final client = ApiClient(
       tokenStore: tokens,

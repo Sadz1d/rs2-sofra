@@ -58,9 +58,13 @@ class ApiClient {
 
   Uri _uri(String path, [Map<String, dynamic>? query]) {
     final normalized = path.startsWith('/') ? path : '/$path';
-    final stringQuery = {
+    // Lista postaje ponovljen parametar (status=1&status=2), kako ga ASP.NET veze na List<T>.
+    final stringQuery = <String, dynamic>{
       for (final entry in (query ?? const <String, dynamic>{}).entries)
-        if (entry.value != null) entry.key: entry.value.toString(),
+        if (entry.value is Iterable)
+          entry.key: [for (final value in entry.value as Iterable) value.toString()]
+        else if (entry.value != null)
+          entry.key: entry.value.toString(),
     };
     return Uri.parse('$baseUrl$normalized').replace(queryParameters: stringQuery.isEmpty ? null : stringQuery);
   }

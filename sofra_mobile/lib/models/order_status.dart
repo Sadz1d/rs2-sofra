@@ -14,4 +14,9 @@ enum OrderStatus {
 
   /// Narudzba je jos u toku (nije ni zavrsena ni otkazana).
   bool get isInProgress => this != OrderStatus.completed && this != OrderStatus.cancelled;
+
+  /// Broj kojim server oznacava status (API salje i prima enum kao broj).
+  int get value => index;
+
+  static final List<OrderStatus> inProgress = values.where((status) => status.isInProgress).toList();
 }

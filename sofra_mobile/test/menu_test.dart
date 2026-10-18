@@ -102,23 +102,32 @@ void main() {
       expect(categories.map((c) => c.name), ['Predjela', 'Salate']);
     });
 
-    test('OrderService.inProgress izdvaja samo narudzbe koje nisu zavrsene ni otkazane', () async {
-      Map<String, dynamic> order(int id, int status) => {
-        'id': id,
-        'number': 'ORD-$id',
-        'status': status,
-        'total': 20.5,
-        'itemCount': 2,
-        'createdAt': '2026-10-18T10:00:00Z',
-      };
+    test('OrderService.inProgress trazi od servera tacno statuse u toku', () async {
+      late Uri uri;
       final service = OrderService(
-        apiWith((_) => jsonResponse(pagedJson([order(1, 2), order(2, 5), order(3, 6), order(4, 0)]))),
+        apiWith((request) {
+          uri = request.url;
+          return jsonResponse(
+            pagedJson([
+              {
+                'id': 1,
+                'number': 'ORD-1',
+                'status': 2,
+                'total': 20.5,
+                'itemCount': 2,
+                'createdAt': '2026-10-18T10:00:00Z',
+              },
+            ]),
+          );
+        }),
       );
 
       final orders = await service.inProgress();
 
-      expect(orders.map((o) => o.id), [1, 4]);
-      expect(orders.first.status, OrderStatus.inPreparation);
+      expect(uri.path, '/api/orders');
+      // Pending..Delivered (0-4); Completed (5) i Cancelled (6) nisu u toku.
+      expect(uri.queryParametersAll['status'], ['0', '1', '2', '3', '4']);
+      expect(orders.single.status, OrderStatus.inPreparation);
     });
   });
 
