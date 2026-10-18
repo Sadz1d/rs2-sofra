@@ -33,8 +33,8 @@ class FavoritesProvider extends ChangeNotifier {
       return null;
     } on ApiException catch (e) {
       _overrides[item.id] = previous;
-      final action = wanted ? 'dodati u omiljena' : 'ukloniti iz omiljenih';
-      return 'Nije moguće $action: „${item.name}“. ${e.message}';
+      final outcome = wanted ? 'nije dodano u omiljena' : 'nije uklonjeno iz omiljenih';
+      return 'Jelo „${item.name}“ $outcome. ${e.message}';
     } finally {
       _pending.remove(item.id);
       notifyListeners();

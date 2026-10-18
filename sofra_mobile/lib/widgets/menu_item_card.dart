@@ -40,7 +40,7 @@ class MenuItemCard extends StatelessWidget {
                       height: _imageSize,
                       borderRadius: BorderRadius.circular(AppRadius.control),
                     ),
-                    Positioned(top: 4, right: 4, child: FavoriteButton(item: item, size: 32)),
+                    Positioned(top: 4, right: 4, child: FavoriteButton(item: item, size: 36)),
                   ],
                 ),
                 const SizedBox(width: AppSpacing.gap),

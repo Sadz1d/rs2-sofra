@@ -29,8 +29,13 @@ class FavoriteButton extends StatelessWidget {
       child: IconButton(
         tooltip: isFavorite ? 'Ukloni iz omiljenih' : 'Dodaj u omiljena',
         iconSize: size * 0.5,
-        padding: EdgeInsets.zero,
-        constraints: BoxConstraints.tightFor(width: size, height: size),
+        // shrinkWrap: bez njega IconButton sam prosiri povrsinu na 48 dp, pa bi i mali krug na kartici bio velik.
+        style: IconButton.styleFrom(
+          padding: EdgeInsets.zero,
+          fixedSize: Size.square(size),
+          minimumSize: Size.square(size),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
         icon: Icon(isFavorite ? Icons.favorite : Icons.favorite_border, color: AppColors.primary),
         onPressed: () => _toggle(context),
       ),
