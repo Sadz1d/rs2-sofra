@@ -1,17 +1,34 @@
 # sofra_mobile
 
-A new Flutter project.
+Klijentska aplikacija za goste restorana Sofra (Flutter, Android). Osoblje koristi `sofra_desktop`; prijava korisnika
+koji nije Gost se odbija porukom.
 
-## Getting Started
+## Pokretanje
 
-This project is a starting point for a Flutter application.
+```
+flutter run -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:5000
+```
 
-A few resources to get you started if this is your first Flutter project:
+`API_BASE_URL` se čita jednom (`String.fromEnvironment`); na emulatoru je API na `10.0.2.2`. Test korisnik: `mobile` / `test`.
+Prvi build traži Android SDK Platform 35 i NDK (SDK Manager → SDK Tools → NDK (Side by side)).
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Struktura (`lib/`)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| Folder | Sadržaj |
+|---|---|
+| `services/` | `ApiClient` (jedini sloj koji zna za HTTP: Bearer token, `PagedResult`, tipizovane greške, jedno osvježavanje tokena na 401), `AuthService`, `SignalRService` (oba huba, reconnect), `TokenStore` (flutter_secure_storage) |
+| `providers/` | `AuthProvider` (prijava, registracija, reset i promjena lozinke, automatska prijava), `NotificationProvider` (brojač nepročitanih uživo) |
+| `models/` | Modeli i `ApiException` s greškama po poljima |
+| `screens/` | `auth/` (prijava, registracija, zaboravljena/reset/promjena lozinke), `shell/` (`AuthGate`, donja navigacija), `home/`, `notifications/` |
+| `widgets/` | Zajedničke komponente: `AppDialog` (sa „X“), `AppDropdown`, `AppTextField` (greške ispod polja), `PagedListView`, `SearchField`, stanja učitavanja/praznog/greške, toast, potvrda |
+| `utils/` | `routes.dart` (imenovane rute i tabovi), `FormSubmitMixin`, `PagedListController`, `Validators` |
+| `theme/` | Jedan `ThemeData`, paleta i razmaci; fontovi (Poppins, Inter) su lokalni asseti |
+
+Greške servera (422) idu ispod odgovarajućeg polja; ostale poruke se prikazuju u formi, nikad u dijalogu.
+
+## Testovi
+
+```
+flutter analyze
+flutter test
+```
