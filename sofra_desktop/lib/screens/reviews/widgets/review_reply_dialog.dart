@@ -1,19 +1,49 @@
 import 'package:flutter/material.dart';
 
-Future<String?> showReviewReplyDialog(BuildContext context, {String? initialText}) async {
-  final controller = TextEditingController(text: initialText ?? '');
-  final formKey = GlobalKey<FormState>();
-
-  final result = await showDialog<String>(
+Future<String?> showReviewReplyDialog(BuildContext context, {String? initialText}) {
+  return showDialog<String>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(initialText == null ? 'Odgovori gostu' : 'Izmijeni odgovor'),
+    builder: (_) => _ReviewReplyDialog(initialText: initialText),
+  );
+}
+
+/// Kontroler zivi u State-u dijaloga: dispose-ovan odmah po zatvaranju dijaloga (dok polje jos traje
+/// u animaciji zatvaranja) bacio bi "TextEditingController was used after being disposed".
+class _ReviewReplyDialog extends StatefulWidget {
+  const _ReviewReplyDialog({this.initialText});
+
+  final String? initialText;
+
+  @override
+  State<_ReviewReplyDialog> createState() => _ReviewReplyDialogState();
+}
+
+class _ReviewReplyDialogState extends State<_ReviewReplyDialog> {
+  late final TextEditingController _controller = TextEditingController(text: widget.initialText ?? '');
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    if (_formKey.currentState!.validate()) {
+      Navigator.of(context).pop(_controller.text.trim());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.initialText == null ? 'Odgovori gostu' : 'Izmijeni odgovor'),
       content: SizedBox(
         width: 420,
         child: Form(
-          key: formKey,
+          key: _formKey,
           child: TextFormField(
-            controller: controller,
+            controller: _controller,
             autofocus: true,
             maxLines: 3,
             decoration: const InputDecoration(labelText: 'Odgovor *'),
@@ -22,22 +52,9 @@ Future<String?> showReviewReplyDialog(BuildContext context, {String? initialText
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
-          child: const Text('Odustani'),
-        ),
-        FilledButton(
-          onPressed: () {
-            if (formKey.currentState!.validate()) {
-              Navigator.of(dialogContext).pop(controller.text.trim());
-            }
-          },
-          child: const Text('Sačuvaj'),
-        ),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Odustani')),
+        FilledButton(onPressed: _save, child: const Text('Sačuvaj')),
       ],
-    ),
-  );
-
-  controller.dispose();
-  return result;
+    );
+  }
 }

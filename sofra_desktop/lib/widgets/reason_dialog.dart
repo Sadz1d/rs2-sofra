@@ -11,51 +11,86 @@ Future<String?> showReasonDialog(
   String label = 'Razlog',
   String confirmLabel = 'Potvrdi',
   String cancelLabel = 'Odustani',
-}) async {
-  final controller = TextEditingController();
-  final formKey = GlobalKey<FormState>();
-
-  final result = await showDialog<String>(
+}) {
+  return showDialog<String>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
+    builder: (_) => _ReasonDialog(
+      title: title,
+      message: message,
+      label: label,
+      confirmLabel: confirmLabel,
+      cancelLabel: cancelLabel,
+    ),
+  );
+}
+
+/// Kontroler zivi u State-u dijaloga: dispose-ovan odmah po zatvaranju dijaloga (dok polje jos traje
+/// u animaciji zatvaranja) bacio bi "TextEditingController was used after being disposed".
+class _ReasonDialog extends StatefulWidget {
+  const _ReasonDialog({
+    required this.title,
+    required this.message,
+    required this.label,
+    required this.confirmLabel,
+    required this.cancelLabel,
+  });
+
+  final String title;
+  final String message;
+  final String label;
+  final String confirmLabel;
+  final String cancelLabel;
+
+  @override
+  State<_ReasonDialog> createState() => _ReasonDialogState();
+}
+
+class _ReasonDialogState extends State<_ReasonDialog> {
+  final _controller = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _confirm() {
+    if (_formKey.currentState!.validate()) {
+      Navigator.of(context).pop(_controller.text.trim());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(widget.title),
       content: Form(
-        key: formKey,
+        key: _formKey,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(message),
+            Text(widget.message),
             const SizedBox(height: 16),
             TextFormField(
-              controller: controller,
+              controller: _controller,
               autofocus: true,
               maxLines: 2,
-              decoration: InputDecoration(labelText: label),
-              validator: (value) =>
-                  (value == null || value.trim().isEmpty) ? 'Razlog je obavezan.' : null,
+              decoration: InputDecoration(labelText: widget.label),
+              validator: (value) => (value == null || value.trim().isEmpty) ? 'Razlog je obavezan.' : null,
             ),
           ],
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(cancelLabel),
-        ),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(widget.cancelLabel)),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
-          onPressed: () {
-            if (formKey.currentState!.validate()) {
-              Navigator.of(context).pop(controller.text.trim());
-            }
-          },
-          child: Text(confirmLabel),
+          onPressed: _confirm,
+          child: Text(widget.confirmLabel),
         ),
       ],
-    ),
-  );
-
-  controller.dispose();
-  return result;
+    );
+  }
 }
