@@ -37,9 +37,9 @@ public class OrderService(
             query = query.Where(x => x.UserId == effectiveUserId);
         }
 
-        if (request.Status.HasValue)
+        if (request.Statuses.Count > 0)
         {
-            query = query.Where(x => x.Status == request.Status);
+            query = query.Where(x => request.Statuses.Contains(x.Status));
         }
 
         if (request.Type.HasValue)
