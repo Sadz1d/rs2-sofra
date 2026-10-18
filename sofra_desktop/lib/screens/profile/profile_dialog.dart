@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../models/api_exception.dart';
 import '../../models/staff_member.dart';
+import '../../providers/auth_provider.dart';
 import '../../providers/profile_provider.dart';
 import '../../widgets/app_dialog.dart';
 import '../../widgets/app_dropdown.dart';
@@ -14,6 +15,7 @@ import '../../widgets/error_view.dart';
 import '../../widgets/form_error_text.dart';
 import '../../widgets/loading_view.dart';
 import '../../widgets/user_avatar.dart';
+import 'change_password_dialog.dart';
 
 final _phonePattern = RegExp(r'^\+?[0-9\s\-]{6,30}$');
 
@@ -75,6 +77,14 @@ class _ProfileDialogState extends State<ProfileDialog> {
       _imageBytes = bytes;
       _imageName = file.name;
     });
+  }
+
+  Future<void> _changePassword() async {
+    final auth = context.read<AuthProvider>();
+    final changed = await showDialog<bool>(context: context, builder: (_) => const ChangePasswordDialog());
+    if (changed != true || !mounted) return;
+    Navigator.of(context).pop();
+    await auth.endSessionAfterPasswordChange();
   }
 
   Future<void> _submit() async {
@@ -235,6 +245,17 @@ class _ProfileDialogState extends State<ProfileDialog> {
             onChanged: (value) => setState(() => _cityId = value),
           ),
           FormErrorText(errors: _fieldErrors?['CityId']),
+          const SizedBox(height: 20),
+          const Divider(height: 1),
+          const SizedBox(height: 12),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              icon: const Icon(Icons.lock_outline, size: 18),
+              label: const Text('Promijeni lozinku'),
+              onPressed: _saving ? null : _changePassword,
+            ),
+          ),
         ],
       ),
     );

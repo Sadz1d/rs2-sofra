@@ -93,6 +93,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     onFieldSubmitted: (_) => _submit(auth),
                     enabled: !isLoading,
                   ),
+                  if (auth.lastNotice != null) ...[
+                    const SizedBox(height: 16),
+                    Text(
+                      auth.lastNotice!,
+                      style: const TextStyle(color: AppColors.success),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                   if (auth.lastError != null) ...[
                     const SizedBox(height: 16),
                     Text(

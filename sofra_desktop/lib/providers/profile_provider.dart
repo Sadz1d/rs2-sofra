@@ -38,6 +38,12 @@ class ProfileProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> changePassword({required String currentPassword, required String newPassword}) =>
+      apiClient.post('/api/auth/change-password', body: {
+        'currentPassword': currentPassword,
+        'newPassword': newPassword,
+      });
+
   /// Snima lične podatke, pa (ako je odabrana) sliku - dva odvojena poziva. Profil i topbar se
   /// osvjezavaju nakon svakog koraka koji uspije, pa ostaju tacni i kad upload slike padne.
   Future<void> save({

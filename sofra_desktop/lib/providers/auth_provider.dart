@@ -24,6 +24,8 @@ class AuthProvider extends ChangeNotifier {
 
   AuthStatus status = AuthStatus.unknown;
   String? lastError;
+  /// Informativna poruka na login ekranu (npr. nakon promjene lozinke) - nije greska.
+  String? lastNotice;
 
   CurrentUser? get currentUser => tokenStore.currentUser;
   bool get isAuthenticated => status == AuthStatus.authenticated;
@@ -45,6 +47,7 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> login({required String username, required String password}) async {
     status = AuthStatus.authenticating;
     lastError = null;
+    lastNotice = null;
     notifyListeners();
 
     try {
@@ -75,6 +78,13 @@ class AuthProvider extends ChangeNotifier {
   /// Poziva ga ProfileProvider nakon izmjene vlastitog profila da topbar odmah prikaze novo ime i sliku.
   Future<void> updateCurrentUser(CurrentUser user) async {
     await tokenStore.updateUser(user);
+    notifyListeners();
+  }
+
+  /// Server opoziva sve refresh tokene pri promjeni lozinke, pa se korisnik odmah vraca na login.
+  Future<void> endSessionAfterPasswordChange() async {
+    await logout();
+    lastNotice = 'Lozinka je promijenjena. Prijavite se novom lozinkom.';
     notifyListeners();
   }
 
