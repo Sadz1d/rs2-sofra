@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -37,6 +38,16 @@ class ApiClient {
   Future<dynamic> put(String path, {Object? body}) => _send('PUT', path, body: body);
 
   Future<void> delete(String path) async => _send('DELETE', path);
+
+  /// Binarni odgovor (PDF izvjestaji) - isto Authorization/refresh ponasanje kao ostali pozivi, ali bez JSON parsiranja.
+  Future<Uint8List> getBytes(String path, {Map<String, dynamic>? query}) async {
+    final response = await _sendRaw('GET', path, query: query);
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return response.bodyBytes;
+    }
+    _parseResponse(response);
+    throw const ApiException('Došlo je do greške na serveru. Pokušajte ponovo kasnije.');
+  }
 
   Future<PagedResult<T>> getPaged<T>(
     String path,
@@ -82,7 +93,10 @@ class ApiClient {
     );
   }
 
-  Future<dynamic> _send(
+  Future<dynamic> _send(String method, String path, {Map<String, dynamic>? query, Object? body}) async =>
+      _parseResponse(await _sendRaw(method, path, query: query, body: body));
+
+  Future<http.Response> _sendRaw(
     String method,
     String path, {
     Map<String, dynamic>? query,
@@ -117,11 +131,11 @@ class ApiClient {
     if (response.statusCode == 401 && !isRetry && tokenStore.refreshToken != null) {
       final refreshed = await _tryRefresh();
       if (refreshed) {
-        return _send(method, path, query: query, body: body, isRetry: true);
+        return _sendRaw(method, path, query: query, body: body, isRetry: true);
       }
     }
 
-    return _parseResponse(response);
+    return response;
   }
 
   Future<bool> _tryRefresh() async {

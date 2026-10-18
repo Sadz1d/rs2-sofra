@@ -8,6 +8,7 @@ import 'screens/menu/menu_screen.dart';
 import 'screens/news/news_screen.dart';
 import 'screens/orders/orders_screen.dart';
 import 'screens/promotions/promotions_screen.dart';
+import 'screens/reports/reports_screen.dart';
 import 'screens/reservations/reservations_screen.dart';
 import 'screens/reviews/reviews_screen.dart';
 import 'screens/shell/auth_gate.dart';
@@ -61,6 +62,7 @@ class SofraApp extends StatelessWidget {
       '/reviews' => const ReviewsScreen(),
       '/promotions' => const PromotionsScreen(),
       '/news' => const NewsScreen(),
+      '/reports' => const ReportsScreen(),
       _ => ComingSoonScreen(title: navItem.label),
     };
 
