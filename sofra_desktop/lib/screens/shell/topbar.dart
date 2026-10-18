@@ -29,22 +29,23 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
             IconButton(
               icon: const Icon(Icons.notifications_outlined),
               tooltip: 'Notifikacije',
-              // Ekran sa listom notifikacija dolazi u kasnijem koraku Faze 3.
-              onPressed: () {},
+              onPressed: () => Scaffold.of(context).openEndDrawer(),
             ),
             if (notifications.unreadCount > 0)
               Positioned(
                 right: 8,
                 top: 10,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.error,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Text(
-                    notifications.unreadCount > 99 ? '99+' : '${notifications.unreadCount}',
-                    style: const TextStyle(color: Colors.white, fontSize: 10),
+                child: IgnorePointer(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.error,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      notifications.unreadCount > 99 ? '99+' : '${notifications.unreadCount}',
+                      style: const TextStyle(color: Colors.white, fontSize: 10),
+                    ),
                   ),
                 ),
               ),

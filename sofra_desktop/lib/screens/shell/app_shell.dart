@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../utils/nav_items.dart';
+import 'notifications_drawer.dart';
 import 'sidebar.dart';
 import 'topbar.dart';
 
@@ -23,6 +24,7 @@ class AppShell extends StatelessWidget {
           Expanded(
             child: Scaffold(
               appBar: AppTopBar(title: title),
+              endDrawer: const NotificationsDrawer(),
               body: child,
             ),
           ),
