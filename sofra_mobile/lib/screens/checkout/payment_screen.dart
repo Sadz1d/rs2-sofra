@@ -96,7 +96,7 @@ class _PaymentViewState extends State<_PaymentView> {
   _Summary? _summary() {
     final order = _checkout.order;
     if (order == null) return _cartSummary;
-    final count = order.items.length;
+    final count = order.itemCount;
     return _Summary(
       title: order.tableNumber != null ? 'Narudžba · Sto ${order.tableNumber}' : 'Narudžba · ${order.type.label}',
       subtitle: '$count ${pluralize(count, one: 'stavka', few: 'stavke', many: 'stavki')} · uklj. PDV i popust',

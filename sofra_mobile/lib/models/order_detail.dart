@@ -100,6 +100,9 @@ class OrderDetail {
   final List<OrderLine> items;
   final List<AllowedTransition> allowedTransitions;
 
+  /// Ukupan broj komada (ne broj redova), kao na prikazu korpe.
+  int get itemCount => items.fold(0, (sum, line) => sum + line.quantity);
+
   bool get isCancellable => allowedTransitions.any((t) => t.status == OrderStatus.cancelled);
 
   /// Kartica se jos moze (ponovo) platiti: narudzba nije placena ni otkazana, a placanje nije u obradi.

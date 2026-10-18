@@ -45,8 +45,9 @@ class OrderTrackingProvider extends ChangeNotifier {
   /// Zasto otkazivanje nije uspjelo (server je odbio).
   String? actionError;
 
-  /// Veza uzivo je prekinuta - prikaz se osvjezava cim se veza vrati.
-  bool get connectionLost => _signalR.status.value == RealtimeStatus.disconnected;
+  /// Veza uzivo je prekinuta ili se ponovo uspostavlja - prikaz se osvjezava cim se veza vrati.
+  bool get connectionLost =>
+      _signalR.status.value == RealtimeStatus.disconnected || _signalR.status.value == RealtimeStatus.reconnecting;
 
   ValueListenable<RealtimeStatus> get connection => _signalR.status;
 

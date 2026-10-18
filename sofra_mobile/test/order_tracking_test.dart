@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -221,11 +219,10 @@ void main() {
 
       await pump(tester);
 
-      expect(find.text('ORD-20261018-0042'), findsOneWidget);
+      expect(find.text('ORD-20261018-0042 · Sto 7'), findsOneWidget);
       expect(find.text('Plaćeno'), findsOneWidget);
       expect(find.text('Trenutni status'), findsOneWidget);
       expect(find.text('U pripremi'), findsNWidgets(2), reason: 'u kartici statusa i kao tekuci korak');
-      expect(find.text('Sto 7'), findsOneWidget);
       expect(find.text(formatTime(DateTime.utc(2026, 10, 18, 10, 5))), findsOneWidget);
       expect(find.text(formatTime(DateTime.utc(2026, 10, 18, 10, 7))), findsOneWidget);
       expect(find.text('2× Ćevapi u somunu'), findsOneWidget);

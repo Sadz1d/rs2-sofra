@@ -64,7 +64,7 @@ class _TrackingView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(order == null ? 'Narudžba' : order.number),
+        title: const Text('Narudžba'),
         actions: [
           if (order != null) _PaymentChip(order: order),
           const SizedBox(width: AppSpacing.section),
@@ -180,7 +180,7 @@ class _StatusCard extends StatelessWidget {
                 children: [
                   Text('Trenutni status', style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
                   Text(order.status.label, style: theme.textTheme.titleLarge?.copyWith(color: Colors.white)),
-                  Text(place, style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
+                  Text('${order.number} · $place', style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
                 ],
               ),
             ),
@@ -254,7 +254,7 @@ class _ItemsCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text('Stavke (${order.items.length})', style: theme.textTheme.titleSmall)),
+                Expanded(child: Text('Stavke (${order.itemCount})', style: theme.textTheme.titleSmall)),
                 if (order.waiterName != null)
                   Text(
                     'Konobar: ${order.waiterName}',

@@ -48,25 +48,21 @@ class _QrScannerViewState extends State<QrScannerView> {
       borderRadius: BorderRadius.circular(AppRadius.card),
       child: SizedBox(
         height: 260,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            MobileScanner(
-              controller: _controller,
-              onDetect: _onDetect,
-              errorBuilder: (context, error) => _CameraProblem(
-                message: _explain(error),
-                onRetry: () async {
-                  await _controller.start();
-                },
-              ),
-              placeholderBuilder: (context) => const ColoredBox(
-                color: AppColors.dark,
-                child: Center(child: CircularProgressIndicator(color: Colors.white)),
-              ),
-            ),
-            const IgnorePointer(child: Center(child: _Frame())),
-          ],
+        child: MobileScanner(
+          controller: _controller,
+          onDetect: _onDetect,
+          // Okvir se crta samo dok je kamera aktivna - preko poruke o gresci bi smetao.
+          overlayBuilder: (context, constraints) => const IgnorePointer(child: Center(child: _Frame())),
+          errorBuilder: (context, error) => _CameraProblem(
+            message: _explain(error),
+            onRetry: () async {
+              await _controller.start();
+            },
+          ),
+          placeholderBuilder: (context) => const ColoredBox(
+            color: AppColors.dark,
+            child: Center(child: CircularProgressIndicator(color: Colors.white)),
+          ),
         ),
       ),
     );
