@@ -1,3 +1,6 @@
+import '../models/order_detail.dart';
+import '../models/order_quote.dart';
+import '../models/order_request.dart';
 import '../models/order_status.dart';
 import '../models/order_summary.dart';
 import 'api_client.dart';
@@ -20,4 +23,19 @@ class OrderService {
     );
     return page.items;
   }
+
+  /// Iznosi koje je izracunao server (osnovica, popust, PDV, ukupno), bez kreiranja narudzbe. Nevazeci promo kod
+  /// ili nedostupno jelo stize kao [ApiException] s razlogom.
+  Future<OrderQuote> quote(OrderRequest request) async =>
+      OrderQuote.fromJson(await _api.post('/api/orders/quote', body: request.toJson()) as JsonMap);
+
+  Future<OrderDetail> create(OrderRequest request) async =>
+      OrderDetail.fromJson(await _api.post('/api/orders', body: request.toJson()) as JsonMap);
+
+  Future<OrderDetail> byId(int id) async => OrderDetail.fromJson(await _api.get('/api/orders/$id') as JsonMap);
+
+  /// Prevodi narudzbu u "Otkazana"; server odbija ako to status ili placanje ne dozvoljavaju.
+  Future<OrderDetail> cancel(int id) async => OrderDetail.fromJson(
+    await _api.post('/api/orders/$id/status', body: {'status': OrderStatus.cancelled.value}) as JsonMap,
+  );
 }

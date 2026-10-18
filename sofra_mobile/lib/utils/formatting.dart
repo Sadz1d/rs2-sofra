@@ -26,3 +26,15 @@ String pluralize(int count, {required String one, required String few, required 
     _ => many,
   };
 }
+
+final _timeFormat = DateFormat('HH:mm');
+
+/// Vrijeme dogadjaja u lokalnoj zoni, npr. "12:04".
+String formatTime(DateTime value) => _timeFormat.format(value.toLocal());
+
+/// API cuva i salje UTC, ali dio polja stigne bez oznake zone ("2026-10-18T20:12:31.40") - DateTime.parse bi ih
+/// tada procitao kao lokalno vrijeme. Ovdje se oznaka zone uvijek postavlja na UTC.
+DateTime parseServerTime(String value) {
+  final parsed = DateTime.parse(value);
+  return parsed.isUtc ? parsed : DateTime.parse('${value}Z');
+}
