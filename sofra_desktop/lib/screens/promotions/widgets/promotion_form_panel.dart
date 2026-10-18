@@ -54,8 +54,7 @@ class _PromotionFormPanelState extends State<PromotionFormPanel> {
     _isActive = existing?.isActive ?? true;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final menuProvider = context.read<MenuProvider>();
-      if (menuProvider.categories.isEmpty) menuProvider.loadLookups();
+      context.read<MenuProvider>().loadLookups();
     });
   }
 

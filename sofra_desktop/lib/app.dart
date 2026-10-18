@@ -4,6 +4,7 @@ import 'screens/dashboard/dashboard_screen.dart';
 import 'screens/error/not_found_screen.dart';
 import 'screens/inventory/inventory_screen.dart';
 import 'screens/kitchen/kitchen_screen.dart';
+import 'screens/lookups/lookups_screen.dart';
 import 'screens/menu/menu_screen.dart';
 import 'screens/news/news_screen.dart';
 import 'screens/orders/orders_screen.dart';
@@ -65,6 +66,7 @@ class SofraApp extends StatelessWidget {
       '/news' => const NewsScreen(),
       '/reports' => const ReportsScreen(),
       '/statistics' => const StatisticsScreen(),
+      '/lookups' => const LookupsScreen(),
       _ => ComingSoonScreen(title: navItem.label),
     };
 
