@@ -12,6 +12,7 @@ import '../../../utils/formatting.dart';
 import '../../../utils/image_url.dart';
 import '../../../widgets/app_toast.dart';
 import '../../../widgets/form_error_text.dart';
+import '../../../widgets/side_panel.dart';
 
 class NewsFormPanel extends StatefulWidget {
   const NewsFormPanel({super.key, this.existing, required this.onClose});
@@ -191,12 +192,8 @@ class _NewsFormPanelState extends State<NewsFormPanel> {
     final isEdit = widget.existing != null;
     final resolvedUrl = resolveImageUrl(widget.existing?.imageUrl);
 
-    return Container(
+    return SidePanel(
       width: 400,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(left: BorderSide(color: Color(0x1A000000))),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

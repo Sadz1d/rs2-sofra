@@ -14,6 +14,7 @@ import '../../../theme/app_theme.dart';
 import '../../../utils/formatting.dart';
 import '../../../widgets/app_toast.dart';
 import '../../../widgets/confirm_dialog.dart';
+import '../../../widgets/side_panel.dart';
 import 'table_form_dialog.dart';
 
 class TableDetailPanel extends StatelessWidget {
@@ -25,12 +26,8 @@ class TableDetailPanel extends StatelessWidget {
     final table = tablesProvider.selectedTable;
     final isAdmin = context.watch<AuthProvider>().currentUser?.roles.contains(Roles.admin) ?? false;
 
-    return Container(
+    return SidePanel(
       width: 380,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(left: BorderSide(color: Color(0x1A000000))),
-      ),
       child: table == null
           ? const Center(child: Text('Odaberite sto.'))
           : Column(

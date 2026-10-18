@@ -9,6 +9,7 @@ import '../../../utils/formatting.dart';
 import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/app_toast.dart';
 import '../../../widgets/form_error_text.dart';
+import '../../../widgets/side_panel.dart';
 
 class PromotionFormPanel extends StatefulWidget {
   const PromotionFormPanel({super.key, this.existing, required this.onClose});
@@ -164,12 +165,8 @@ class _PromotionFormPanelState extends State<PromotionFormPanel> {
     final menuProvider = context.watch<MenuProvider>();
     final isEdit = widget.existing != null;
 
-    return Container(
+    return SidePanel(
       width: 380,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(left: BorderSide(color: Color(0x1A000000))),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

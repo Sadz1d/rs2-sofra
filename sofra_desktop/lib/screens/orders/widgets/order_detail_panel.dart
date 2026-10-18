@@ -11,6 +11,7 @@ import '../../../widgets/app_toast.dart';
 import '../../../widgets/error_view.dart';
 import '../../../widgets/loading_view.dart';
 import '../../../widgets/reason_dialog.dart';
+import '../../../widgets/side_panel.dart';
 
 /// Slide-in panel sa detaljima jedne narudzbe - dijeli ga kanban tabla i historija.
 class OrderDetailPanel extends StatelessWidget {
@@ -20,12 +21,8 @@ class OrderDetailPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final orders = context.watch<OrdersProvider>();
 
-    return Container(
+    return SidePanel(
       width: 380,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(left: BorderSide(color: Color(0x1A000000))),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

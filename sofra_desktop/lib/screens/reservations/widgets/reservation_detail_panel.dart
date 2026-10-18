@@ -13,6 +13,7 @@ import '../../../widgets/app_toast.dart';
 import '../../../widgets/confirm_dialog.dart';
 import '../../../widgets/error_view.dart';
 import '../../../widgets/loading_view.dart';
+import '../../../widgets/side_panel.dart';
 import 'reject_reservation_dialog.dart';
 
 class ReservationDetailPanel extends StatelessWidget {
@@ -22,12 +23,8 @@ class ReservationDetailPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final reservations = context.watch<ReservationsProvider>();
 
-    return Container(
+    return SidePanel(
       width: 380,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(left: BorderSide(color: Color(0x1A000000))),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
