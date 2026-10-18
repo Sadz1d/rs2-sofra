@@ -307,7 +307,7 @@ public class OrderService(
         order.Note,
         order.Subtotal, order.Discount, order.Tax, order.Total,
         order.PromotionId, order.Promotion?.Code,
-        order.Payment?.Status == PaymentStatus.Succeeded, order.Payment?.PaymentMethod.Name,
+        order.Payment?.Status == PaymentStatus.Succeeded, order.Payment?.Status, order.Payment?.PaymentMethod.Name,
         order.CreatedAt,
         order.ConfirmedAt, order.PreparationStartedAt, order.ReadyAt, order.DeliveredAt, order.CompletedAt, order.CancelledAt, order.CancelReason,
         order.Items.Select(i => new OrderItemResponse(i.Id, i.MenuItemId, i.MenuItem.Name, i.Quantity, i.UnitPrice, i.UnitPrice * i.Quantity, i.Note)).ToList(),

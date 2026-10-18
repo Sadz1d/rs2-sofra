@@ -10,7 +10,7 @@ public record OrderResponse(
     string? Note,
     decimal Subtotal, decimal Discount, decimal Tax, decimal Total,
     int? PromotionId, string? PromotionCode,
-    bool IsPaid, string? PaymentMethodName,
+    bool IsPaid, PaymentStatus? PaymentStatus, string? PaymentMethodName,
     DateTime CreatedAt,
     DateTime? ConfirmedAt, DateTime? PreparationStartedAt, DateTime? ReadyAt,
     DateTime? DeliveredAt, DateTime? CompletedAt, DateTime? CancelledAt, string? CancelReason,
