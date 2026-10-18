@@ -8,6 +8,7 @@ import 'providers/favorites_provider.dart';
 import 'providers/notification_provider.dart';
 import 'services/api_client.dart';
 import 'services/auth_service.dart';
+import 'services/card_payment_gateway.dart';
 import 'services/cart_storage.dart';
 import 'services/favorite_service.dart';
 import 'services/menu_service.dart';
@@ -20,7 +21,7 @@ import 'services/signalr_service.dart';
 import 'services/table_service.dart';
 import 'services/token_store.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final tokenStore = TokenStore();
@@ -62,6 +63,10 @@ void main() {
     }
   });
 
+  // Publishable key dolazi iz --dart-define; bez njega kartica se u aplikaciji ne nudi (gotovina radi).
+  final cardGateway = StripeCardGateway();
+  await cardGateway.init();
+
   authProvider.bootstrap();
 
   runApp(
@@ -76,6 +81,7 @@ void main() {
         Provider<OrderService>.value(value: orderService),
         Provider<TableService>.value(value: TableService(apiClient)),
         Provider<PaymentService>.value(value: PaymentService(apiClient)),
+        Provider<CardPaymentGateway>.value(value: cardGateway),
         Provider<FavoriteService>.value(value: favoriteService),
         ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
         ChangeNotifierProvider<NotificationProvider>.value(value: notificationProvider),
