@@ -30,9 +30,19 @@ public class PaymentService(
             throw new ForbiddenException("Ne možete platiti tuđu narudžbu.");
         }
 
+        if (order.Status == OrderStatus.Cancelled)
+        {
+            throw new BusinessException("Otkazana narudžba se ne može platiti.");
+        }
+
+        if (order.Payment is { Status: PaymentStatus.Succeeded or PaymentStatus.Refunded })
+        {
+            throw new BusinessException("Narudžba je već plaćena.");
+        }
+
         if (order.Payment is not null)
         {
-            throw new BusinessException("Narudžba već ima plaćanje.");
+            return await RetryIntentAsync(order, order.Payment, cancellationToken);
         }
 
         var cardMethodId = await dbContext.PaymentMethods.Where(x => x.Code == "CARD").Select(x => x.Id).FirstOrDefaultAsync(cancellationToken);
@@ -41,26 +51,7 @@ public class PaymentService(
             throw new BusinessException("Način plaćanja 'Kartica' nije podešen u šifarniku.");
         }
 
-        PaymentIntent intent;
-        try
-        {
-            var intentService = new PaymentIntentService();
-            intent = await intentService.CreateAsync(new PaymentIntentCreateOptions
-            {
-                // Iznos se uvijek racuna na serveru iz narudzbe - klijent ga nikad ne salje.
-                Amount = ToStripeAmount(order.Total),
-                Currency = _stripeOptions.Currency,
-                Metadata = new Dictionary<string, string>
-                {
-                    ["orderId"] = order.Id.ToString(),
-                    ["orderNumber"] = order.Number,
-                },
-            }, cancellationToken: cancellationToken);
-        }
-        catch (StripeException ex)
-        {
-            throw new BusinessException($"Kreiranje Stripe plaćanja nije uspjelo: {ex.StripeError?.Message ?? ex.Message}");
-        }
+        var intent = await CreateStripeIntentAsync(order, cancellationToken);
 
         var payment = new Payment
         {
@@ -144,13 +135,27 @@ public class PaymentService(
         var order = await dbContext.Orders.Include(x => x.Payment).FirstOrDefaultAsync(x => x.Id == request.OrderId, cancellationToken)
             ?? throw new NotFoundException($"Narudžba sa Id {request.OrderId} ne postoji.");
 
-        if (order.Payment is not null)
+        if (order.Payment is { Status: PaymentStatus.Succeeded or PaymentStatus.Refunded })
         {
             throw new BusinessException("Narudžba već ima plaćanje.");
         }
 
         var cashMethod = await dbContext.PaymentMethods.FirstOrDefaultAsync(x => x.Code == "CASH", cancellationToken)
             ?? throw new BusinessException("Način plaćanja 'Gotovina' nije podešen u šifarniku.");
+
+        if (order.Payment is { } openCardPayment)
+        {
+            // Gost je probao karticu (neuspjelo ili napusteno), pa placa gotovinom: isti zapis postaje gotovinski.
+            await ReleaseCardIntentAsync(openCardPayment, cancellationToken);
+            openCardPayment.PaymentMethodId = cashMethod.Id;
+            openCardPayment.StripePaymentIntentId = null;
+            openCardPayment.Amount = order.Total;
+            openCardPayment.Status = PaymentStatus.Succeeded;
+            openCardPayment.PaidAt = DateTime.UtcNow;
+            await dbContext.SaveChangesAsync(cancellationToken);
+
+            return ToResponse(openCardPayment, order.Number, cashMethod.Name);
+        }
 
         var payment = new Payment
         {
@@ -224,6 +229,92 @@ public class PaymentService(
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return ToResponse(payment, payment.Order.Number, payment.PaymentMethod.Name);
+    }
+
+    /// <summary>
+    /// Ponovni pokusaj kartice za narudzbu ciji je raniji pokusaj neuspjesan (Failed) ili napusten (Pending).
+    /// Ako je stari PaymentIntent jos upotrebljiv, vraca se isti (Stripe ga nakon odbijene kartice vraca u
+    /// requires_payment_method), pa nikad ne nastaju dva otvorena intenta za istu narudzbu; ako je placanje vec
+    /// u obradi ili uspjelo, novi pokusaj se odbija da ne dodje do duplog placanja.
+    /// </summary>
+    private async Task<PaymentIntentResponse> RetryIntentAsync(Order order, Payment payment, CancellationToken cancellationToken)
+    {
+        PaymentIntent? previous = null;
+        if (!string.IsNullOrEmpty(payment.StripePaymentIntentId))
+        {
+            try
+            {
+                previous = await new PaymentIntentService().GetAsync(payment.StripePaymentIntentId, cancellationToken: cancellationToken);
+            }
+            catch (StripeException ex)
+            {
+                throw new BusinessException($"Provjera Stripe plaćanja nije uspjela: {ex.StripeError?.Message ?? ex.Message}");
+            }
+        }
+
+        if (previous?.Status is "succeeded" or "processing")
+        {
+            throw new BusinessException("Plaćanje ove narudžbe je već u obradi. Sačekajte potvrdu.");
+        }
+
+        var reusable = previous?.Status is "requires_payment_method" or "requires_confirmation" or "requires_action";
+        var intent = reusable ? previous! : await CreateStripeIntentAsync(order, cancellationToken);
+
+        payment.StripePaymentIntentId = intent.Id;
+        payment.Status = PaymentStatus.Pending;
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        return new PaymentIntentResponse(payment.Id, intent.ClientSecret, order.Total, _stripeOptions.Currency);
+    }
+
+    private async Task<PaymentIntent> CreateStripeIntentAsync(Order order, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await new PaymentIntentService().CreateAsync(new PaymentIntentCreateOptions
+            {
+                // Iznos se uvijek racuna na serveru iz narudzbe - klijent ga nikad ne salje.
+                Amount = ToStripeAmount(order.Total),
+                Currency = _stripeOptions.Currency,
+                Metadata = new Dictionary<string, string>
+                {
+                    ["orderId"] = order.Id.ToString(),
+                    ["orderNumber"] = order.Number,
+                },
+            }, cancellationToken: cancellationToken);
+        }
+        catch (StripeException ex)
+        {
+            throw new BusinessException($"Kreiranje Stripe plaćanja nije uspjelo: {ex.StripeError?.Message ?? ex.Message}");
+        }
+    }
+
+    /// <summary>Ponistava otvoreni (neplaceni) PaymentIntent da se kasnije ne bi mogao naplatiti uz gotovinu.</summary>
+    private async Task ReleaseCardIntentAsync(Payment payment, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(payment.StripePaymentIntentId))
+        {
+            return;
+        }
+
+        try
+        {
+            var intentService = new PaymentIntentService();
+            var intent = await intentService.GetAsync(payment.StripePaymentIntentId, cancellationToken: cancellationToken);
+            if (intent.Status is "succeeded" or "processing")
+            {
+                throw new BusinessException("Kartično plaćanje ove narudžbe je u obradi ili završeno, pa se gotovina ne može evidentirati.");
+            }
+
+            if (intent.Status != "canceled")
+            {
+                await intentService.CancelAsync(intent.Id, cancellationToken: cancellationToken);
+            }
+        }
+        catch (StripeException ex)
+        {
+            throw new BusinessException($"Poništavanje otvorenog kartičnog plaćanja nije uspjelo: {ex.StripeError?.Message ?? ex.Message}");
+        }
     }
 
     private static long ToStripeAmount(decimal amount) => (long)Math.Round(amount * 100, MidpointRounding.AwayFromZero);
