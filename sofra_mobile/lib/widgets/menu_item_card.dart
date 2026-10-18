@@ -89,7 +89,13 @@ class MenuItemCard extends StatelessWidget {
                             IconButton.filled(
                               tooltip: 'Dodaj u korpu',
                               icon: const Icon(Icons.add),
-                              visualDensity: VisualDensity.compact,
+                              // Fiksna kruzna velicina: bez nje compact gustina daje izduzen oblik.
+                              style: IconButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                fixedSize: const Size.square(36),
+                                minimumSize: const Size.square(36),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
                               onPressed: () => showAddToCartSheet(context, item),
                             ),
                         ],

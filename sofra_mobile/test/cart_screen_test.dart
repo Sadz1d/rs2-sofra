@@ -108,6 +108,26 @@ void main() {
     );
   });
 
+  testWidgets('QR otvara odabir stola, a odabrani sto se pojavljuje u korpi', (tester) async {
+    await fillCart(type: OrderType.dineIn);
+    await pumpCart(tester);
+    handler = (request) async => switch (request.url.path) {
+      '/api/orders/quote' => jsonResponse(quoteJson()),
+      _ => jsonResponse(tableJson(number: 10, code: 'QR-TERASA-10')),
+    };
+
+    await tester.tap(find.text('QR'));
+    await tester.pumpAndSettle();
+    expect(find.text('Odaberite sto'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Kod stola'), 'QR-TERASA-10');
+    await tester.tap(find.text('Potvrdi sto'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Odaberite sto'), findsNothing);
+    expect(find.text('Sto 10 · Terasa'), findsOneWidget);
+    expect(cart.table!.qrCode, 'QR-TERASA-10');
+  });
+
   testWidgets('nevazeci promo kod pokazuje razlog sa servera ispod polja', (tester) async {
     await fillCart();
     await pumpCart(tester);

@@ -45,8 +45,9 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   Future<void> _selectTable() async {
-    final table = await Navigator.of(context).pushNamed<DiningTable>(AppRoutes.selectTable);
-    if (table != null) await _cart.setTable(table);
+    // Rute se prave bez tipa u onGenerateRoute, pa se rezultat provjerava ovdje (null = gost je odustao).
+    final result = await Navigator.of(context).pushNamed(AppRoutes.selectTable);
+    if (result is DiningTable) await _cart.setTable(result);
   }
 
   Future<void> _applyPromo() async {
