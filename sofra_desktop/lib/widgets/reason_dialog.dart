@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_dialog.dart';
 import '../theme/app_theme.dart';
 
 /// Dijalog koji uz potvrdu trazi i obavezan tekstualni razlog (npr. otkazivanje narudzbe,
@@ -63,8 +64,8 @@ class _ReasonDialogState extends State<_ReasonDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.title),
+    return AppDialog(
+      title: widget.title,
       content: Form(
         key: _formKey,
         child: Column(

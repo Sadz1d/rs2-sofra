@@ -10,6 +10,7 @@ import '../../providers/lookups_provider.dart';
 import '../../services/api_client.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/image_url.dart';
+import '../../widgets/app_dialog.dart';
 import '../../widgets/app_dropdown.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/confirm_dialog.dart';
@@ -115,9 +116,9 @@ class _LookupsScreenState extends State<LookupsScreen> {
   Future<void> _showBlockedDialog(String message) {
     return showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppDialog(
         icon: const Icon(Icons.block, color: AppColors.danger),
-        title: const Text('Brisanje nije moguće'),
+        title: 'Brisanje nije moguće',
         content: Text(message),
         actions: [FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('U redu'))],
       ),

@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../widgets/app_dialog.dart';
 import '../../../models/api_exception.dart';
 import '../../../models/inventory_item.dart';
 import '../../../models/menu_item.dart';
@@ -211,8 +212,8 @@ class _MenuItemFormDialogState extends State<MenuItemFormDialog> {
     final menuProvider = context.watch<MenuProvider>();
     final isEdit = widget.existing != null;
 
-    return AlertDialog(
-      title: Text(isEdit ? 'Uredi jelo' : 'Novo jelo'),
+    return AppDialog(
+      title: isEdit ? 'Uredi jelo' : 'Novo jelo',
       content: SizedBox(
         width: 560,
         child: Form(

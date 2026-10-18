@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../widgets/app_dialog.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/formatting.dart';
 
@@ -94,8 +95,8 @@ class _RejectReservationDialogState extends State<_RejectReservationDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Odbij rezervaciju'),
+    return AppDialog(
+      title: 'Odbij rezervaciju',
       content: SizedBox(
         width: 420,
         child: Form(

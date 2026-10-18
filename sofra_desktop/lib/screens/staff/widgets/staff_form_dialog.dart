@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../widgets/app_dialog.dart';
 import '../../../constants/roles.dart';
 import '../../../models/api_exception.dart';
 import '../../../models/staff_member.dart';
@@ -149,8 +150,8 @@ class _StaffFormDialogState extends State<StaffFormDialog> {
     final isEdit = widget.existing != null;
     final resolvedUrl = resolveImageUrl(widget.existing?.imageUrl);
 
-    return AlertDialog(
-      title: Text(isEdit ? 'Uredi zaposlenika' : 'Novi zaposlenik'),
+    return AppDialog(
+      title: isEdit ? 'Uredi zaposlenika' : 'Novi zaposlenik',
       content: SizedBox(
         width: 460,
         child: Form(

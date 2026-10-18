@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_dialog.dart';
 import '../theme/app_theme.dart';
 
 /// Potvrda za nepovratne akcije (brisanje, plaćanje, slanje narudžbe/rezervacije...).
@@ -13,8 +14,8 @@ Future<bool> showConfirmDialog(
 }) async {
   final result = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
-      title: Text(title),
+    builder: (context) => AppDialog(
+      title: title,
       content: Text(message),
       actions: [
         TextButton(

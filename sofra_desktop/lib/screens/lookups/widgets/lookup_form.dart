@@ -9,6 +9,7 @@ import '../../../models/lookup_config.dart';
 import '../../../providers/lookups_provider.dart';
 import '../../../services/api_client.dart';
 import '../../../utils/image_url.dart';
+import '../../../widgets/app_dialog.dart';
 import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/app_toast.dart';
 import '../../../widgets/form_error_text.dart';
@@ -302,18 +303,8 @@ class LookupFormDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      titlePadding: const EdgeInsets.fromLTRB(24, 16, 12, 0),
-      title: Row(
-        children: [
-          Expanded(child: Text(existing == null ? config.newTitle : config.editTitle)),
-          IconButton(
-            icon: const Icon(Icons.close),
-            tooltip: 'Zatvori',
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-        ],
-      ),
+    return AppDialog(
+      title: existing == null ? config.newTitle : config.editTitle,
       content: SizedBox(
         width: 420,
         child: SingleChildScrollView(

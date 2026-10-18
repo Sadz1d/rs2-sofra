@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../widgets/app_dialog.dart';
 import '../../../models/api_exception.dart';
 import '../../../models/inventory_item.dart';
 import '../../../models/inventory_transaction.dart';
@@ -84,8 +85,8 @@ class _AdjustInventoryDialogState extends State<AdjustInventoryDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text('Promjena stanja - ${widget.item.name}'),
+    return AppDialog(
+      title: 'Promjena stanja - ${widget.item.name}',
       content: SizedBox(
         width: 380,
         child: Form(

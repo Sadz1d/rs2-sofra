@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../widgets/app_dialog.dart';
 import '../../../models/api_exception.dart';
 import '../../../models/dining_table.dart';
 import '../../../providers/tables_provider.dart';
@@ -58,8 +59,8 @@ class _TableFormDialogState extends State<TableFormDialog> {
     final tablesProvider = context.watch<TablesProvider>();
     final isEdit = widget.existing != null;
 
-    return AlertDialog(
-      title: Text(isEdit ? 'Uredi sto ${widget.existing!.number}' : 'Novi sto'),
+    return AppDialog(
+      title: isEdit ? 'Uredi sto ${widget.existing!.number}' : 'Novi sto',
       content: SizedBox(
         width: 380,
         child: Form(

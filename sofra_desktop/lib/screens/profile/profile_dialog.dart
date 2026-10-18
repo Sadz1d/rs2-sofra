@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../models/api_exception.dart';
 import '../../models/staff_member.dart';
 import '../../providers/profile_provider.dart';
+import '../../widgets/app_dialog.dart';
 import '../../widgets/app_dropdown.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/error_view.dart';
@@ -116,15 +117,9 @@ class _ProfileDialogState extends State<ProfileDialog> {
     final provider = context.watch<ProfileProvider>();
     final profile = provider.profile;
 
-    return AlertDialog(
+    return AppDialog(
       scrollable: true,
-      titlePadding: const EdgeInsets.fromLTRB(24, 16, 12, 0),
-      title: Row(
-        children: [
-          const Expanded(child: Text('Moj profil')),
-          IconButton(icon: const Icon(Icons.close), tooltip: 'Zatvori', onPressed: () => Navigator.of(context).pop()),
-        ],
-      ),
+      title: 'Moj profil',
       content: SizedBox(width: 460, child: _buildBody(provider, profile)),
       actions: [
         TextButton(onPressed: _saving ? null : () => Navigator.of(context).pop(), child: const Text('Odustani')),

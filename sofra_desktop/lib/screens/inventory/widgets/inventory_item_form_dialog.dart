@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../widgets/app_dialog.dart';
 import '../../../models/api_exception.dart';
 import '../../../models/inventory_item.dart';
 import '../../../providers/inventory_provider.dart';
@@ -113,8 +114,8 @@ class _InventoryItemFormDialogState extends State<InventoryItemFormDialog> {
     final inventoryProvider = context.watch<InventoryProvider>();
     final isEdit = widget.existing != null;
 
-    return AlertDialog(
-      title: Text(isEdit ? 'Uredi namirnicu ${widget.existing!.name}' : 'Nova namirnica'),
+    return AppDialog(
+      title: isEdit ? 'Uredi namirnicu ${widget.existing!.name}' : 'Nova namirnica',
       content: SizedBox(
         width: 400,
         child: Form(

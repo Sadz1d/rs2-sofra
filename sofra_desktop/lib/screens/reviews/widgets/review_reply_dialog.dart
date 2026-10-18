@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../widgets/app_dialog.dart';
 
 Future<String?> showReviewReplyDialog(BuildContext context, {String? initialText}) {
   return showDialog<String>(
@@ -36,8 +37,8 @@ class _ReviewReplyDialogState extends State<_ReviewReplyDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.initialText == null ? 'Odgovori gostu' : 'Izmijeni odgovor'),
+    return AppDialog(
+      title: widget.initialText == null ? 'Odgovori gostu' : 'Izmijeni odgovor',
       content: SizedBox(
         width: 420,
         child: Form(

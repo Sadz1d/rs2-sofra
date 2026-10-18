@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../widgets/app_dialog.dart';
 import '../../../models/api_exception.dart';
 import '../../../models/inventory_item.dart';
 import '../../../models/inventory_transaction.dart';
@@ -62,8 +63,8 @@ class _InventoryHistoryDialogState extends State<InventoryHistoryDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text('Historija - ${widget.item.name}'),
+    return AppDialog(
+      title: 'Historija - ${widget.item.name}',
       content: SizedBox(
         width: 460,
         height: 420,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../widgets/app_dialog.dart';
 import '../../../models/api_exception.dart';
 import '../../../models/shift.dart';
 import '../../../providers/staff_provider.dart';
@@ -147,8 +148,8 @@ class _ShiftFormDialogState extends State<ShiftFormDialog> {
     final staffProvider = context.watch<StaffProvider>();
     final isEdit = widget.existing != null;
 
-    return AlertDialog(
-      title: Text(isEdit ? 'Uredi smjenu' : 'Dodaj smjenu'),
+    return AppDialog(
+      title: isEdit ? 'Uredi smjenu' : 'Dodaj smjenu',
       content: SizedBox(
         width: 380,
         child: Form(

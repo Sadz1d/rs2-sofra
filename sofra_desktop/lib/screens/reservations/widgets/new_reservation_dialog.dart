@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../widgets/app_dialog.dart';
 import '../../../models/api_exception.dart';
 import '../../../models/guest_option.dart';
 import '../../../models/reservation_slot.dart';
@@ -151,8 +152,8 @@ class _NewReservationDialogState extends State<NewReservationDialog> {
     final zones = context.watch<TablesProvider>().zones;
     final canCheck = _zoneId != null && _date != null && (int.tryParse(_guestsController.text) ?? 0) > 0;
 
-    return AlertDialog(
-      title: const Text('Nova rezervacija'),
+    return AppDialog(
+      title: 'Nova rezervacija',
       content: SizedBox(
         width: 460,
         child: Form(
@@ -349,8 +350,8 @@ class _GuestPickerDialogState extends State<_GuestPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Odaberi gosta'),
+    return AppDialog(
+      title: 'Odaberi gosta',
       content: SizedBox(
         width: 380,
         height: 420,
