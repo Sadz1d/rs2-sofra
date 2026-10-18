@@ -6,6 +6,11 @@ import 'providers/auth_provider.dart';
 import 'providers/notification_provider.dart';
 import 'services/api_client.dart';
 import 'services/auth_service.dart';
+import 'services/menu_service.dart';
+import 'services/news_service.dart';
+import 'services/order_service.dart';
+import 'services/promotion_service.dart';
+import 'services/review_service.dart';
 import 'services/signalr_service.dart';
 import 'services/token_store.dart';
 
@@ -37,6 +42,11 @@ void main() {
       providers: [
         Provider<ApiClient>.value(value: apiClient),
         Provider<SignalRService>.value(value: signalRService),
+        Provider<MenuService>.value(value: MenuService(apiClient)),
+        Provider<ReviewService>.value(value: ReviewService(apiClient)),
+        Provider<PromotionService>.value(value: PromotionService(apiClient)),
+        Provider<NewsService>.value(value: NewsService(apiClient)),
+        Provider<OrderService>.value(value: OrderService(apiClient)),
         ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
         ChangeNotifierProvider<NotificationProvider>.value(value: notificationProvider),
       ],
