@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:provider/provider.dart';
 import 'package:sofra_mobile/models/lookup_option.dart';
 import 'package:sofra_mobile/models/menu_filter.dart';
 import 'package:sofra_mobile/models/order_status.dart';
 import 'package:sofra_mobile/models/review.dart';
+import 'package:sofra_mobile/providers/favorites_provider.dart';
 import 'package:sofra_mobile/screens/menu/widgets/menu_filter_dialog.dart';
 import 'package:sofra_mobile/screens/menu/widgets/review_tile.dart';
 import 'package:sofra_mobile/services/api_client.dart';
+import 'package:sofra_mobile/services/favorite_service.dart';
 import 'package:sofra_mobile/services/menu_service.dart';
 import 'package:sofra_mobile/services/order_service.dart';
 import 'package:sofra_mobile/utils/formatting.dart';
@@ -21,7 +24,10 @@ import 'support/menu_fixtures.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  Widget host(Widget child) => MaterialApp(home: Scaffold(body: SingleChildScrollView(child: child)));
+  Widget host(Widget child) => ChangeNotifierProvider(
+    create: (_) => FavoritesProvider(FavoriteService(ApiClient(tokenStore: newTokenStore()))),
+    child: MaterialApp(home: Scaffold(body: SingleChildScrollView(child: child))),
+  );
 
   group('MenuFilter', () {
     test('toQuery salje samo ono sto je odabrano, a sortiranje uvijek', () {

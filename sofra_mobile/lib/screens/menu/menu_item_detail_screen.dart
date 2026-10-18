@@ -8,6 +8,7 @@ import '../../theme/app_theme.dart';
 import '../../utils/formatting.dart';
 import '../../utils/paged_list_controller.dart';
 import '../../widgets/app_network_image.dart';
+import '../../widgets/favorite_button.dart';
 import '../../widgets/paged_list_view.dart';
 import '../../widgets/rating_badge.dart';
 import '../../widgets/tag_pill.dart';
@@ -83,6 +84,11 @@ class _Header extends StatelessWidget {
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ),
+            ),
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + 8,
+              right: AppSpacing.section,
+              child: FavoriteButton(item: item),
             ),
           ],
         ),

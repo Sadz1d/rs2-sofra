@@ -16,6 +16,7 @@ class MenuItem {
     required this.reviewCount,
     required this.allergens,
     required this.dietaryTags,
+    required this.isFavorite,
   });
 
   final int id;
@@ -32,6 +33,9 @@ class MenuItem {
   final List<LookupOption> allergens;
   final List<LookupOption> dietaryTags;
 
+  /// Stanje koje je server izracunao pri dohvatu; zivo stanje srca vodi [FavoritesProvider].
+  final bool isFavorite;
+
   factory MenuItem.fromJson(Map<String, dynamic> json) => MenuItem(
     id: json['id'] as int,
     name: json['name'] as String,
@@ -46,6 +50,7 @@ class MenuItem {
     reviewCount: json['reviewCount'] as int,
     allergens: _lookups(json['allergens']),
     dietaryTags: _lookups(json['dietaryTags']),
+    isFavorite: json['isFavorite'] as bool,
   );
 
   static List<LookupOption> _lookups(dynamic json) =>

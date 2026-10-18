@@ -4,6 +4,7 @@ import '../models/menu_item.dart';
 import '../theme/app_theme.dart';
 import '../utils/formatting.dart';
 import 'app_network_image.dart';
+import 'favorite_button.dart';
 import 'rating_badge.dart';
 import 'tag_pill.dart';
 
@@ -31,11 +32,16 @@ class MenuItemCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppNetworkImage(
-                  url: item.imageUrl,
-                  width: _imageSize,
-                  height: _imageSize,
-                  borderRadius: BorderRadius.circular(AppRadius.control),
+                Stack(
+                  children: [
+                    AppNetworkImage(
+                      url: item.imageUrl,
+                      width: _imageSize,
+                      height: _imageSize,
+                      borderRadius: BorderRadius.circular(AppRadius.control),
+                    ),
+                    Positioned(top: 4, right: 4, child: FavoriteButton(item: item, size: 32)),
+                  ],
                 ),
                 const SizedBox(width: AppSpacing.gap),
                 Expanded(

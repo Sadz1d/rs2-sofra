@@ -12,6 +12,7 @@ Map<String, dynamic> menuItemJson({
     {'id': 1, 'name': 'Gluten'},
   ],
   List<Map<String, dynamic>> dietaryTags = const [],
+  bool isFavorite = false,
 }) => {
   'id': id,
   'name': name,
@@ -26,6 +27,7 @@ Map<String, dynamic> menuItemJson({
   'reviewCount': reviewCount,
   'allergens': allergens,
   'dietaryTags': dietaryTags,
+  'isFavorite': isFavorite,
 };
 
 MenuItem testMenuItem({
@@ -35,8 +37,15 @@ MenuItem testMenuItem({
   List<Map<String, dynamic>> allergens = const [
     {'id': 1, 'name': 'Gluten'},
   ],
+  bool isFavorite = false,
 }) => MenuItem.fromJson(
-  menuItemJson(isAvailable: isAvailable, avgRating: avgRating, reviewCount: reviewCount, allergens: allergens),
+  menuItemJson(
+    isAvailable: isAvailable,
+    avgRating: avgRating,
+    reviewCount: reviewCount,
+    allergens: allergens,
+    isFavorite: isFavorite,
+  ),
 );
 
 Map<String, dynamic> pagedJson(List<Map<String, dynamic>> items, {int? totalCount, int page = 1, int pageSize = 20}) => {

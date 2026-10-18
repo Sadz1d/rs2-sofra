@@ -3,9 +3,11 @@ import 'package:provider/provider.dart';
 
 import 'app.dart';
 import 'providers/auth_provider.dart';
+import 'providers/favorites_provider.dart';
 import 'providers/notification_provider.dart';
 import 'services/api_client.dart';
 import 'services/auth_service.dart';
+import 'services/favorite_service.dart';
 import 'services/menu_service.dart';
 import 'services/news_service.dart';
 import 'services/order_service.dart';
@@ -35,6 +37,12 @@ void main() {
     }
   });
 
+  final favoriteService = FavoriteService(apiClient);
+  final favoritesProvider = FavoritesProvider(favoriteService);
+  authProvider.addListener(() {
+    if (authProvider.status == AuthStatus.unauthenticated) favoritesProvider.reset();
+  });
+
   authProvider.bootstrap();
 
   runApp(
@@ -47,8 +55,10 @@ void main() {
         Provider<PromotionService>.value(value: PromotionService(apiClient)),
         Provider<NewsService>.value(value: NewsService(apiClient)),
         Provider<OrderService>.value(value: OrderService(apiClient)),
+        Provider<FavoriteService>.value(value: favoriteService),
         ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
         ChangeNotifierProvider<NotificationProvider>.value(value: notificationProvider),
+        ChangeNotifierProvider<FavoritesProvider>.value(value: favoritesProvider),
       ],
       child: const SofraApp(),
     ),
