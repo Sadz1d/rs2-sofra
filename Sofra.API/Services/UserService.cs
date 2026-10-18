@@ -8,6 +8,7 @@ using Sofra.API.DTOs;
 using Sofra.API.DTOs.Users;
 using Sofra.API.Entities;
 using Sofra.API.Exceptions;
+using Sofra.API.Extensions;
 using Sofra.API.Requests.Users;
 using Sofra.API.Services.Interfaces;
 
@@ -92,13 +93,13 @@ public class UserService(AppDbContext dbContext, UserManager<ApplicationUser> us
         var createResult = await userManager.CreateAsync(user, request.Password);
         if (!createResult.Succeeded)
         {
-            throw new Exceptions.ValidationException(ToErrorDictionary(createResult));
+            throw new Exceptions.ValidationException(createResult.ToFieldErrors());
         }
 
         var roleResult = await userManager.AddToRoleAsync(user, request.Role);
         if (!roleResult.Succeeded)
         {
-            throw new Exceptions.ValidationException(ToErrorDictionary(roleResult));
+            throw new Exceptions.ValidationException(roleResult.ToFieldErrors());
         }
 
         dbContext.Employees.Add(new Employee
@@ -146,7 +147,7 @@ public class UserService(AppDbContext dbContext, UserManager<ApplicationUser> us
         var updateResult = await userManager.UpdateAsync(user);
         if (!updateResult.Succeeded)
         {
-            throw new Exceptions.ValidationException(ToErrorDictionary(updateResult));
+            throw new Exceptions.ValidationException(updateResult.ToFieldErrors());
         }
 
         if (request.Role is not null && request.Role != currentRole)
@@ -217,7 +218,7 @@ public class UserService(AppDbContext dbContext, UserManager<ApplicationUser> us
         var updateResult = await userManager.UpdateAsync(user);
         if (!updateResult.Succeeded)
         {
-            throw new Exceptions.ValidationException(ToErrorDictionary(updateResult));
+            throw new Exceptions.ValidationException(updateResult.ToFieldErrors());
         }
 
         return await GetByIdAsync(actorUserId, cancellationToken);
@@ -236,7 +237,4 @@ public class UserService(AppDbContext dbContext, UserManager<ApplicationUser> us
 
         return await GetByIdAsync(actorUserId, cancellationToken);
     }
-
-    private static Dictionary<string, string[]> ToErrorDictionary(IdentityResult result) =>
-        new() { ["identity"] = [.. result.Errors.Select(e => e.Description)] };
 }

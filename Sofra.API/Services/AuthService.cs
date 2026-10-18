@@ -8,6 +8,7 @@ using Sofra.API.Data;
 using Sofra.API.DTOs.Auth;
 using Sofra.API.Entities;
 using Sofra.API.Exceptions;
+using Sofra.API.Extensions;
 using Sofra.API.Options;
 using Sofra.API.Requests.Auth;
 using Sofra.API.Services.Interfaces;
@@ -41,13 +42,13 @@ public class AuthService(
         var createResult = await userManager.CreateAsync(user, request.Password);
         if (!createResult.Succeeded)
         {
-            throw new ValidationException(ToErrorDictionary(createResult));
+            throw new ValidationException(createResult.ToFieldErrors());
         }
 
         var roleResult = await userManager.AddToRoleAsync(user, Roles.Gost);
         if (!roleResult.Succeeded)
         {
-            throw new ValidationException(ToErrorDictionary(roleResult));
+            throw new ValidationException(roleResult.ToFieldErrors());
         }
 
         return await IssueTokensAsync(user, cancellationToken);
@@ -167,13 +168,13 @@ public class AuthService(
         var removeResult = await userManager.RemovePasswordAsync(user);
         if (!removeResult.Succeeded)
         {
-            throw new ValidationException(ToErrorDictionary(removeResult));
+            throw new ValidationException(removeResult.ToFieldErrors("NewPassword"));
         }
 
         var addResult = await userManager.AddPasswordAsync(user, request.NewPassword);
         if (!addResult.Succeeded)
         {
-            throw new ValidationException(ToErrorDictionary(addResult));
+            throw new ValidationException(addResult.ToFieldErrors("NewPassword"));
         }
 
         resetCode.UsedAt = DateTime.UtcNow;
@@ -203,10 +204,7 @@ public class AuthService(
         var result = await userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
         if (!result.Succeeded)
         {
-            throw new ValidationException(new Dictionary<string, string[]>
-            {
-                ["NewPassword"] = [.. result.Errors.Select(e => e.Description)],
-            });
+            throw new ValidationException(result.ToFieldErrors("NewPassword"));
         }
 
         // Isto kao nakon reseta: sve aktivne sesije (pa i ova) moraju se ponovo prijaviti novom lozinkom.
@@ -257,7 +255,4 @@ public class AuthService(
             user.Phone,
             user.ImageUrl,
             [.. roles]));
-
-    private static Dictionary<string, string[]> ToErrorDictionary(IdentityResult result) =>
-        new() { ["identity"] = [.. result.Errors.Select(e => e.Description)] };
 }
