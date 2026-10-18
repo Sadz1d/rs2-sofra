@@ -1,5 +1,6 @@
 package ba.sofra.sofra_mobile
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// flutter_stripe (PaymentSheet) trazi FragmentActivity.
+class MainActivity : FlutterFragmentActivity()
