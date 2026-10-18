@@ -16,4 +16,5 @@ public record MenuItemResponse(
     decimal? AvgRating,
     int ReviewCount,
     IReadOnlyList<AllergenResponse> Allergens,
-    IReadOnlyList<DietaryTagResponse> DietaryTags);
+    IReadOnlyList<DietaryTagResponse> DietaryTags,
+    bool IsFavorite);

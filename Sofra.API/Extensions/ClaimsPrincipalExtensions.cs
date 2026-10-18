@@ -11,6 +11,10 @@ public static class ClaimsPrincipalExtensions
         return int.Parse(value);
     }
 
+    /// <summary>Id korisnika iz tokena ili null za neautentifikovan poziv.</summary>
+    public static int? GetUserIdOrNull(this ClaimsPrincipal principal) =>
+        principal.Identity?.IsAuthenticated == true ? principal.GetUserId() : null;
+
     public static IReadOnlyCollection<string> GetRoles(this ClaimsPrincipal principal) =>
         principal.FindAll(ClaimTypes.Role).Select(x => x.Value).ToList();
 }

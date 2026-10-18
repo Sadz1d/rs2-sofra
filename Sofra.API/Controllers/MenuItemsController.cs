@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Sofra.API.Constants;
 using Sofra.API.DTOs;
 using Sofra.API.DTOs.Menu;
+using Sofra.API.Extensions;
 using Sofra.API.Requests.Menu;
 using Sofra.API.Services.Interfaces;
 
@@ -17,14 +18,14 @@ public class MenuItemsController(IMenuItemService service) : ControllerBase
     [HttpGet]
     public async Task<ActionResult<PagedResult<MenuItemResponse>>> GetList([FromQuery] MenuItemListRequest request, CancellationToken cancellationToken)
     {
-        var result = await service.GetListAsync(request, cancellationToken);
+        var result = await service.GetListAsync(request, User.GetUserIdOrNull(), cancellationToken);
         return Ok(result);
     }
 
     [HttpGet("{id:int}")]
     public async Task<ActionResult<MenuItemResponse>> GetById(int id, CancellationToken cancellationToken)
     {
-        var result = await service.GetByIdAsync(id, cancellationToken);
+        var result = await service.GetByIdAsync(id, User.GetUserIdOrNull(), cancellationToken);
         return Ok(result);
     }
 
@@ -32,7 +33,7 @@ public class MenuItemsController(IMenuItemService service) : ControllerBase
     [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult<MenuItemResponse>> Create(MenuItemRequest request, CancellationToken cancellationToken)
     {
-        var result = await service.CreateAsync(request, cancellationToken);
+        var result = await service.CreateAsync(request, User.GetUserId(), cancellationToken);
         return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
     }
 
@@ -40,7 +41,7 @@ public class MenuItemsController(IMenuItemService service) : ControllerBase
     [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult<MenuItemResponse>> Update(int id, MenuItemRequest request, CancellationToken cancellationToken)
     {
-        var result = await service.UpdateAsync(id, request, cancellationToken);
+        var result = await service.UpdateAsync(id, request, User.GetUserId(), cancellationToken);
         return Ok(result);
     }
 
@@ -71,7 +72,7 @@ public class MenuItemsController(IMenuItemService service) : ControllerBase
     [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult<MenuItemResponse>> UploadImage(int id, IFormFile file, CancellationToken cancellationToken)
     {
-        var result = await service.SetImageAsync(id, file, cancellationToken);
+        var result = await service.SetImageAsync(id, file, User.GetUserId(), cancellationToken);
         return Ok(result);
     }
 }

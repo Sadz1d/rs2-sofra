@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Sofra.API.Data;
 using Sofra.API.DTOs;
-using Sofra.API.DTOs.Catalog;
 using Sofra.API.DTOs.Menu;
 using Sofra.API.Entities;
 using Sofra.API.Exceptions;
@@ -14,22 +13,7 @@ namespace Sofra.API.Services;
 
 public class MenuItemService(AppDbContext dbContext, IImageUploadService imageUploadService) : IMenuItemService
 {
-    private static readonly Expression<Func<MenuItem, MenuItemResponse>> ProjectToResponse = x => new MenuItemResponse(
-        x.Id,
-        x.Name,
-        x.Description,
-        x.Price,
-        x.ImageUrl,
-        x.MenuCategoryId,
-        x.MenuCategory.Name,
-        x.ServingPeriods,
-        x.IsAvailable,
-        x.AvgRating,
-        x.ReviewCount,
-        x.MenuItemAllergens.Select(a => new AllergenResponse(a.Allergen.Id, a.Allergen.Name)).ToList(),
-        x.MenuItemDietaryTags.Select(t => new DietaryTagResponse(t.DietaryTag.Id, t.DietaryTag.Name)).ToList());
-
-    public async Task<PagedResult<MenuItemResponse>> GetListAsync(MenuItemListRequest request, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<MenuItemResponse>> GetListAsync(MenuItemListRequest request, int? userId, CancellationToken cancellationToken = default)
     {
         var query = dbContext.MenuItems.AsNoTracking().AsQueryable();
 
@@ -75,20 +59,20 @@ public class MenuItemService(AppDbContext dbContext, IImageUploadService imageUp
 
         query = ApplySort(query, request.SortBy, request.SortDesc);
 
-        return await query.Select(ProjectToResponse).ToPagedResultAsync(request, cancellationToken);
+        return await query.Select(MenuItemProjection.ToResponse(dbContext, userId)).ToPagedResultAsync(request, cancellationToken);
     }
 
-    public async Task<MenuItemResponse> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<MenuItemResponse> GetByIdAsync(int id, int? userId, CancellationToken cancellationToken = default)
     {
         var response = await dbContext.MenuItems.AsNoTracking()
             .Where(x => x.Id == id)
-            .Select(ProjectToResponse)
+            .Select(MenuItemProjection.ToResponse(dbContext, userId))
             .FirstOrDefaultAsync(cancellationToken);
 
         return response ?? throw new NotFoundException($"Jelo sa Id {id} ne postoji.");
     }
 
-    public async Task<MenuItemResponse> CreateAsync(MenuItemRequest request, CancellationToken cancellationToken = default)
+    public async Task<MenuItemResponse> CreateAsync(MenuItemRequest request, int userId, CancellationToken cancellationToken = default)
     {
         await EnsureCategoryExistsAsync(request.MenuCategoryId, cancellationToken);
         await EnsureReferencesExistAsync(request.AllergenIds, request.DietaryTagIds, cancellationToken);
@@ -109,10 +93,10 @@ public class MenuItemService(AppDbContext dbContext, IImageUploadService imageUp
         dbContext.MenuItems.Add(entity);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return await GetByIdAsync(entity.Id, cancellationToken);
+        return await GetByIdAsync(entity.Id, userId, cancellationToken);
     }
 
-    public async Task<MenuItemResponse> UpdateAsync(int id, MenuItemRequest request, CancellationToken cancellationToken = default)
+    public async Task<MenuItemResponse> UpdateAsync(int id, MenuItemRequest request, int userId, CancellationToken cancellationToken = default)
     {
         var entity = await dbContext.MenuItems
             .Include(x => x.MenuItemAllergens)
@@ -135,7 +119,7 @@ public class MenuItemService(AppDbContext dbContext, IImageUploadService imageUp
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return await GetByIdAsync(id, cancellationToken);
+        return await GetByIdAsync(id, userId, cancellationToken);
     }
 
     public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
@@ -188,7 +172,7 @@ public class MenuItemService(AppDbContext dbContext, IImageUploadService imageUp
         return await GetIngredientsAsync(id, cancellationToken);
     }
 
-    public async Task<MenuItemResponse> SetImageAsync(int id, IFormFile file, CancellationToken cancellationToken = default)
+    public async Task<MenuItemResponse> SetImageAsync(int id, IFormFile file, int userId, CancellationToken cancellationToken = default)
     {
         var entity = await dbContext.MenuItems.FirstOrDefaultAsync(x => x.Id == id, cancellationToken)
             ?? throw new NotFoundException($"Jelo sa Id {id} ne postoji.");
@@ -198,7 +182,7 @@ public class MenuItemService(AppDbContext dbContext, IImageUploadService imageUp
         entity.ImageUrl = newUrl;
 
         await dbContext.SaveChangesAsync(cancellationToken);
-        return await GetByIdAsync(id, cancellationToken);
+        return await GetByIdAsync(id, userId, cancellationToken);
     }
 
     private static IQueryable<MenuItem> ApplySort(IQueryable<MenuItem> query, string? sortBy, bool descending)
