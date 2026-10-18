@@ -17,6 +17,7 @@ class AppRoutes {
 
   /// Argument: jelo koje se prikazuje ([MenuItem]).
   static const menuItem = '/menu-item';
+  static const favorites = '/favorites';
 }
 
 /// Tabovi donje navigacije, redoslijedom kako su prikazani.

@@ -39,6 +39,15 @@ class ProfileScreen extends StatelessWidget {
             subtitle: Text(user?.email ?? ''),
           ),
         ),
+        const SizedBox(height: AppSpacing.gap),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.favorite_border, color: AppColors.primary),
+            title: const Text('Omiljena jela'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).pushNamed(AppRoutes.favorites),
+          ),
+        ),
         const SizedBox(height: AppSpacing.section),
         OutlinedButton.icon(
           onPressed: () => Navigator.of(context).pushNamed(AppRoutes.changePassword),

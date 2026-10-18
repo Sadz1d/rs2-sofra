@@ -7,6 +7,7 @@ import 'screens/auth/change_password_screen.dart';
 import 'screens/auth/forgot_password_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/auth/reset_password_screen.dart';
+import 'screens/favorites/favorites_screen.dart';
 import 'screens/menu/menu_item_detail_screen.dart';
 import 'screens/notifications/notifications_screen.dart';
 import 'screens/shell/auth_gate.dart';
@@ -66,6 +67,7 @@ class _SofraAppState extends State<SofraApp> {
       AppRoutes.changePassword => const ChangePasswordScreen(),
       AppRoutes.notifications => const NotificationsScreen(),
       AppRoutes.menuItem => MenuItemDetailScreen(item: arguments as MenuItem),
+      AppRoutes.favorites => const FavoritesScreen(),
       _ => AuthGate(initialTab: arguments is MainTab ? arguments : MainTab.home),
     };
     return MaterialPageRoute(builder: (_) => screen, settings: settings);
