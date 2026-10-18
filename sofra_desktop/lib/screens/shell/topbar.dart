@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../providers/notification_provider.dart';
+import '../profile/profile_dialog.dart';
 import '../../widgets/user_avatar.dart';
 
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
@@ -52,7 +53,9 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
         const SizedBox(width: 8),
         PopupMenuButton<String>(
           onSelected: (value) {
-            if (value == 'logout') {
+            if (value == 'profile') {
+              showDialog<void>(context: context, builder: (_) => const ProfileDialog());
+            } else if (value == 'logout') {
               auth.logout();
             }
           },
@@ -62,6 +65,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
               child: Text(user?.fullName ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
             ),
             const PopupMenuDivider(),
+            const PopupMenuItem<String>(value: 'profile', child: Text('Moj profil')),
             const PopupMenuItem<String>(value: 'logout', child: Text('Odjava')),
           ],
           child: Padding(

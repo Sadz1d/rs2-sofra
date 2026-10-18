@@ -72,6 +72,12 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Poziva ga ProfileProvider nakon izmjene vlastitog profila da topbar odmah prikaze novo ime i sliku.
+  Future<void> updateCurrentUser(CurrentUser user) async {
+    await tokenStore.updateUser(user);
+    notifyListeners();
+  }
+
   Future<void> logout() async {
     await signalRService.disconnect();
     await authService.logout();

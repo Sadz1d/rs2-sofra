@@ -65,6 +65,12 @@ class TokenStore {
     return true;
   }
 
+  /// Osvjezava samo korisnika (npr. nakon izmjene profila) - tokeni ostaju isti.
+  Future<void> updateUser(CurrentUser user) async {
+    currentUser = user;
+    await _storage.write(key: _keyUser, value: jsonEncode(user.toJson()));
+  }
+
   Future<void> clear() async {
     accessToken = null;
     refreshToken = null;
