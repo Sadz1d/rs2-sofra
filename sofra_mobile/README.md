@@ -16,11 +16,11 @@ Prvi build traži Android SDK Platform 35 i NDK (SDK Manager → SDK Tools → N
 
 | Folder | Sadržaj |
 |---|---|
-| `services/` | `ApiClient` (jedini sloj koji zna za HTTP: Bearer token, `PagedResult`, tipizovane greške, jedno osvježavanje tokena na 401), `AuthService`, `SignalRService` (oba huba, reconnect), `TokenStore` (flutter_secure_storage) |
-| `providers/` | `AuthProvider` (prijava, registracija, reset i promjena lozinke, automatska prijava), `NotificationProvider` (brojač nepročitanih uživo) |
+| `services/` | `ApiClient` (jedini sloj koji zna za HTTP: Bearer token, `PagedResult`, tipizovane greške, jedno osvježavanje tokena na 401), `AuthService`, `SignalRService` (oba huba, reconnect), `TokenStore` (flutter_secure_storage); `MenuService`, `ReviewService`, `PromotionService`, `NewsService`, `OrderService` (jedan servis po području API-ja) |
+| `providers/` | `AuthProvider` (prijava, registracija, reset i promjena lozinke, automatska prijava), `NotificationProvider` (brojač nepročitanih uživo), `HomeProvider` (sekcije početnog ekrana, svaka se učitava zasebno) |
 | `models/` | Modeli i `ApiException` s greškama po poljima |
-| `screens/` | `auth/` (prijava, registracija, zaboravljena/reset/promjena lozinke), `shell/` (`AuthGate`, donja navigacija), `home/`, `notifications/` |
-| `widgets/` | Zajedničke komponente: `AppDialog` (sa „X“), `AppDropdown`, `AppTextField` (greške ispod polja), `PagedListView`, `SearchField`, stanja učitavanja/praznog/greške, toast, potvrda |
+| `screens/` | `auth/` (prijava, registracija, zaboravljena/reset/promjena lozinke), `shell/` (`AuthGate`, donja navigacija), `home/` (početna), `menu/` (meni, filteri, detalji jela s recenzijama), `profile/` (privremeno: promjena lozinke i odjava), `notifications/` (privremeno) |
+| `widgets/` | Zajedničke komponente: `AppDialog` (sa „X“), `AppDropdown`, `AppTextField` (greške ispod polja), `PagedListView`, `SearchField`, stanja učitavanja/praznog/greške, toast, potvrda, `AppNetworkImage` (cached_network_image s placeholderom), `MenuItemCard`, `RatingBadge`, `TagPill` |
 | `utils/` | `routes.dart` (imenovane rute i tabovi), `FormSubmitMixin`, `PagedListController`, `Validators` |
 | `theme/` | Jedan `ThemeData`, paleta i razmaci; fontovi (Poppins, Inter) su lokalni asseti |
 
