@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/statistics_provider.dart';
+import '../../theme/app_theme.dart';
 import '../../widgets/date_range_field.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
@@ -62,7 +63,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
             builder: (context, constraints) {
               final isWide = constraints.maxWidth >= 1000;
               return SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+                padding: AppSpacing.screen,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

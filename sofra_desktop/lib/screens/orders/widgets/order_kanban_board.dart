@@ -49,7 +49,7 @@ class OrderKanbanBoard extends StatelessWidget {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.screen,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

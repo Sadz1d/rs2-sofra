@@ -68,14 +68,14 @@ class _TablesScreenState extends State<TablesScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.screenInset, AppSpacing.screenInset, AppSpacing.screenInset, 8),
                 child: _ZoneTabs(
                   zoneFilter: _zoneFilter,
                   onSelect: (zoneId) => setState(() => _zoneFilter = zoneId),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenInset),
                 child: Wrap(
                   spacing: 16,
                   runSpacing: 8,
@@ -109,7 +109,7 @@ class _TablesScreenState extends State<TablesScreen> {
                 child: filtered.isEmpty
                     ? const EmptyView(message: 'Nema stolova za odabrane filtere.', icon: Icons.table_bar_outlined)
                     : SingleChildScrollView(
-                        padding: const EdgeInsets.all(16),
+                        padding: AppSpacing.screen,
                         child: _zoneFilter == null
                             ? _GroupedByZone(tables: filtered, zones: tablesProvider.zones)
                             : _TableGrid(tables: filtered),

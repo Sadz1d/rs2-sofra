@@ -67,7 +67,7 @@ class _KitchenScreenState extends State<KitchenScreen> {
     final lateCount = waits.where((d) => d.inMinutes > 12).length;
 
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: AppSpacing.screen,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

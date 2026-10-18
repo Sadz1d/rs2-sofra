@@ -13,6 +13,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/filter_bar.dart';
+import '../../widgets/loading_view.dart';
 import 'widgets/review_reply_dialog.dart';
 
 class ReviewsScreen extends StatefulWidget {
@@ -45,7 +46,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
     final reviews = context.watch<ReviewsProvider>();
 
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.screen,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -84,7 +85,7 @@ class _Body extends StatelessWidget {
 
     final page = reviews.page;
     if (page == null || (reviews.listLoading && page.items.isEmpty)) {
-      return const Center(child: CircularProgressIndicator());
+      return const LoadingView(message: 'Učitavanje recenzija...');
     }
 
     if (page.items.isEmpty) {

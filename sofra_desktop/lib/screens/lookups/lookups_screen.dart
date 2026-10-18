@@ -138,7 +138,7 @@ class _LookupsScreenState extends State<LookupsScreen> {
             builder: (context, constraints) {
               final compact = constraints.maxWidth < 760;
               return Padding(
-                padding: const EdgeInsets.all(16),
+                padding: AppSpacing.screen,
                 child: compact
                     ? Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,

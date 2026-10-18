@@ -82,7 +82,7 @@ class _NewsScreenState extends State<NewsScreen> {
       children: [
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.screen,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

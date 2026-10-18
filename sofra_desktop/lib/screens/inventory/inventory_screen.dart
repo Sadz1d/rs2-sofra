@@ -64,7 +64,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
     }).toList();
 
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.screen,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

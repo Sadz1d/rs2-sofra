@@ -13,6 +13,7 @@ import '../../widgets/app_dropdown.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/filter_bar.dart';
+import '../../widgets/loading_view.dart';
 import '../../widgets/paginated_table.dart';
 import 'widgets/new_reservation_dialog.dart';
 import 'widgets/reservation_detail_panel.dart';
@@ -53,7 +54,7 @@ class _ReservationsScreenState extends State<ReservationsScreen> {
       children: [
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: AppSpacing.screen,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -99,7 +100,7 @@ class _Table extends StatelessWidget {
 
     final page = reservations.page;
     if (page == null || (reservations.listLoading && page.items.isEmpty)) {
-      return const Center(child: CircularProgressIndicator());
+      return const LoadingView(message: 'Učitavanje rezervacija...');
     }
 
     if (page.items.isEmpty) {

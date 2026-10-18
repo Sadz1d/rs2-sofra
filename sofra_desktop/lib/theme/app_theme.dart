@@ -12,6 +12,15 @@ class AppColors {
 
 /// Poppins za naslove (display/headline/title), Inter za tekst (body/label) -
 /// oba su lokalni asset fontovi u assets/fonts/, bez mreznog fetch-a pri pokretanju.
+/// Zajednicki razmaci - svaki ekran koristi [screen] za vanjski rub sadrzaja, [section] izmedju blokova.
+class AppSpacing {
+  const AppSpacing._();
+
+  static const double screenInset = 20;
+  static const double section = 16;
+  static const EdgeInsets screen = EdgeInsets.all(screenInset);
+}
+
 class AppFonts {
   const AppFonts._();
 

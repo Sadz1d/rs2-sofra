@@ -14,6 +14,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_view.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/filter_bar.dart';
+import '../../widgets/loading_view.dart';
 import '../../widgets/paginated_table.dart';
 import 'widgets/menu_item_form_dialog.dart';
 
@@ -58,7 +59,7 @@ class _MenuScreenState extends State<MenuScreen> {
     final menu = context.watch<MenuProvider>();
 
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.screen,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -118,7 +119,7 @@ class _Table extends StatelessWidget {
 
     final page = menu.page;
     if (page == null || (menu.listLoading && page.items.isEmpty)) {
-      return const Center(child: CircularProgressIndicator());
+      return const LoadingView(message: 'Učitavanje menija...');
     }
 
     if (page.items.isEmpty) {

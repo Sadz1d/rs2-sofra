@@ -70,7 +70,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       builder: (context, constraints) {
         if (constraints.maxWidth >= 1000) {
           return Padding(
-            padding: const EdgeInsets.all(24),
+            padding: AppSpacing.screen,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -82,7 +82,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
           );
         }
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: AppSpacing.screen,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

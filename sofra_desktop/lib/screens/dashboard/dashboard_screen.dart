@@ -52,7 +52,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= 1100;
         return SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: AppSpacing.screen,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

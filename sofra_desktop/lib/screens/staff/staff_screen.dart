@@ -53,7 +53,7 @@ class _StaffScreenState extends State<StaffScreen> {
     final staff = context.watch<StaffProvider>();
 
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: AppSpacing.screen,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
