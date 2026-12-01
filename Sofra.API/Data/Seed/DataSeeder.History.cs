@@ -37,6 +37,7 @@ public partial class DataSeeder
         BuildMenuAffinity(menuItems, categoryIds);
 
         var orders = await SeedOrdersAsync(guests, waiters, menuItems, tables, paymentMethods, guestPreferences, cancellationToken);
+        await SeedInventoryTransactionsAsync(admins, cancellationToken);
         await SeedReservationsAsync(guests, admins, zones, tables, cancellationToken);
         await SeedReviewsAsync(orders, admins, cancellationToken);
         await SeedUserInteractionsAsync(guests, menuItems, orders, guestPreferences, cancellationToken);
@@ -224,7 +225,8 @@ public partial class DataSeeder
             else
             {
                 var daysAgo = Rng.Next(1, 90);
-                createdAt = DateTime.UtcNow.Date.AddDays(-daysAgo).AddHours(Rng.Next(10, 23)).AddMinutes(Rng.Next(0, 60));
+                // Radno vrijeme je 08-23 lokalno; UTC sati 8-20 daju lokalno 9-22 h i zimi (UTC+1) i ljeti (UTC+2).
+                createdAt = DateTime.UtcNow.Date.AddDays(-daysAgo).AddHours(Rng.Next(8, 21)).AddMinutes(Rng.Next(0, 60));
                 status = Rng.Next(100) < 85 ? OrderStatus.Completed : OrderStatus.Cancelled;
             }
 
@@ -316,6 +318,48 @@ public partial class DataSeeder
 
         await dbContext.SaveChangesAsync(cancellationToken);
         return orders;
+    }
+
+    /// <summary>
+    /// Historija kretanja zaliha: nekoliko nabavki (ulaz), dnevnih utrošaka (izlaz) i povremeni otpis po artiklu u zadnjih 90 dana,
+    /// da pregled kretanja i izvještaj o zalihama imaju šta prikazati. Trenutno stanje artikala ostaje kako je seedovano.
+    /// </summary>
+    private async Task SeedInventoryTransactionsAsync(List<ApplicationUser> admins, CancellationToken cancellationToken)
+    {
+        var inventoryItems = await dbContext.InventoryItems.AsNoTracking().ToListAsync(cancellationToken);
+
+        foreach (var item in inventoryItems)
+        {
+            var baseQuantity = Math.Max(item.MinQuantity, 1m);
+
+            void Add(InventoryTransactionType type, decimal quantity, string note) =>
+                dbContext.InventoryTransactions.Add(new InventoryTransaction
+                {
+                    InventoryItemId = item.Id,
+                    Type = type,
+                    Quantity = Math.Round(quantity, 2),
+                    Note = note,
+                    CreatedById = admins[Rng.Next(admins.Count)].Id,
+                    CreatedAt = DateTime.UtcNow.AddDays(-Rng.Next(1, 90)).AddHours(-Rng.Next(0, 12)),
+                });
+
+            for (var i = 0; i < Rng.Next(2, 5); i++)
+            {
+                Add(InventoryTransactionType.In, baseQuantity * Rng.Next(15, 40) / 10m, "Nabavka od dobavljača");
+            }
+
+            for (var i = 0; i < Rng.Next(3, 7); i++)
+            {
+                Add(InventoryTransactionType.Out, baseQuantity * Rng.Next(3, 12) / 10m, "Utrošak u kuhinji");
+            }
+
+            if (Rng.Next(100) < 30)
+            {
+                Add(InventoryTransactionType.WriteOff, baseQuantity * Rng.Next(1, 4) / 10m, "Otpis - istekao rok trajanja");
+            }
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
     }
 
     private async Task SeedReservationsAsync(
