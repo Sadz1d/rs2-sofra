@@ -1,17 +1,34 @@
 # sofra_desktop
 
-A new Flutter project.
+Administrativna aplikacija restorana Sofra (Flutter, Windows) za menadžera, konobare i kuhare. Gosti koriste `sofra_mobile`;
+prijava gosta u ovu aplikaciju se odbija porukom.
 
-## Getting Started
+## Pokretanje
 
-This project is a starting point for a Flutter application.
+```
+flutter run -d windows --dart-define=API_BASE_URL=http://localhost:5000
+```
 
-A few resources to get you started if this is your first Flutter project:
+`API_BASE_URL` se čita jednom (`String.fromEnvironment`). Preduslov je pokrenut API (`docker compose up --build` u korijenu
+repozitorija) i Flutter s uključenom Windows podrškom (Visual Studio s radnim opterećenjem „Desktop development with C++“).
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Prijava
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| Uloga | Korisničko ime | Lozinka | Šta vidi |
+|---|---|---|---|
+| Menadžer | `desktop` ili `admin` | `test` | sve module |
+| Konobar | `konobar` | `test` | narudžbe, stolovi, rezervacije, zalihe (pregled) |
+| Kuhar | `kuhar` | `test` | kuhinjski prikaz, zalihe |
+
+## Moduli
+
+Dashboard, Narudžbe, Kuhinja, Stolovi, Rezervacije, Meni (s normativima), Zalihe (s historijom kretanja), Osoblje i smjene,
+Recenzije, Promocije, Obavijesti, Izvještaji (PDF: promet, zalihe, rezervacije), Statistika (uključujući uspješnost preporuka
+i upravljanje modelom preporuka) i Šifarnici.
+
+## Testovi
+
+```
+flutter test
+flutter analyze
+```
