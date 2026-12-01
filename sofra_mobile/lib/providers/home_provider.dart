@@ -4,12 +4,14 @@ import 'package:flutter/foundation.dart';
 
 import '../models/api_exception.dart';
 import '../models/interaction_type.dart';
+import '../models/menu_category.dart';
 import '../models/news_item.dart';
 import '../models/order_summary.dart';
 import '../models/promotion.dart';
 import '../models/recommendation.dart';
 import '../models/signalr_event.dart';
 import '../services/interaction_service.dart';
+import '../services/menu_service.dart';
 import '../services/news_service.dart';
 import '../services/order_service.dart';
 import '../services/promotion_service.dart';
@@ -32,6 +34,7 @@ class SectionState<T> {
 /// ove sedmice najnarucivanija i obavijesti restorana. Prikaz i klik na preporuku se belezi kao signal za recommender.
 class HomeProvider extends ChangeNotifier {
   HomeProvider({
+    required this._menu,
     required this._recommendations,
     required this._interactions,
     required this._promotions,
@@ -43,6 +46,7 @@ class HomeProvider extends ChangeNotifier {
     _orderEvents = signalR.rawEvents.where((event) => event.method == 'orderStatusChanged').listen((_) => loadOrders());
   }
 
+  final MenuService _menu;
   final RecommendationService _recommendations;
   final InteractionService _interactions;
   final PromotionService _promotions;
@@ -56,16 +60,19 @@ class HomeProvider extends ChangeNotifier {
 
   SectionState<OrderSummary> activeOrders = const SectionState();
   SectionState<Promotion> promotions = const SectionState();
+  SectionState<MenuCategory> categories = const SectionState();
   SectionState<Recommendation> recommended = const SectionState();
   SectionState<PopularItem> popular = const SectionState();
   SectionState<NewsItem> news = const SectionState();
 
   /// Ucitava sve sekcije istovremeno.
-  Future<void> loadAll() => Future.wait([loadOrders(), loadPromotions(), loadRecommended(), loadPopular(), loadNews()]);
+  Future<void> loadAll() => Future.wait([loadOrders(), loadPromotions(), loadCategories(), loadRecommended(), loadPopular(), loadNews()]);
 
   Future<void> loadOrders() => _load(_orders.inProgress, () => activeOrders, (s) => activeOrders = s);
 
   Future<void> loadPromotions() => _load(_promotions.currentlyValid, () => promotions, (s) => promotions = s);
+
+  Future<void> loadCategories() => _load(_menu.categories, () => categories, (s) => categories = s);
 
   Future<void> loadRecommended() async {
     _shownRecommendations.clear();

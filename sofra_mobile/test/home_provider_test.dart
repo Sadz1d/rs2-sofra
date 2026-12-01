@@ -5,6 +5,7 @@ import 'package:sofra_mobile/models/interaction_type.dart';
 import 'package:sofra_mobile/models/signalr_event.dart';
 import 'package:sofra_mobile/providers/home_provider.dart';
 import 'package:sofra_mobile/services/api_client.dart';
+import 'package:sofra_mobile/services/menu_service.dart';
 import 'package:sofra_mobile/services/news_service.dart';
 import 'package:sofra_mobile/services/order_service.dart';
 import 'package:sofra_mobile/services/promotion_service.dart';
@@ -34,6 +35,7 @@ void main() {
     signalR = FakeSignalRService();
     interactions = RecordingInteractions();
     return HomeProvider(
+      menu: MenuService(api),
       recommendations: RecommendationService(api),
       interactions: interactions,
       promotions: PromotionService(api),
@@ -49,6 +51,11 @@ void main() {
   http.Response healthy(http.Request request) => switch (request.url.path) {
     '/api/orders' => jsonResponse(pagedJson([order(1)])),
     '/api/promotions' => jsonResponse(pagedJson([])),
+    '/api/menu-categories' => jsonResponse(
+      pagedJson([
+        {'id': 5, 'name': 'Roštilj', 'description': null, 'imageUrl': null, 'sortOrder': 1, 'isActive': true},
+      ]),
+    ),
     '/api/recommendations' => jsonResponse(
       pagedJson([
         {'item': menuItemJson(), 'reason': 'Popularno kod gostiju', 'reasonType': 0, 'score': 0.8, 'isColdStart': true},
@@ -72,6 +79,7 @@ void main() {
     expect(home.popular.items?.single.item.name, 'Baklava');
     expect(home.popular.items?.single.rank, 1);
     expect(home.news.items, isEmpty);
+    expect(home.categories.items?.single.name, 'Roštilj');
 
     final recommendationRequest = requests.firstWhere((r) => r.url.path == '/api/recommendations');
     expect(recommendationRequest.url.queryParameters, containsPair('pageSize', '10'));

@@ -5,11 +5,20 @@ import '../../../theme/app_theme.dart';
 
 /// Horizontalni cipovi kategorija ("Sve" + kategorije iz baze). Odabrani cip je taman, kao u mockupu.
 class CategoryChips extends StatelessWidget {
-  const CategoryChips({super.key, required this.categories, required this.selectedId, required this.onSelected});
+  const CategoryChips({
+    super.key,
+    required this.categories,
+    required this.selectedId,
+    required this.onSelected,
+    this.showAll = true,
+  });
 
   final List<MenuCategory> categories;
   final int? selectedId;
   final ValueChanged<int?> onSelected;
+
+  /// Cip "Sve" na pocetku liste; pocetni ekran ga nema jer cipovi tamo samo otvaraju meni odabrane kategorije.
+  final bool showAll;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +28,7 @@ class CategoryChips extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenInset),
         children: [
-          _chip('Sve', selectedId == null, () => onSelected(null)),
+          if (showAll) _chip('Sve', selectedId == null, () => onSelected(null)),
           for (final category in categories)
             _chip(category.name, selectedId == category.id, () => onSelected(category.id)),
         ],

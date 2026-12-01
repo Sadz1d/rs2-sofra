@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../providers/menu_shortcut.dart';
 import '../../utils/routes.dart';
 import '../home/home_screen.dart';
 import '../menu/menu_screen.dart';
@@ -20,6 +22,21 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   late MainTab _current = widget.initialTab;
+  final _menuShortcut = MenuShortcut();
+
+  @override
+  void initState() {
+    super.initState();
+    _menuShortcut.addListener(_showMenuTab);
+  }
+
+  @override
+  void dispose() {
+    _menuShortcut.dispose();
+    super.dispose();
+  }
+
+  void _showMenuTab() => setState(() => _current = MainTab.menu);
 
   Widget _screenFor(MainTab tab) => switch (tab) {
     MainTab.home => const HomeScreen(),
@@ -31,6 +48,13 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    return ChangeNotifierProvider<MenuShortcut>.value(
+      value: _menuShortcut,
+      child: _scaffold(),
+    );
+  }
+
+  Widget _scaffold() {
     return Scaffold(
       body: SafeArea(
         child: IndexedStack(index: _current.index, children: [for (final tab in MainTab.values) _screenFor(tab)]),

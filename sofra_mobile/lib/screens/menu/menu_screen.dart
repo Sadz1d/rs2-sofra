@@ -7,6 +7,7 @@ import '../../models/menu_category.dart';
 import '../../models/interaction_type.dart';
 import '../../models/menu_filter.dart';
 import '../../models/menu_item.dart';
+import '../../providers/menu_shortcut.dart';
 import '../../services/interaction_service.dart';
 import '../../services/menu_service.dart';
 import '../../theme/app_theme.dart';
@@ -47,17 +48,34 @@ class _MenuScreenState extends State<MenuScreen> {
   bool _catalogLoaded = false;
   String? _catalogError;
 
+  /// Mijenja se kad pocetni ekran postavi pretragu, da polje za pretragu pokaze novi tekst.
+  int _searchEpoch = 0;
+  late final MenuShortcut _shortcut = context.read<MenuShortcut>();
+
   @override
   void initState() {
     super.initState();
     _items.refresh();
     _loadCatalog();
+    _shortcut.addListener(_applyShortcut);
   }
 
   @override
   void dispose() {
+    _shortcut.removeListener(_applyShortcut);
     _items.dispose();
     super.dispose();
+  }
+
+  /// Pretraga ili kategorija s pocetnog ekrana zamjenjuje trenutni filter.
+  void _applyShortcut() {
+    final filter = _shortcut.takePending();
+    if (filter == null) return;
+    _searchEpoch++;
+    _apply(filter);
+    if (filter.search.length >= minRecordedSearchLength) {
+      context.read<InteractionService>().record(InteractionType.search, searchTerm: filter.search);
+    }
   }
 
   Future<void> _loadCatalog() async {
@@ -138,7 +156,12 @@ class _MenuScreenState extends State<MenuScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenInset),
-          child: SearchField(hint: 'Pretraži jela', onChanged: _onSearch),
+          child: SearchField(
+            key: ValueKey(_searchEpoch),
+            hint: 'Pretraži jela',
+            initialText: _filter.search,
+            onChanged: _onSearch,
+          ),
         ),
         const SizedBox(height: AppSpacing.gap),
         if (_catalogError != null)

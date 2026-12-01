@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import '../../models/recommendation.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/home_provider.dart';
+import '../../providers/menu_shortcut.dart';
 import '../../services/interaction_service.dart';
+import '../../services/menu_service.dart';
 import '../../services/news_service.dart';
 import '../../services/order_service.dart';
 import '../../services/promotion_service.dart';
@@ -16,6 +18,7 @@ import '../../widgets/cart_button.dart';
 import '../../widgets/notification_bell.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/state_views.dart';
+import '../menu/widgets/category_chips.dart';
 import 'widgets/active_order_card.dart';
 import '../news/news_card.dart';
 import 'widgets/promotion_banner.dart';
@@ -31,6 +34,7 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (context) => HomeProvider(
+        menu: context.read<MenuService>(),
         recommendations: context.read<RecommendationService>(),
         interactions: context.read<InteractionService>(),
         promotions: context.read<PromotionService>(),
@@ -80,6 +84,24 @@ class _HomeView extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: AppSpacing.section),
+          Padding(
+            padding: sidePadding,
+            child: TextField(
+              textInputAction: TextInputAction.search,
+              decoration: const InputDecoration(hintText: 'Pretraži jela', prefixIcon: Icon(Icons.search)),
+              onSubmitted: (value) => context.read<MenuShortcut>().open(search: value),
+            ),
+          ),
+          if (home.categories.items?.isNotEmpty ?? false) ...[
+            const SizedBox(height: AppSpacing.gap),
+            CategoryChips(
+              categories: home.categories.items!,
+              selectedId: null,
+              showAll: false,
+              onSelected: (id) => context.read<MenuShortcut>().open(categoryId: id),
+            ),
+          ],
           // Narudzba u toku i promocije se prikazuju samo kad ih ima - bez njih sekcija ne zauzima mjesto.
           if (home.activeOrders.items?.isNotEmpty ?? false) ...[
             const SizedBox(height: AppSpacing.section),

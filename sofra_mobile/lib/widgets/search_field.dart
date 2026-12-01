@@ -9,11 +9,13 @@ class SearchField extends StatefulWidget {
     super.key,
     required this.hint,
     required this.onChanged,
+    this.initialText = '',
     this.debounce = const Duration(milliseconds: 400),
   });
 
   final String hint;
   final ValueChanged<String> onChanged;
+  final String initialText;
   final Duration debounce;
 
   @override
@@ -21,7 +23,7 @@ class SearchField extends StatefulWidget {
 }
 
 class _SearchFieldState extends State<SearchField> {
-  final _controller = TextEditingController();
+  late final _controller = TextEditingController(text: widget.initialText);
   Timer? _timer;
 
   @override
