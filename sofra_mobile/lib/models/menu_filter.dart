@@ -1,9 +1,10 @@
-/// Sortiranje menija; `sortBy`/`sortDesc` su vrijednosti koje `GET /api/menu-items` prepoznaje (name, price, rating).
+/// Sortiranje menija; `sortBy`/`sortDesc` su vrijednosti koje `GET /api/menu-items` prepoznaje (name, price, rating, popularity).
 enum MenuSort {
   nameAsc('Naziv (A–Z)', 'name', false),
   nameDesc('Naziv (Z–A)', 'name', true),
   priceAsc('Cijena: najniža', 'price', false),
   priceDesc('Cijena: najviša', 'price', true),
+  popularityDesc('Popularnost', 'popularity', true),
   ratingDesc('Ocjena: najbolja', 'rating', true),
   ratingAsc('Ocjena: najslabija', 'rating', false);
 

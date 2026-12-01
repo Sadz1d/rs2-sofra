@@ -50,6 +50,13 @@ void main() {
       expect(const MenuFilter().toQuery().containsKey('isAvailable'), isFalse);
     });
 
+    test('sortiranje po popularnosti salje popularity u opadajucem redoslijedu', () {
+      final query = const MenuFilter().withSort(MenuSort.popularityDesc).toQuery();
+
+      expect(query['sortBy'], 'popularity');
+      expect(query['sortDesc'], true);
+    });
+
     test('aktivni filteri se broje, a uklanjanje jednog ne dira ostale', () {
       final filter = const MenuFilter().withDetails(onlyAvailable: true, minPrice: 5, maxPrice: 15, allergenId: 2);
       expect(filter.activeFilterCount, 4);

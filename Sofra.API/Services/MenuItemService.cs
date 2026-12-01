@@ -185,12 +185,14 @@ public class MenuItemService(AppDbContext dbContext, IImageUploadService imageUp
         return await GetByIdAsync(id, userId, cancellationToken);
     }
 
-    private static IQueryable<MenuItem> ApplySort(IQueryable<MenuItem> query, string? sortBy, bool descending)
+    private IQueryable<MenuItem> ApplySort(IQueryable<MenuItem> query, string? sortBy, bool descending)
     {
         Expression<Func<MenuItem, object>> keySelector = sortBy?.ToLowerInvariant() switch
         {
             "price" => x => x.Price,
             "rating" => x => x.AvgRating ?? 0,
+            // Popularnost = broj narudzbi u zadnjih 30 dana iz MenuItemStats (preracunava ih Worker); jelo bez reda ima 0.
+            "popularity" => x => dbContext.MenuItemStats.Where(s => s.MenuItemId == x.Id).Select(s => s.OrdersLast30Days).FirstOrDefault(),
             _ => x => x.Name,
         };
 
