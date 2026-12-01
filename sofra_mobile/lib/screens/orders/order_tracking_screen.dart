@@ -369,6 +369,12 @@ class _Actions extends StatelessWidget {
                   : const Icon(Icons.close),
               label: const Text('Otkaži narudžbu'),
             ),
+        if (!order.allowedTransitions.any((transition) => transition.status == OrderStatus.cancelled))
+          if (_cancelBlockedReason(order.status) case final reason?) ...[
+            const OutlinedButton(onPressed: null, child: Text('Otkaži narudžbu')),
+            const SizedBox(height: 4),
+            Text(reason, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted)),
+          ],
         if (tracking.actionError != null) ...[
           const SizedBox(height: AppSpacing.gap),
           Text(tracking.actionError!, style: const TextStyle(color: AppColors.danger)),
@@ -376,4 +382,11 @@ class _Actions extends StatelessWidget {
       ],
     );
   }
+
+  /// Zasto se narudzba vise ne moze otkazati (null kad otkazivanje nije ni predvidjeno, npr. otkazana ili zavrsena).
+  static String? _cancelBlockedReason(OrderStatus status) => switch (status) {
+    OrderStatus.inPreparation || OrderStatus.ready => 'Priprema je već počela, pa se narudžba više ne može otkazati.',
+    OrderStatus.delivered => 'Narudžba je isporučena i ne može se otkazati.',
+    _ => null,
+  };
 }

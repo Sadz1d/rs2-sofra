@@ -12,7 +12,6 @@ import 'package:sofra_mobile/widgets/favorite_button.dart';
 
 import 'support/fakes.dart';
 import 'support/menu_fixtures.dart';
-import 'support/order_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

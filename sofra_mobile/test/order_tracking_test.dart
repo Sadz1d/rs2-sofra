@@ -231,7 +231,9 @@ void main() {
       expect(find.text('Bez luka'), findsOneWidget);
       expect(find.text('20,89 KM'), findsOneWidget);
       expect(find.text('Ukupno (plaćeno: kartica)'), findsOneWidget);
-      expect(find.text('Otkaži narudžbu'), findsNothing);
+      expect(find.widgetWithText(OutlinedButton, 'Otkaži narudžbu'), findsOneWidget);
+      expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Otkaži narudžbu')).onPressed, isNull);
+      expect(find.text('Priprema je već počela, pa se narudžba više ne može otkazati.'), findsOneWidget);
       expect(find.text('Plati karticom'), findsNothing);
     });
 
@@ -256,10 +258,14 @@ void main() {
 
       expect(find.text('Na čekanju'), findsNothing);
       expect(find.text('Spremna'), findsNWidgets(2));
-      expect(find.text('Otkaži narudžbu'), findsNothing, reason: 'server vise ne nudi otkazivanje');
+      expect(
+        tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Otkaži narudžbu')).onPressed,
+        isNull,
+        reason: 'server vise ne nudi otkazivanje, pa je dugme onemoguceno uz objasnjenje',
+      );
     });
 
-    testWidgets('dugme za otkazivanje postoji samo kad ga server dozvoljava i trazi potvrdu', (tester) async {
+    testWidgets('dugme za otkazivanje je aktivno samo kad ga server dozvoljava i trazi potvrdu', (tester) async {
       await pump(tester);
 
       await tester.tap(find.text('Otkaži narudžbu'));
