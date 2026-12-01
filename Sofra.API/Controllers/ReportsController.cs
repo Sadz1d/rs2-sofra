@@ -18,11 +18,11 @@ public class ReportsController(IReportService service) : ControllerBase
         return File(pdf, "application/pdf", $"promet-{request.DateFrom:yyyyMMdd}-{request.DateTo:yyyyMMdd}.pdf");
     }
 
-    [HttpGet("top-items")]
-    public async Task<IActionResult> TopItems([FromQuery] DateRangeRequest request, CancellationToken cancellationToken)
+    [HttpGet("inventory")]
+    public async Task<IActionResult> Inventory([FromQuery] DateRangeRequest request, CancellationToken cancellationToken)
     {
-        var pdf = await service.GenerateTopItemsReportAsync(request.DateFrom, request.DateTo, cancellationToken);
-        return File(pdf, "application/pdf", $"najprodavanija-jela-{request.DateFrom:yyyyMMdd}-{request.DateTo:yyyyMMdd}.pdf");
+        var pdf = await service.GenerateInventoryReportAsync(request.DateFrom, request.DateTo, cancellationToken);
+        return File(pdf, "application/pdf", $"zalihe-{request.DateFrom:yyyyMMdd}-{request.DateTo:yyyyMMdd}.pdf");
     }
 
     [HttpGet("reservations")]

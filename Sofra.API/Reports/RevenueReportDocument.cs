@@ -3,9 +3,22 @@ using QuestPDF.Infrastructure;
 
 namespace Sofra.API.Reports;
 
-public record RevenueReportRow(DateOnly Date, int OrderCount, decimal Subtotal, decimal Tax, decimal Total);
+public record RevenueDayRow(DateOnly Date, int OrderCount, decimal Subtotal, decimal Tax, decimal Total);
 
-public class RevenueReportDocument(string restaurantName, DateOnly from, DateOnly to, IReadOnlyList<RevenueReportRow> rows) : IDocument
+public record RevenueCategoryRow(string CategoryName, int Quantity, decimal Revenue);
+
+public record RevenuePaymentRow(string PaymentMethodName, int OrderCount, decimal Total);
+
+public record RevenueWaiterRow(string WaiterName, int OrderCount, decimal Total);
+
+/// <summary>Podaci izvještaja o prometu: po danima, kategorijama jela, načinu plaćanja i konobaru.</summary>
+public record RevenueReportData(
+    IReadOnlyList<RevenueDayRow> Days,
+    IReadOnlyList<RevenueCategoryRow> Categories,
+    IReadOnlyList<RevenuePaymentRow> PaymentMethods,
+    IReadOnlyList<RevenueWaiterRow> Waiters);
+
+public class RevenueReportDocument(string restaurantName, DateOnly from, DateOnly to, RevenueReportData data) : IDocument
 {
     public DocumentMetadata GetMetadata() => DocumentMetadata.Default;
 
@@ -17,40 +30,41 @@ public class RevenueReportDocument(string restaurantName, DateOnly from, DateOnl
             page.Size(QuestPDF.Helpers.PageSizes.A4);
             page.Header().Element(c => ReportHeader.Compose(c, restaurantName, "Izvještaj o prometu", from, to));
 
-            page.Content().PaddingTop(10).Table(table =>
+            page.Content().Column(column =>
             {
-                table.ColumnsDefinition(columns =>
-                {
-                    columns.RelativeColumn(2);
-                    columns.RelativeColumn();
-                    columns.RelativeColumn();
-                    columns.RelativeColumn();
-                    columns.RelativeColumn();
-                });
+                column.Item().Element(c => ReportTable.Compose(
+                    c,
+                    "Promet po danima",
+                    [new("Datum", 2, false), new("Broj narudžbi"), new("Osnovica"), new("PDV"), new("Ukupno")],
+                    data.Days.Select(x => new[]
+                    {
+                        x.Date.ToString("dd.MM.yyyy."), x.OrderCount.ToString(), Money(x.Subtotal), Money(x.Tax), Money(x.Total),
+                    }).ToList(),
+                    [
+                        "Ukupno", data.Days.Sum(x => x.OrderCount).ToString(), Money(data.Days.Sum(x => x.Subtotal)),
+                        Money(data.Days.Sum(x => x.Tax)), Money(data.Days.Sum(x => x.Total)),
+                    ]));
 
-                table.Header(header =>
-                {
-                    header.Cell().Text("Datum").Bold();
-                    header.Cell().AlignRight().Text("Broj narudžbi").Bold();
-                    header.Cell().AlignRight().Text("Osnovica").Bold();
-                    header.Cell().AlignRight().Text("PDV").Bold();
-                    header.Cell().AlignRight().Text("Ukupno").Bold();
-                });
+                column.Item().Element(c => ReportTable.Compose(
+                    c,
+                    "Prihod po kategorijama jela (bez PDV-a i popusta)",
+                    [new("Kategorija", 2, false), new("Prodano porcija"), new("Prihod")],
+                    data.Categories.Select(x => new[] { x.CategoryName, x.Quantity.ToString(), Money(x.Revenue) }).ToList(),
+                    ["Ukupno", data.Categories.Sum(x => x.Quantity).ToString(), Money(data.Categories.Sum(x => x.Revenue))]));
 
-                foreach (var row in rows)
-                {
-                    table.Cell().Text(row.Date.ToString("dd.MM.yyyy."));
-                    table.Cell().AlignRight().Text(row.OrderCount.ToString());
-                    table.Cell().AlignRight().Text($"{row.Subtotal:0.00} KM");
-                    table.Cell().AlignRight().Text($"{row.Tax:0.00} KM");
-                    table.Cell().AlignRight().Text($"{row.Total:0.00} KM");
-                }
+                column.Item().Element(c => ReportTable.Compose(
+                    c,
+                    "Promet po načinu plaćanja",
+                    [new("Način plaćanja", 2, false), new("Broj narudžbi"), new("Ukupno")],
+                    data.PaymentMethods.Select(x => new[] { x.PaymentMethodName, x.OrderCount.ToString(), Money(x.Total) }).ToList(),
+                    ["Ukupno", data.PaymentMethods.Sum(x => x.OrderCount).ToString(), Money(data.PaymentMethods.Sum(x => x.Total))]));
 
-                table.Cell().ColumnSpan(1).Text("Ukupno").Bold();
-                table.Cell().AlignRight().Text(rows.Sum(x => x.OrderCount).ToString()).Bold();
-                table.Cell().AlignRight().Text($"{rows.Sum(x => x.Subtotal):0.00} KM").Bold();
-                table.Cell().AlignRight().Text($"{rows.Sum(x => x.Tax):0.00} KM").Bold();
-                table.Cell().AlignRight().Text($"{rows.Sum(x => x.Total):0.00} KM").Bold();
+                column.Item().Element(c => ReportTable.Compose(
+                    c,
+                    "Promet po konobaru",
+                    [new("Konobar", 2, false), new("Broj narudžbi"), new("Ukupno")],
+                    data.Waiters.Select(x => new[] { x.WaiterName, x.OrderCount.ToString(), Money(x.Total) }).ToList(),
+                    ["Ukupno", data.Waiters.Sum(x => x.OrderCount).ToString(), Money(data.Waiters.Sum(x => x.Total))]));
             });
 
             page.Footer().AlignCenter().Text(text =>
@@ -61,4 +75,6 @@ public class RevenueReportDocument(string restaurantName, DateOnly from, DateOnl
             });
         });
     }
+
+    private static string Money(decimal value) => $"{value:0.00} KM";
 }
