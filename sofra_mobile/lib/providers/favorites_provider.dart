@@ -2,14 +2,17 @@ import 'package:flutter/foundation.dart';
 
 import '../models/api_exception.dart';
 import '../models/menu_item.dart';
+import '../models/interaction_type.dart';
 import '../services/favorite_service.dart';
+import '../services/interaction_service.dart';
 
 /// Zajednicko stanje srca: isto jelo prikazano na meniju, detaljima i u omiljenim uvijek ima isto srce.
 /// Promjena je optimisticna - srce se mijenja odmah, a ako server odbije, vraca se na staro.
 class FavoritesProvider extends ChangeNotifier {
-  FavoritesProvider(this._service);
+  FavoritesProvider(this._service, this._interactions);
 
   final FavoriteService _service;
+  final InteractionService _interactions;
 
   /// Stanja koja je gost promijenio u ovoj sesiji; imaju prednost nad onim sto je stiglo uz jelo s liste.
   final Map<int, bool> _overrides = {};
@@ -30,6 +33,8 @@ class FavoritesProvider extends ChangeNotifier {
 
     try {
       await (wanted ? _service.add(item.id) : _service.remove(item.id));
+      // Dodavanje u omiljena je signal za preporuke (uklanjanje se ne belezi).
+      if (wanted) _interactions.record(InteractionType.favorite, menuItemId: item.id);
       return null;
     } on ApiException catch (e) {
       _overrides[item.id] = previous;

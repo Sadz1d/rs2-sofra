@@ -32,7 +32,7 @@ void main() {
       MultiProvider(
         providers: [
           Provider<FavoriteService>.value(value: service),
-          ChangeNotifierProvider(create: (_) => FavoritesProvider(service)),
+          ChangeNotifierProvider(create: (_) => FavoritesProvider(service, RecordingInteractions())),
         ],
         child: const MaterialApp(home: FavoritesScreen()),
       ),

@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 import '../../models/api_exception.dart';
 import '../../models/lookup_option.dart';
 import '../../models/menu_category.dart';
+import '../../models/interaction_type.dart';
 import '../../models/menu_filter.dart';
 import '../../models/menu_item.dart';
+import '../../services/interaction_service.dart';
 import '../../services/menu_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/formatting.dart';
@@ -30,6 +32,9 @@ class MenuScreen extends StatefulWidget {
 }
 
 class _MenuScreenState extends State<MenuScreen> {
+  /// Mora se poklapati sa Validators/RecordInteractionRequestValidator.MinSearchTermLength na serveru.
+  static const minRecordedSearchLength = 2;
+
   late final MenuService _menu = context.read<MenuService>();
   late final PagedListController<MenuItem> _items = PagedListController<MenuItem>(
     fetch: (page, size) => _menu.items(_filter, page, size),
@@ -69,6 +74,14 @@ class _MenuScreenState extends State<MenuScreen> {
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _catalogError = e.message);
+    }
+  }
+
+  /// Zavrsena pretraga (nakon pauze u kucanju) ide u preporuke kao signal; prekratak ili obrisan tekst se ne belezi.
+  void _onSearch(String value) {
+    _apply(_filter.withSearch(value));
+    if (value.trim().length >= minRecordedSearchLength) {
+      context.read<InteractionService>().record(InteractionType.search, searchTerm: value.trim());
     }
   }
 
@@ -125,7 +138,7 @@ class _MenuScreenState extends State<MenuScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenInset),
-          child: SearchField(hint: 'Pretraži jela', onChanged: (value) => _apply(_filter.withSearch(value))),
+          child: SearchField(hint: 'Pretraži jela', onChanged: _onSearch),
         ),
         const SizedBox(height: AppSpacing.gap),
         if (_catalogError != null)

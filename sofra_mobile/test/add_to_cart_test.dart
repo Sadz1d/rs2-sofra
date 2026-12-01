@@ -10,6 +10,7 @@ import 'package:sofra_mobile/screens/menu/menu_item_detail_screen.dart';
 import 'package:sofra_mobile/services/api_client.dart';
 import 'package:sofra_mobile/services/cart_storage.dart';
 import 'package:sofra_mobile/services/favorite_service.dart';
+import 'package:sofra_mobile/services/interaction_service.dart';
 import 'package:sofra_mobile/services/menu_service.dart';
 import 'package:sofra_mobile/services/order_service.dart';
 import 'package:sofra_mobile/services/review_service.dart';
@@ -45,8 +46,9 @@ void main() {
       MultiProvider(
         providers: [
           ChangeNotifierProvider<CartProvider>.value(value: cart),
-          ChangeNotifierProvider(create: (_) => FavoritesProvider(FavoriteService(api))),
+          ChangeNotifierProvider(create: (_) => FavoritesProvider(FavoriteService(api), RecordingInteractions())),
           Provider(create: (_) => ReviewService(api)),
+          Provider<InteractionService>.value(value: RecordingInteractions()),
         ],
         child: MaterialApp(theme: AppTheme.light, home: home),
       ),

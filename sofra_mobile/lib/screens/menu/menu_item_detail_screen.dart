@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../models/interaction_type.dart';
 import '../../models/menu_item.dart';
 import '../../models/review.dart';
 import '../../providers/cart_provider.dart';
+import '../../services/interaction_service.dart';
 import '../../services/review_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/formatting.dart';
@@ -38,6 +40,13 @@ class _MenuItemDetailScreenState extends State<MenuItemDetailScreen> {
 
   final _note = TextEditingController();
   int _quantity = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    // Otvoren detalj jela je signal za preporuke; belezi se jednom po otvaranju ekrana.
+    context.read<InteractionService>().record(InteractionType.view, menuItemId: widget.item.id);
+  }
 
   @override
   void dispose() {

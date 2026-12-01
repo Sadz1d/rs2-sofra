@@ -55,7 +55,7 @@ void main() {
     test('srce se mijenja odmah, prije odgovora servera, i ostaje ako server prihvati', () async {
       final reply = Completer<http.Response>();
       handler = (_) => reply.future;
-      final favorites = FavoritesProvider(service());
+      final favorites = FavoritesProvider(service(), RecordingInteractions());
       final item = testMenuItem();
 
       final result = favorites.toggle(item);
@@ -69,7 +69,7 @@ void main() {
 
     test('ako server odbije, srce se vraca i vraca se poruka sa serverovim razlogom', () async {
       handler = (_) async => jsonResponse({'message': 'Jelo ne postoji.'}, 404);
-      final favorites = FavoritesProvider(service());
+      final favorites = FavoritesProvider(service(), RecordingInteractions());
       final item = testMenuItem();
 
       final error = await favorites.toggle(item);
@@ -80,7 +80,7 @@ void main() {
 
     test('jelo koje je vec omiljeno se uklanja, a greska vraca srce na puno', () async {
       handler = (_) async => http.Response('', 500);
-      final favorites = FavoritesProvider(service());
+      final favorites = FavoritesProvider(service(), RecordingInteractions());
       final item = testMenuItem(isFavorite: true);
 
       expect(await favorites.toggle(item), isNotNull);
@@ -92,7 +92,7 @@ void main() {
     test('dodir dok je zahtjev za isto jelo u toku se ignorise', () async {
       final reply = Completer<http.Response>();
       handler = (_) => reply.future;
-      final favorites = FavoritesProvider(service());
+      final favorites = FavoritesProvider(service(), RecordingInteractions());
       final item = testMenuItem();
 
       final first = favorites.toggle(item);
@@ -105,7 +105,7 @@ void main() {
     });
 
     test('reset brise stanja prethodnog gosta', () async {
-      final favorites = FavoritesProvider(service());
+      final favorites = FavoritesProvider(service(), RecordingInteractions());
       final item = testMenuItem();
       await favorites.toggle(item);
 
@@ -125,7 +125,7 @@ void main() {
       final reply = Completer<http.Response>();
       handler = (_) => reply.future;
       final item = testMenuItem();
-      await tester.pumpWidget(host(FavoritesProvider(service()), FavoriteButton(item: item)));
+      await tester.pumpWidget(host(FavoritesProvider(service(), RecordingInteractions()), FavoriteButton(item: item)));
       expect(find.byIcon(Icons.favorite_border), findsOneWidget);
       expect(find.byTooltip('Dodaj u omiljena'), findsOneWidget);
 
@@ -142,7 +142,7 @@ void main() {
 
     testWidgets('kad server odbije, srce se vraca i prikazuje se poruka', (tester) async {
       handler = (_) async => jsonResponse({'message': 'Jelo ne postoji.'}, 404);
-      await tester.pumpWidget(host(FavoritesProvider(service()), FavoriteButton(item: testMenuItem())));
+      await tester.pumpWidget(host(FavoritesProvider(service(), RecordingInteractions()), FavoriteButton(item: testMenuItem())));
 
       await tester.tap(find.byType(IconButton));
       await tester.pumpAndSettle();
@@ -152,7 +152,7 @@ void main() {
     });
 
     testWidgets('dva ekrana s istim jelom dijele stanje srca', (tester) async {
-      final favorites = FavoritesProvider(service());
+      final favorites = FavoritesProvider(service(), RecordingInteractions());
       final item = testMenuItem();
       await tester.pumpWidget(
         host(favorites, Column(children: [FavoriteButton(item: item), FavoriteButton(item: item, size: 32)])),

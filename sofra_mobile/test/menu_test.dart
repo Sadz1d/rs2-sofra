@@ -26,7 +26,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   Widget host(Widget child) => ChangeNotifierProvider(
-    create: (_) => FavoritesProvider(FavoriteService(ApiClient(tokenStore: newTokenStore()))),
+    create: (_) => FavoritesProvider(FavoriteService(ApiClient(tokenStore: newTokenStore())), RecordingInteractions()),
     child: MaterialApp(home: Scaffold(body: SingleChildScrollView(child: child))),
   );
 

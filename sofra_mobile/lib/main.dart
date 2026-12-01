@@ -11,6 +11,7 @@ import 'services/auth_service.dart';
 import 'services/card_payment_gateway.dart';
 import 'services/cart_storage.dart';
 import 'services/favorite_service.dart';
+import 'services/interaction_service.dart';
 import 'services/menu_service.dart';
 import 'services/notification_service.dart';
 import 'services/news_service.dart';
@@ -47,7 +48,8 @@ Future<void> main() async {
   });
 
   final favoriteService = FavoriteService(apiClient);
-  final favoritesProvider = FavoritesProvider(favoriteService);
+  final interactionService = InteractionService(apiClient);
+  final favoritesProvider = FavoritesProvider(favoriteService, interactionService);
   authProvider.addListener(() {
     if (authProvider.status == AuthStatus.unauthenticated) favoritesProvider.reset();
   });
@@ -91,6 +93,7 @@ Future<void> main() async {
         Provider<PaymentService>.value(value: PaymentService(apiClient)),
         Provider<CardPaymentGateway>.value(value: cardGateway),
         Provider<FavoriteService>.value(value: favoriteService),
+        Provider<InteractionService>.value(value: interactionService),
         ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
         ChangeNotifierProvider<NotificationProvider>.value(value: notificationProvider),
         ChangeNotifierProvider<FavoritesProvider>.value(value: favoritesProvider),
