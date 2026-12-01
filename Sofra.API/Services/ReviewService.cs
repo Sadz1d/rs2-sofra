@@ -13,6 +13,9 @@ namespace Sofra.API.Services;
 
 public class ReviewService(AppDbContext dbContext, IEventPublisher eventPublisher, IRecommendationCache recommendationCache) : IReviewService
 {
+    private const int MinReviewsForTopItem = 2;
+    private const int TopItemsCount = 5;
+
     public async Task<PagedResult<ReviewResponse>> GetListAsync(ReviewListRequest request, CancellationToken cancellationToken = default)
     {
         var query = dbContext.Reviews.AsNoTracking().AsQueryable();
@@ -58,6 +61,41 @@ public class ReviewService(AppDbContext dbContext, IEventPublisher eventPublishe
             .FirstOrDefaultAsync(cancellationToken);
 
         return response ?? throw new NotFoundException($"Recenzija sa Id {id} ne postoji.");
+    }
+
+    public async Task<ReviewSummaryResponse> GetSummaryAsync(CancellationToken cancellationToken = default)
+    {
+        var perRating = await dbContext.Reviews.AsNoTracking()
+            .GroupBy(x => x.Rating)
+            .Select(g => new { Rating = g.Key, Count = g.Count() })
+            .ToListAsync(cancellationToken);
+
+        var distribution = Enumerable.Range(1, 5)
+            .Select(rating => new RatingBucket(rating, perRating.FirstOrDefault(x => x.Rating == rating)?.Count ?? 0))
+            .ToList();
+        var reviewCount = distribution.Sum(x => x.Count);
+        decimal? average = reviewCount == 0 ? null : Math.Round((decimal)distribution.Sum(x => x.Rating * x.Count) / reviewCount, 2);
+
+        // Jedno jelo se uzima u obzir tek s bar dvije recenzije, da jedna ocjena 5 ne istisne dobro provjerena jela.
+        var rawTop = await dbContext.Reviews.AsNoTracking()
+            .Where(x => x.MenuItemId != null)
+            .GroupBy(x => x.MenuItemId!.Value)
+            .Select(g => new { MenuItemId = g.Key, Average = g.Average(x => (decimal)x.Rating), Count = g.Count() })
+            .Where(x => x.Count >= MinReviewsForTopItem)
+            .OrderByDescending(x => x.Average).ThenByDescending(x => x.Count)
+            .Take(TopItemsCount)
+            .ToListAsync(cancellationToken);
+
+        var itemIds = rawTop.Select(x => x.MenuItemId).ToList();
+        var names = await dbContext.MenuItems.IgnoreQueryFilters().AsNoTracking()
+            .Where(x => itemIds.Contains(x.Id))
+            .ToDictionaryAsync(x => x.Id, x => x.Name, cancellationToken);
+
+        var topItems = rawTop
+            .Select(x => new TopRatedMenuItem(x.MenuItemId, names.GetValueOrDefault(x.MenuItemId, string.Empty), Math.Round(x.Average, 2), x.Count))
+            .ToList();
+
+        return new ReviewSummaryResponse(average, reviewCount, distribution, topItems);
     }
 
     public async Task<ReviewResponse> CreateAsync(ReviewRequest request, int actorUserId, CancellationToken cancellationToken = default)

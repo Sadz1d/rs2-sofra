@@ -15,6 +15,7 @@ import '../../widgets/error_view.dart';
 import '../../widgets/filter_bar.dart';
 import '../../widgets/loading_view.dart';
 import 'widgets/review_reply_dialog.dart';
+import 'widgets/review_summary_panel.dart';
 
 class ReviewsScreen extends StatefulWidget {
   const ReviewsScreen({super.key});
@@ -24,6 +25,9 @@ class ReviewsScreen extends StatefulWidget {
 }
 
 class _ReviewsScreenState extends State<ReviewsScreen> {
+  /// Ispod ove sirine bocni panel sa sazetkom se ne prikazuje (lista dobija cijelu sirinu).
+  static const _summaryMinWidth = 1100.0;
+
   final _searchController = TextEditingController();
 
   @override
@@ -31,6 +35,7 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ReviewsProvider>().loadMenuItemOptions();
+      context.read<ReviewsProvider>().loadSummary();
       context.read<ReviewsProvider>().loadList();
     });
   }
@@ -45,28 +50,45 @@ class _ReviewsScreenState extends State<ReviewsScreen> {
   Widget build(BuildContext context) {
     final reviews = context.watch<ReviewsProvider>();
 
+    final summary = reviews.summary;
+
     return Padding(
       padding: AppSpacing.screen,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FilterBar(
-            searchHint: 'Pretraga gosta ili komentara...',
-            searchController: _searchController,
-            onSearchChanged: (value) => reviews.setFilters(search: value),
-            extraFilters: [
-              _MenuItemDropdown(value: reviews.menuItemId, options: reviews.menuItems),
-              _RatingDropdown(value: reviews.rating),
-              FilterChip(
-                label: const Text('Samo neodgovorene'),
-                selected: reviews.hasReply == false,
-                onSelected: (selected) => reviews.setFilters(hasReply: selected ? false : null, clearHasReply: !selected),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final list = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FilterBar(
+                searchHint: 'Pretraga gosta ili komentara...',
+                searchController: _searchController,
+                onSearchChanged: (value) => reviews.setFilters(search: value),
+                extraFilters: [
+                  _MenuItemDropdown(value: reviews.menuItemId, options: reviews.menuItems),
+                  _RatingDropdown(value: reviews.rating),
+                  FilterChip(
+                    label: const Text('Samo neodgovorene'),
+                    selected: reviews.hasReply == false,
+                    onSelected: (selected) =>
+                        reviews.setFilters(hasReply: selected ? false : null, clearHasReply: !selected),
+                  ),
+                ],
               ),
+              const SizedBox(height: 12),
+              Expanded(child: _Body(reviews: reviews)),
             ],
-          ),
-          const SizedBox(height: 12),
-          Expanded(child: _Body(reviews: reviews)),
-        ],
+          );
+
+          if (summary == null || constraints.maxWidth < _summaryMinWidth) return list;
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: list),
+              const SizedBox(width: 20),
+              SizedBox(width: 300, child: ReviewSummaryPanel(summary: summary)),
+            ],
+          );
+        },
       ),
     );
   }

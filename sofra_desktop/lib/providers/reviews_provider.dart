@@ -23,6 +23,19 @@ class ReviewsProvider extends ChangeNotifier {
     }
   }
 
+  ReviewSummary? summary;
+  String? summaryError;
+
+  Future<void> loadSummary() async {
+    try {
+      summary = ReviewSummary.fromJson(await apiClient.get('/api/reviews/summary') as JsonMap);
+      summaryError = null;
+    } catch (e) {
+      summaryError = e is ApiException ? e.message : 'Došlo je do greške pri učitavanju sažetka recenzija.';
+    }
+    notifyListeners();
+  }
+
   PagedResult<Review>? page;
   bool listLoading = false;
   String? listError;

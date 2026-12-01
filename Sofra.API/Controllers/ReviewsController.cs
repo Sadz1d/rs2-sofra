@@ -21,6 +21,15 @@ public class ReviewsController(IReviewService service) : ControllerBase
         return Ok(result);
     }
 
+    /// <summary>Prosjecna ocjena, distribucija ocjena i najbolje ocijenjena jela (bocni panel pregleda recenzija).</summary>
+    [HttpGet("summary")]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<ActionResult<ReviewSummaryResponse>> GetSummary(CancellationToken cancellationToken)
+    {
+        var result = await service.GetSummaryAsync(cancellationToken);
+        return Ok(result);
+    }
+
     [HttpGet("{id:int}")]
     public async Task<ActionResult<ReviewResponse>> GetById(int id, CancellationToken cancellationToken)
     {
