@@ -141,7 +141,7 @@ Teški dio posla (brojanje narudžbi, parovi) radi **Worker**, a ne API, da gost
   neuspjelih (dead-letter); greška se uvijek zapisuje u log.
 - Po završetku Worker objavljuje poruku „preračun završen“, a API na nju odbacuje keš (poglavlje 9).
 - Log Workera bilježi broj jela, broj parova i trajanje preračuna.
-- Administrator preračun može pokrenuti ručno (`POST /api/admin/recommender/recalculate`), a stanje vidi na `GET /api/admin/recommender/status`.
+- Administrator preračun može pokrenuti ručno: na ekranu **Statistika → Uspješnost preporuka → Model preporuka** (dugme „Pokreni preračun“, uz potvrdu) ili preko `POST /api/admin/recommender/recalculate`. Ista kartica prikazuje vrijeme zadnjeg preračuna te broj jela i parova (`GET /api/admin/recommender/status`).
 
 ## 9. Keširanje i invalidacija
 

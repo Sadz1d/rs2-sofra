@@ -24,10 +24,23 @@ class _FakeApiClient extends ApiClient {
         'page': 1,
         'pageSize': 10,
       },
+      '/api/admin/recommender/status' => {
+        'lastComputedAt': '2026-12-01T03:00:12Z',
+        'itemsWithStats': 48,
+        'pairs': 93,
+      },
       '/api/statistics/average-order-value' => {'average': 0, 'orderCount': 0},
       '/api/statistics/average-rating' => {'average': null, 'reviewCount': 0},
       _ => <dynamic>[],
     };
+  }
+
+  final List<String> posts = [];
+
+  @override
+  Future<dynamic> post(String path, {Object? body}) async {
+    posts.add(path);
+    return {'eventId': 'x', 'requestedAt': '2026-12-01T10:00:00Z'};
   }
 
   Map<String, dynamic>? lastQuery(String path) => requests.lastWhere((r) => r.$1 == path).$2;
@@ -107,6 +120,19 @@ void main() {
       expect(api.lastQuery(itemsPath), containsPair('search', 'cap'));
 
       expect(api.requests.skip(before).every((r) => r.$1 == itemsPath), isTrue);
+    });
+
+    test('requestRecalculation objavljuje zahtjev i osvježava stanje modela', () async {
+      final api = _FakeApiClient();
+      final provider = StatisticsProvider(apiClient: api);
+      await provider.load();
+
+      await provider.requestRecalculation();
+
+      expect(api.posts, ['/api/admin/recommender/recalculate']);
+      expect(provider.recalculationRequested, isFalse);
+      expect(provider.data!.recommenderStatus.itemsWithStats, 48);
+      expect(provider.data!.recommenderStatus.pairs, 93);
     });
 
     test('kolona koja se ne može sortirati ne šalje zahtjev', () async {

@@ -10,6 +10,8 @@ import '../../../providers/statistics_provider.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/formatting.dart';
 import '../../../utils/image_url.dart';
+import '../../../widgets/app_toast.dart';
+import '../../../widgets/confirm_dialog.dart';
 import '../../../widgets/empty_view.dart';
 import '../../../widgets/paginated_table.dart';
 import '../../../widgets/stat_card.dart';
@@ -65,6 +67,76 @@ class RecommendationSummaryCards extends StatelessWidget {
           children: [for (final card in cards) SizedBox(width: width, child: card)],
         );
       },
+    );
+  }
+}
+
+/// Upravljanje modelom preporuka: kad je zadnji put preracunat, koliko jela i parova sadrzi, te rucno pokretanje preracuna
+/// (isto sto radi nocni zadatak; preracun izvodi Worker u pozadini).
+class RecommenderModelCard extends StatelessWidget {
+  const RecommenderModelCard({super.key, required this.status, required this.statistics});
+
+  final RecommenderStatus status;
+  final StatisticsProvider statistics;
+
+  Future<void> _recalculate(BuildContext context) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Preračun modela preporuka',
+      message: 'Pokrenuti preračun statistike jela i parova koja se naručuju zajedno? Preračun traje nekoliko sekundi i radi u pozadini.',
+      confirmLabel: 'Pokreni preračun',
+    );
+    if (!confirmed || !context.mounted) return;
+    try {
+      await statistics.requestRecalculation();
+      if (context.mounted) showAppToast(context, 'Preračun modela preporuka je pokrenut; prikazano je osvježeno stanje modela.');
+    } catch (e) {
+      if (context.mounted) showAppToast(context, 'Preračun nije pokrenut: $e', isError: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final lastComputed = status.lastComputedAt;
+    final busy = statistics.recalculationRequested;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Row(
+          children: [
+            const Icon(Icons.model_training_outlined, color: AppColors.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Model preporuka', style: theme.textTheme.titleMedium),
+                  Text(
+                    lastComputed == null
+                        ? 'Model još nije izračunat.'
+                        : 'Zadnji preračun: ${formatDateTime(lastComputed)} · ${formatInt(status.itemsWithStats)} jela · '
+                            '${formatInt(status.pairs)} parova jela. Preračun se izvodi svake noći.',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Tooltip(
+              message: busy ? 'Preračun je u toku.' : 'Odmah preračunaj model preporuka',
+              child: FilledButton.icon(
+                icon: busy
+                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    : const Icon(Icons.refresh, size: 18),
+                label: const Text('Pokreni preračun'),
+                onPressed: busy ? null : () => _recalculate(context),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -12,11 +12,14 @@ enum RevenueGranularity { day, month }
 
 /// Jedan raspon datuma vrijedi za sve grafove - svi pozivi idu paralelno u jednom `Future.wait`.
 class StatisticsProvider extends ChangeNotifier {
-  StatisticsProvider({required this.apiClient}) {
+  StatisticsProvider({required this.apiClient, this.recalculationRefreshDelay = const Duration(seconds: 3)}) {
     range = _rangeFor(StatisticsPreset.days30);
   }
 
   final ApiClient apiClient;
+
+  /// Preracun modela radi Worker u pozadini: zahtjev se objavi, a stanje se osvjezi nakon ove pauze.
+  final Duration recalculationRefreshDelay;
 
   bool loading = false;
   String? error;
@@ -29,6 +32,8 @@ class StatisticsProvider extends ChangeNotifier {
   /// Tabela preporucivanih jela ima vlastitu stranicu, sortiranje, pretragu i filter; raspon datuma dijeli s ostalim grafovima.
   static const recommendationPageSize = 10;
   static const _itemSortFields = {0: 'name', 2: 'shown', 3: 'clicked', 4: 'ctr'};
+
+  bool recalculationRequested = false;
 
   PagedResult<RecommendationItemStat>? recommendationItems;
   bool recommendationItemsLoading = false;
@@ -111,6 +116,38 @@ class StatisticsProvider extends ChangeNotifier {
     return loadRecommendationItems();
   }
 
+  /// Trazi preracun modela preporuka (isti dogadjaj kao nocni zadatak), pa nakon pauze osvjezava stanje modela.
+  Future<void> requestRecalculation() async {
+    recalculationRequested = true;
+    notifyListeners();
+    try {
+      await apiClient.post('/api/admin/recommender/recalculate');
+      await Future<void>.delayed(recalculationRefreshDelay);
+      await refreshRecommenderStatus();
+    } finally {
+      recalculationRequested = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> refreshRecommenderStatus() async {
+    final json = await apiClient.get('/api/admin/recommender/status') as JsonMap;
+    final current = data;
+    if (current == null) return;
+    data = StatisticsData(
+      revenue: current.revenue,
+      ordersByStatus: current.ordersByStatus,
+      averageOrderValue: current.averageOrderValue,
+      topItems: current.topItems,
+      zoneOccupancy: current.zoneOccupancy,
+      averageRating: current.averageRating,
+      recommendationSummary: current.recommendationSummary,
+      recommendationCtr: current.recommendationCtr,
+      recommenderStatus: RecommenderStatus.fromJson(json),
+    );
+    notifyListeners();
+  }
+
   /// Ponovo ucitava samo tabelu preporucivanih jela (promjena stranice, sortiranja, pretrage ili filtera).
   Future<void> loadRecommendationItems() async {
     final loadId = ++_itemsLoadId;
@@ -162,6 +199,7 @@ class StatisticsProvider extends ChangeNotifier {
           RecommendationItemStat.fromJson,
           query: _recommendationItemsQuery,
         ),
+        apiClient.get('/api/admin/recommender/status'),
       ]);
 
       List<T> list<T>(dynamic json, T Function(Map<String, dynamic>) fromJson) =>
@@ -177,6 +215,7 @@ class StatisticsProvider extends ChangeNotifier {
         averageRating: AverageRating.fromJson(results[5] as JsonMap),
         recommendationSummary: RecommendationSummary.fromJson(results[6] as JsonMap),
         recommendationCtr: list(results[7], RecommendationCtrPoint.fromJson),
+        recommenderStatus: RecommenderStatus.fromJson(results[9] as JsonMap),
       );
       recommendationItems = results[8] as PagedResult<RecommendationItemStat>;
     } catch (e) {

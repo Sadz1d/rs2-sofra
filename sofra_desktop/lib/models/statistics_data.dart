@@ -165,6 +165,21 @@ class RecommendationItemStat {
       );
 }
 
+/// Stanje modela preporuka: kad je zadnji put preracunat te koliko jela i parova jela sadrzi.
+class RecommenderStatus {
+  const RecommenderStatus({required this.lastComputedAt, required this.itemsWithStats, required this.pairs});
+
+  final DateTime? lastComputedAt;
+  final int itemsWithStats;
+  final int pairs;
+
+  factory RecommenderStatus.fromJson(Map<String, dynamic> json) => RecommenderStatus(
+        lastComputedAt: json['lastComputedAt'] == null ? null : DateTime.parse(json['lastComputedAt'] as String),
+        itemsWithStats: json['itemsWithStats'] as int,
+        pairs: json['pairs'] as int,
+      );
+}
+
 class StatisticsData {
   const StatisticsData({
     required this.revenue,
@@ -175,6 +190,7 @@ class StatisticsData {
     required this.averageRating,
     required this.recommendationSummary,
     required this.recommendationCtr,
+    required this.recommenderStatus,
   });
 
   final List<RevenuePoint> revenue;
@@ -185,6 +201,7 @@ class StatisticsData {
   final AverageRating averageRating;
   final RecommendationSummary recommendationSummary;
   final List<RecommendationCtrPoint> recommendationCtr;
+  final RecommenderStatus recommenderStatus;
 
   double get revenueTotal => revenue.fold(0, (sum, point) => sum + point.total);
 

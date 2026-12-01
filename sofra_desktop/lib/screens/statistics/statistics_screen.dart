@@ -95,6 +95,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                       subtitle: 'Prikazi i klikovi na preporučena jela u mobilnoj aplikaciji te narudžbe koje ih slijede',
                     ),
                     const SizedBox(height: 12),
+                    RecommenderModelCard(status: data.recommenderStatus, statistics: statistics),
+                    const SizedBox(height: 16),
                     RecommendationSummaryCards(summary: data.recommendationSummary),
                     const SizedBox(height: 20),
                     recommendationCtr,
