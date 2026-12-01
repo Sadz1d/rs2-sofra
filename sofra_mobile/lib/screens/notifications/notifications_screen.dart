@@ -8,6 +8,8 @@ import '../../models/app_notification.dart';
 import '../../models/notification_type.dart';
 import '../../models/signalr_event.dart';
 import '../../providers/notification_provider.dart';
+import '../../services/menu_service.dart';
+import '../../services/news_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/order_service.dart';
 import '../../services/signalr_service.dart';
@@ -96,7 +98,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
   }
 
-  /// Otvara narudzbu ili rezervaciju na koju se notifikacija odnosi; ostali tipovi nemaju odrediste.
+  /// Otvara zapis na koji se notifikacija odnosi: narudzbu, rezervaciju, obavijest ili jelo koje je ocijenjeno.
+  /// Promocije nemaju odrediste.
   Future<void> _openTarget(AppNotification notification) async {
     final id = notification.referenceId;
     if (id == null) return;
@@ -105,6 +108,20 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     switch (notification.type) {
       case NotificationType.reservation:
         await navigator.pushNamed(AppRoutes.reservationDetail, arguments: id);
+      case NotificationType.news:
+        try {
+          final news = await context.read<NewsService>().byId(id);
+          await navigator.pushNamed(AppRoutes.newsDetail, arguments: news);
+        } on ApiException catch (e) {
+          if (mounted) showAppToast(context, e.message, isError: true);
+        }
+      case NotificationType.review:
+        try {
+          final item = await context.read<MenuService>().item(id);
+          await navigator.pushNamed(AppRoutes.menuItem, arguments: item);
+        } on ApiException catch (e) {
+          if (mounted) showAppToast(context, e.message, isError: true);
+        }
       case NotificationType.orderStatus || NotificationType.payment:
         try {
           final order = await context.read<OrderService>().byId(id);

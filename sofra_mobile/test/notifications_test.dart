@@ -8,6 +8,8 @@ import 'package:sofra_mobile/models/signalr_event.dart';
 import 'package:sofra_mobile/providers/notification_provider.dart';
 import 'package:sofra_mobile/screens/notifications/notifications_screen.dart';
 import 'package:sofra_mobile/services/api_client.dart';
+import 'package:sofra_mobile/services/menu_service.dart';
+import 'package:sofra_mobile/services/news_service.dart';
 import 'package:sofra_mobile/services/notification_service.dart';
 import 'package:sofra_mobile/services/order_service.dart';
 import 'package:sofra_mobile/services/signalr_service.dart';
@@ -115,6 +117,8 @@ void main() {
           providers: [
             Provider<NotificationService>.value(value: NotificationService(client)),
             Provider<OrderService>.value(value: OrderService(client)),
+            Provider<NewsService>.value(value: NewsService(client)),
+            Provider<MenuService>.value(value: MenuService(client)),
             Provider<SignalRService>.value(value: signalR),
             ChangeNotifierProvider<NotificationProvider>.value(value: counter),
           ],
@@ -191,6 +195,39 @@ void main() {
       await tester.tap(find.text('Rezervacija potvrđena'));
       await tester.pumpAndSettle();
       expect((pushed.last.name, pushed.last.arguments), ('/reservation-detail', 9));
+    });
+
+    testWidgets('obavijest vodi na detalj obavijesti, a odgovor na recenziju na jelo koje je ocijenjeno', (tester) async {
+      routes['GET /api/news/13'] = (_) => jsonResponse({
+        'id': 13,
+        'title': 'Nova ponuda',
+        'text': 'Tekst obavijesti.',
+        'imageUrl': null,
+        'publishAt': '2026-12-01T10:00:00Z',
+      });
+      routes['GET /api/menu-items/38'] = (_) => jsonResponse(menuItemJson(id: 38, name: 'Baklava'));
+      await open(tester, [
+        notificationJson(title: 'Nova obavijest', type: 4, referenceId: 13),
+        notificationJson(id: 2, title: 'Odgovor na vašu recenziju', type: 6, referenceId: 38),
+        notificationJson(id: 3, title: 'Nova promocija', type: 3, referenceId: 7),
+      ]);
+
+      await tester.tap(find.text('Nova obavijest'));
+      await tester.pumpAndSettle();
+      expect((pushed.last.name, (pushed.last.arguments as dynamic).id), ('/news-detail', 13));
+
+      Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Odgovor na vašu recenziju'));
+      await tester.pumpAndSettle();
+      expect((pushed.last.name, (pushed.last.arguments as dynamic).id), ('/menu-item', 38));
+
+      Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+      await tester.pumpAndSettle();
+      final routesBefore = pushed.length;
+      await tester.tap(find.text('Nova promocija'));
+      await tester.pumpAndSettle();
+      expect(pushed.length, routesBefore, reason: 'promocija nema odrediste');
     });
 
     testWidgets('nova notifikacija preko SignalR-a osvježava listu bez ručnog osvježavanja', (tester) async {
