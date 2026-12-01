@@ -8,6 +8,11 @@ public class MenuItemPairConfiguration : IEntityTypeConfiguration<MenuItemPair>
 {
     public void Configure(EntityTypeBuilder<MenuItemPair> builder)
     {
+        builder.Property(x => x.Strength).HasPrecision(5, 4);
+
+        // Par je neusmjeren i pamti se jednom: uvijek A < B.
+        builder.ToTable(t => t.HasCheckConstraint("CK_MenuItemPairs_Order", "[MenuItemAId] < [MenuItemBId]"));
+
         builder.HasOne(x => x.MenuItemA)
             .WithMany()
             .HasForeignKey(x => x.MenuItemAId)

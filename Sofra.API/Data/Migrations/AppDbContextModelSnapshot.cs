@@ -715,6 +715,10 @@ namespace Sofra.API.Data.Migrations
                     b.Property<int>("PairCount")
                         .HasColumnType("int");
 
+                    b.Property<decimal>("Strength")
+                        .HasPrecision(5, 4)
+                        .HasColumnType("decimal(5,4)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("MenuItemBId");
@@ -722,7 +726,10 @@ namespace Sofra.API.Data.Migrations
                     b.HasIndex("MenuItemAId", "MenuItemBId")
                         .IsUnique();
 
-                    b.ToTable("MenuItemPairs");
+                    b.ToTable("MenuItemPairs", t =>
+                        {
+                            t.HasCheckConstraint("CK_MenuItemPairs_Order", "[MenuItemAId] < [MenuItemBId]");
+                        });
                 });
 
             modelBuilder.Entity("Sofra.API.Entities.MenuItemStats", b =>
@@ -733,12 +740,19 @@ namespace Sofra.API.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal?>("AvgRating")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)");
+
                     b.Property<decimal>("AvgRatingNormalized")
                         .HasPrecision(5, 4)
                         .HasColumnType("decimal(5,4)");
 
                     b.Property<DateTime>("ComputedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<int>("FavoriteCount")
+                        .HasColumnType("int");
 
                     b.Property<string>("FeatureVectorJson")
                         .IsRequired()
@@ -750,9 +764,15 @@ namespace Sofra.API.Data.Migrations
                     b.Property<int>("OrdersLast30Days")
                         .HasColumnType("int");
 
+                    b.Property<int>("OrdersTotal")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("PopularityScore")
                         .HasPrecision(5, 4)
                         .HasColumnType("decimal(5,4)");
+
+                    b.Property<int>("ViewCount")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 

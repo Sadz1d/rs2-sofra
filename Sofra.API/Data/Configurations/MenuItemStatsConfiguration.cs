@@ -8,6 +8,7 @@ public class MenuItemStatsConfiguration : IEntityTypeConfiguration<MenuItemStats
 {
     public void Configure(EntityTypeBuilder<MenuItemStats> builder)
     {
+        builder.Property(x => x.AvgRating).HasPrecision(3, 2);
         builder.Property(x => x.PopularityScore).HasPrecision(5, 4);
         builder.Property(x => x.AvgRatingNormalized).HasPrecision(5, 4);
 
