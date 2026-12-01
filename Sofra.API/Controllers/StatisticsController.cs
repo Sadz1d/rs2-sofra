@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Sofra.API.Constants;
+using Sofra.API.DTOs;
 using Sofra.API.DTOs.Statistics;
 using Sofra.API.Requests;
 using Sofra.API.Requests.Statistics;
@@ -11,7 +12,7 @@ namespace Sofra.API.Controllers;
 [ApiController]
 [Route("api/statistics")]
 [Authorize]
-public class StatisticsController(IStatisticsService service) : ControllerBase
+public class StatisticsController(IStatisticsService service, IRecommendationStatisticsService recommendationStatistics) : ControllerBase
 {
     /// <summary>Sve za Dashboard u jednom pozivu - dostupno svom osoblju. Finansijska polja
     /// (promet, prosjecna vrijednost narudzbe, PDV) dolaze null za ne-Admin osoblje.</summary>
@@ -60,6 +61,33 @@ public class StatisticsController(IStatisticsService service) : ControllerBase
     public async Task<ActionResult<IReadOnlyList<ZoneOccupancyStatItem>>> ZoneOccupancy([FromQuery] DateRangeRequest request, CancellationToken cancellationToken)
     {
         var result = await service.GetZoneOccupancyAsync(request, cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>Prikazi, klikovi i CTR preporuka te udio narudzbi s preporucenim jelom u periodu.</summary>
+    [HttpGet("recommendations/summary")]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<ActionResult<RecommendationSummaryResponse>> RecommendationSummary([FromQuery] DateRangeRequest request, CancellationToken cancellationToken)
+    {
+        var result = await recommendationStatistics.GetSummaryAsync(request, cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>CTR preporuka po danima ili mjesecima.</summary>
+    [HttpGet("recommendations/ctr-over-time")]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<ActionResult<IReadOnlyList<RecommendationCtrPoint>>> RecommendationCtrOverTime([FromQuery] RevenueStatisticsRequest request, CancellationToken cancellationToken)
+    {
+        var result = await recommendationStatistics.GetCtrOverTimeAsync(request, cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>Preporucivana jela s brojem prikaza, klikova i CTR-om (paginirano; moze se filtrirati na jela bez klikova).</summary>
+    [HttpGet("recommendations/items")]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<ActionResult<PagedResult<RecommendationItemStatItem>>> RecommendationItems([FromQuery] RecommendationItemStatsRequest request, CancellationToken cancellationToken)
+    {
+        var result = await recommendationStatistics.GetItemsAsync(request, cancellationToken);
         return Ok(result);
     }
 

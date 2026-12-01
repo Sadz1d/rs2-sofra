@@ -82,6 +82,11 @@ public sealed class RecommenderOptions
     /// </summary>
     [Range(0, 1000)] public double PairSupportPrior { get; set; } = 5;
 
+    // --- Mjere uspješnosti ---
+
+    /// <summary>Narudžba se računa kao "s preporučenim jelom" ako je jelo istom gostu prikazano kao preporuka najviše toliko dana prije narudžbe.</summary>
+    [Range(1, 90)] public int AttributionWindowDays { get; set; } = 7;
+
     // --- Keširanje ---
 
     /// <summary>Koliko minuta se kešira rangirana lista preporuka po korisniku (briše se i ranije pri novoj interakciji, narudžbi, recenziji ili preračunu).</summary>

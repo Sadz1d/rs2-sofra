@@ -39,7 +39,7 @@ public partial class DataSeeder
         var orders = await SeedOrdersAsync(guests, waiters, menuItems, tables, paymentMethods, guestPreferences, cancellationToken);
         await SeedReservationsAsync(guests, admins, zones, tables, cancellationToken);
         await SeedReviewsAsync(orders, admins, cancellationToken);
-        await SeedUserInteractionsAsync(guests, menuItems, guestPreferences, cancellationToken);
+        await SeedUserInteractionsAsync(guests, menuItems, orders, guestPreferences, cancellationToken);
     }
 
     private static Dictionary<int, Dictionary<int, int>> BuildGuestPreferences(IList<ApplicationUser> guests, List<MenuItem> menuItems)
@@ -551,6 +551,7 @@ public partial class DataSeeder
     private async Task SeedUserInteractionsAsync(
         IList<ApplicationUser> guests,
         List<MenuItem> menuItems,
+        List<Order> orders,
         Dictionary<int, Dictionary<int, int>> guestPreferences,
         CancellationToken cancellationToken)
     {
@@ -586,10 +587,8 @@ public partial class DataSeeder
         var remaining = 500 - favoritePairs.Count;
         var viewCount = (int)(remaining * 0.63);
         var searchCount = (int)(remaining * 0.16);
-        var shownCount = (int)(remaining * 0.14);
-        var clickedCount = remaining - viewCount - searchCount - shownCount;
 
-        void AddInteraction(int userId, InteractionType type, int? menuItemId, string? searchTerm)
+        void AddInteractionAt(int userId, InteractionType type, int? menuItemId, string? searchTerm, DateTime createdAt)
         {
             dbContext.UserInteractions.Add(new UserInteraction
             {
@@ -597,9 +596,12 @@ public partial class DataSeeder
                 MenuItemId = menuItemId,
                 Type = type,
                 SearchTerm = searchTerm,
-                CreatedAt = DateTime.UtcNow.AddDays(-Rng.Next(0, 90)).AddHours(-Rng.Next(0, 24)),
+                CreatedAt = createdAt,
             });
         }
+
+        void AddInteraction(int userId, InteractionType type, int? menuItemId, string? searchTerm) =>
+            AddInteractionAt(userId, type, menuItemId, searchTerm, DateTime.UtcNow.AddDays(-Rng.Next(0, 90)).AddHours(-Rng.Next(0, 24)));
 
         for (var i = 0; i < viewCount; i++)
         {
@@ -614,20 +616,72 @@ public partial class DataSeeder
             AddInteraction(guest.Id, InteractionType.Search, null, searchTerms[Rng.Next(searchTerms.Length)]);
         }
 
-        for (var i = 0; i < shownCount; i++)
-        {
-            var guest = guests[Rng.Next(guests.Count)];
-            var item = PickMenuItem(menuItems, guestPreferences[guest.Id]);
-            AddInteraction(guest.Id, InteractionType.RecommendationShown, item.Id, null);
-        }
-
-        for (var i = 0; i < clickedCount; i++)
-        {
-            var guest = guests[Rng.Next(guests.Count)];
-            var item = PickMenuItem(menuItems, guestPreferences[guest.Id]);
-            AddInteraction(guest.Id, InteractionType.RecommendationClicked, item.Id, null);
-        }
+        SeedRecommendationSessions(guests, menuItems, guestPreferences, AddInteractionAt);
+        SeedRecommendationsBeforeOrders(orders, AddInteractionAt);
 
         await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    private const int RecommendationSessionCount = 60;
+    private const int RecommendationsPerSession = 5;
+
+    /// <summary>
+    /// Posjete početnoj: gostu se prikaže pet preporuka, a svako jelo klikne s vjerovatnoćom ~22 % (klik slijedi nekoliko minuta
+    /// nakon prikaza, nikad bez prikaza). Većina prikazanih jela nikad nije kliknuta, kao i u stvarnom radu.
+    /// </summary>
+    private void SeedRecommendationSessions(
+        IList<ApplicationUser> guests,
+        List<MenuItem> menuItems,
+        Dictionary<int, Dictionary<int, int>> guestPreferences,
+        Action<int, InteractionType, int?, string?, DateTime> add)
+    {
+        for (var session = 0; session < RecommendationSessionCount; session++)
+        {
+            var guest = guests[Rng.Next(guests.Count)];
+            var shownAt = DateTime.UtcNow.AddDays(-Rng.Next(0, 60)).AddHours(-Rng.Next(1, 24)).AddMinutes(-Rng.Next(0, 60));
+            var shownItems = new List<MenuItem>();
+
+            while (shownItems.Count < RecommendationsPerSession)
+            {
+                var item = PickMenuItem(menuItems, guestPreferences[guest.Id]);
+                if (shownItems.All(x => x.Id != item.Id))
+                {
+                    shownItems.Add(item);
+                }
+            }
+
+            foreach (var item in shownItems)
+            {
+                add(guest.Id, InteractionType.RecommendationShown, item.Id, null, shownAt);
+                if (Rng.Next(100) < 22)
+                {
+                    add(guest.Id, InteractionType.RecommendationClicked, item.Id, null, shownAt.AddMinutes(Rng.Next(1, 8)));
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Dio završenih narudžbi (~20 %) dolazi nakon što je gostu jelo iz te narudžbe prikazano kao preporuka (1-48 h ranije), a
+    /// polovinu takvih gost je prije narudžbe i kliknuo. Ostale narudžbe nemaju prethodnu preporuku.
+    /// </summary>
+    private static void SeedRecommendationsBeforeOrders(List<Order> orders, Action<int, InteractionType, int?, string?, DateTime> add)
+    {
+        foreach (var order in orders.Where(x => x.Status == OrderStatus.Completed && x.Items.Count > 0))
+        {
+            if (Rng.Next(100) >= 20)
+            {
+                continue;
+            }
+
+            var recommended = order.Items.ElementAt(Rng.Next(order.Items.Count));
+            var shownAt = order.CreatedAt.AddHours(-Rng.Next(1, 48));
+            add(order.UserId, InteractionType.RecommendationShown, recommended.MenuItemId, null, shownAt);
+
+            if (Rng.Next(100) < 50)
+            {
+                add(order.UserId, InteractionType.RecommendationClicked, recommended.MenuItemId, null, shownAt.AddMinutes(Rng.Next(1, 8)));
+            }
+        }
     }
 }
