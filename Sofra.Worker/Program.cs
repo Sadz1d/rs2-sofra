@@ -55,6 +55,9 @@ builder.Services.AddHostedService<ReservationProcessedConsumer>();
 builder.Services.AddHostedService<PasswordResetRequestedConsumer>();
 builder.Services.AddHostedService<LowStockDetectedConsumer>();
 builder.Services.AddHostedService<PaymentSucceededConsumer>();
+builder.Services.AddHostedService<NewsPublishedConsumer>();
+builder.Services.AddHostedService<PromotionActivatedConsumer>();
+builder.Services.AddHostedService<ReviewRepliedConsumer>();
 
 var host = builder.Build();
 host.Run();

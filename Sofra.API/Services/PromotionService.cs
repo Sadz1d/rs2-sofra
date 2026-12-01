@@ -4,13 +4,15 @@ using Sofra.API.Data;
 using Sofra.API.DTOs;
 using Sofra.API.DTOs.Promotions;
 using Sofra.API.Entities;
+using Sofra.API.Enums;
 using Sofra.API.Exceptions;
 using Sofra.API.Requests.Promotions;
 using Sofra.API.Services.Interfaces;
+using Sofra.Shared.Events;
 
 namespace Sofra.API.Services;
 
-public class PromotionService(AppDbContext dbContext) : IPromotionService
+public class PromotionService(AppDbContext dbContext, IEventPublisher eventPublisher) : IPromotionService
 {
     private static readonly Expression<Func<Promotion, PromotionResponse>> ProjectToResponse = x => new PromotionResponse(
         x.Id, x.Name, x.Code,
@@ -80,6 +82,8 @@ public class PromotionService(AppDbContext dbContext) : IPromotionService
         dbContext.Promotions.Add(entity);
         await dbContext.SaveChangesAsync(cancellationToken);
 
+        await PublishActivatedIfNeededAsync(entity, wasActive: false, cancellationToken);
+
         return await GetByIdAsync(entity.Id, cancellationToken);
     }
 
@@ -91,6 +95,7 @@ public class PromotionService(AppDbContext dbContext) : IPromotionService
         await EnsureCodeUniqueAsync(request.Code, excludeId: id, cancellationToken);
         await EnsureCategoryExistsAsync(request.MenuCategoryId, cancellationToken);
 
+        var wasActive = entity.IsActive;
         entity.Name = request.Name;
         entity.Code = request.Code;
         entity.DiscountType = request.DiscountType;
@@ -106,6 +111,8 @@ public class PromotionService(AppDbContext dbContext) : IPromotionService
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
+        await PublishActivatedIfNeededAsync(entity, wasActive, cancellationToken);
+
         return await GetByIdAsync(id, cancellationToken);
     }
 
@@ -117,6 +124,25 @@ public class PromotionService(AppDbContext dbContext) : IPromotionService
         // Soft delete (IsActive) - Order.PromotionId je Restrict pa hard delete puca na historijskim narudzbama.
         entity.IsActive = false;
         await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Gosti se obavjestavaju kad promocija postane aktivna (nova aktivna ili ponovo ukljucena) i jos nije istekla;
+    /// obicna izmjena vec aktivne promocije ne salje nista.
+    /// </summary>
+    private Task PublishActivatedIfNeededAsync(Promotion promotion, bool wasActive, CancellationToken cancellationToken)
+    {
+        if (wasActive || !promotion.IsActive || promotion.ValidTo <= DateTime.UtcNow)
+        {
+            return Task.CompletedTask;
+        }
+
+        return eventPublisher.PublishAsync(
+            new PromotionActivatedEvent(
+                Guid.NewGuid(), DateTime.UtcNow, promotion.Id, promotion.Name, promotion.Code,
+                promotion.DiscountType == DiscountType.Percentage, promotion.Value),
+            EventRoutingKeys.PromotionActivated,
+            cancellationToken);
     }
 
     private async Task EnsureCodeUniqueAsync(string code, int? excludeId, CancellationToken cancellationToken)

@@ -7,10 +7,11 @@ using Sofra.API.Enums;
 using Sofra.API.Exceptions;
 using Sofra.API.Requests.Reviews;
 using Sofra.API.Services.Interfaces;
+using Sofra.Shared.Events;
 
 namespace Sofra.API.Services;
 
-public class ReviewService(AppDbContext dbContext) : IReviewService
+public class ReviewService(AppDbContext dbContext, IEventPublisher eventPublisher) : IReviewService
 {
     public async Task<PagedResult<ReviewResponse>> GetListAsync(ReviewListRequest request, CancellationToken cancellationToken = default)
     {
@@ -168,14 +169,27 @@ public class ReviewService(AppDbContext dbContext) : IReviewService
 
     public async Task<ReviewResponse> ReplyAsync(int id, ReviewReplyRequest request, int actorUserId, CancellationToken cancellationToken = default)
     {
-        var review = await dbContext.Reviews.FirstOrDefaultAsync(x => x.Id == id, cancellationToken)
+        var review = await dbContext.Reviews.Include(x => x.MenuItem).FirstOrDefaultAsync(x => x.Id == id, cancellationToken)
             ?? throw new NotFoundException($"Recenzija sa Id {id} ne postoji.");
+
+        // Gost se obavjestava o prvom odgovoru; naknadna izmjena teksta odgovora ne salje novu notifikaciju.
+        var isFirstReply = review.RepliedAt is null;
 
         review.Reply = request.Reply;
         review.RepliedById = actorUserId;
         review.RepliedAt = DateTime.UtcNow;
 
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        if (isFirstReply)
+        {
+            await eventPublisher.PublishAsync(
+                new ReviewRepliedEvent(
+                    Guid.NewGuid(), DateTime.UtcNow, review.Id, review.MenuItemId,
+                    review.MenuItem?.Name ?? "jelo", review.UserId, request.Reply),
+                EventRoutingKeys.ReviewReplied,
+                cancellationToken);
+        }
 
         return await GetByIdAsync(id, cancellationToken);
     }

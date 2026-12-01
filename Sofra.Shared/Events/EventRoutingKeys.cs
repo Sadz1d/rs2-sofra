@@ -8,4 +8,7 @@ public static class EventRoutingKeys
     public const string PasswordResetRequested = "auth.password-reset-requested";
     public const string LowStockDetected = "inventory.low-stock-detected";
     public const string PaymentSucceeded = "payment.succeeded";
+    public const string NewsPublished = "news.published";
+    public const string PromotionActivated = "promotion.activated";
+    public const string ReviewReplied = "review.replied";
 }

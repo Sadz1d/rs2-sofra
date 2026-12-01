@@ -206,6 +206,9 @@ builder.Services.AddHostedService<OrderStatusChangedNotifyConsumer>();
 builder.Services.AddHostedService<ReservationProcessedNotifyConsumer>();
 builder.Services.AddHostedService<LowStockDetectedNotifyConsumer>();
 builder.Services.AddHostedService<PaymentSucceededNotifyConsumer>();
+builder.Services.AddHostedService<NewsPublishedNotifyConsumer>();
+builder.Services.AddHostedService<PromotionActivatedNotifyConsumer>();
+builder.Services.AddHostedService<ReviewRepliedNotifyConsumer>();
 builder.Services.AddHostedService<TableStatusRecalculationHostedService>();
 
 builder.Services.AddSignalR()
