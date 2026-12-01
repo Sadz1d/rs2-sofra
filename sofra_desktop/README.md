@@ -17,8 +17,8 @@ repozitorija) i Flutter s uključenom Windows podrškom (Visual Studio s radnim 
 | Uloga | Korisničko ime | Lozinka | Šta vidi |
 |---|---|---|---|
 | Menadžer | `desktop` ili `admin` | `test` | sve module |
-| Konobar | `konobar` | `test` | narudžbe, stolovi, rezervacije, zalihe (pregled) |
-| Kuhar | `kuhar` | `test` | kuhinjski prikaz, zalihe |
+| Konobar | `konobar` | `test` | samo module svoje uloge (npr. narudžbe, stolovi, rezervacije) |
+| Kuhar | `kuhar` | `test` | samo module svoje uloge (npr. kuhinjski prikaz, zalihe) |
 
 ## Moduli
 
