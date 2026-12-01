@@ -74,13 +74,14 @@ public partial class DataSeeder
         var reservationSample = reservations.Where(r => r.Status != ReservationStatus.Pending).OrderBy(_ => Rng.Next()).Take(8).ToList();
         foreach (var reservation in reservationSample)
         {
+            var reservationLocalAt = restaurantClock.ToLocal(reservation.ReservationAt);
             var (title, text, at) = reservation.Status switch
             {
-                ReservationStatus.Confirmed => ("Rezervacija potvrđena", $"Vaša rezervacija za {reservation.ReservationAt:dd.MM.yyyy HH:mm} je potvrđena.", reservation.ProcessedAt ?? reservation.CreatedAt),
-                ReservationStatus.Rejected => ("Rezervacija odbijena", $"Nažalost, rezervacija za {reservation.ReservationAt:dd.MM.yyyy HH:mm} je odbijena. Razlog: {reservation.RejectReason}.", reservation.ProcessedAt ?? reservation.CreatedAt),
-                ReservationStatus.Cancelled => ("Rezervacija otkazana", $"Rezervacija za {reservation.ReservationAt:dd.MM.yyyy HH:mm} je otkazana.", reservation.CancelledAt ?? reservation.CreatedAt),
-                ReservationStatus.NoShow => ("Rezervacija označena kao neostvarena", $"Rezervacija za {reservation.ReservationAt:dd.MM.yyyy HH:mm} je označena kao no-show.", reservation.ProcessedAt ?? reservation.CreatedAt),
-                _ => ("Rezervacija završena", $"Nadamo se da ste uživali! Rezervacija za {reservation.ReservationAt:dd.MM.yyyy HH:mm} je označena kao završena.", reservation.ProcessedAt ?? reservation.CreatedAt),
+                ReservationStatus.Confirmed => ("Rezervacija potvrđena", $"Vaša rezervacija za {reservationLocalAt:dd.MM.yyyy HH:mm} je potvrđena.", reservation.ProcessedAt ?? reservation.CreatedAt),
+                ReservationStatus.Rejected => ("Rezervacija odbijena", $"Nažalost, rezervacija za {reservationLocalAt:dd.MM.yyyy HH:mm} je odbijena. Razlog: {reservation.RejectReason}.", reservation.ProcessedAt ?? reservation.CreatedAt),
+                ReservationStatus.Cancelled => ("Rezervacija otkazana", $"Rezervacija za {reservationLocalAt:dd.MM.yyyy HH:mm} je otkazana.", reservation.CancelledAt ?? reservation.CreatedAt),
+                ReservationStatus.NoShow => ("Rezervacija označena kao neostvarena", $"Rezervacija za {reservationLocalAt:dd.MM.yyyy HH:mm} je označena kao no-show.", reservation.ProcessedAt ?? reservation.CreatedAt),
+                _ => ("Rezervacija završena", $"Nadamo se da ste uživali! Rezervacija za {reservationLocalAt:dd.MM.yyyy HH:mm} je označena kao završena.", reservation.ProcessedAt ?? reservation.CreatedAt),
             };
             AddNotification(reservation.UserId, title, text, NotificationType.Reservation, reservation.Id, at);
         }
@@ -90,7 +91,7 @@ public partial class DataSeeder
         foreach (var reservation in pendingReservations)
         {
             AddNotification(admins[Rng.Next(admins.Count)].Id, "Nova rezervacija čeka odobrenje",
-                $"Stigla je nova rezervacija za {reservation.ReservationAt:dd.MM.yyyy HH:mm} ({reservation.Guests} gostiju).",
+                $"Stigla je nova rezervacija za {restaurantClock.ToLocal(reservation.ReservationAt):dd.MM.yyyy HH:mm} ({reservation.Guests} gostiju).",
                 NotificationType.Reservation, reservation.Id, reservation.CreatedAt);
         }
 

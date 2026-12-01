@@ -75,7 +75,11 @@ builder.Services.AddOptions<OrderOptions>()
 builder.Services.AddOptions<RestaurantOptions>()
     .Bind(builder.Configuration.GetSection(RestaurantOptions.SectionName))
     .ValidateDataAnnotations()
+    .Validate(
+        options => TimeZoneInfo.TryFindSystemTimeZoneById(options.TimeZone, out _),
+        "Restaurant__TimeZone nije poznata vremenska zona (npr. Europe/Sarajevo).")
     .ValidateOnStart();
+builder.Services.AddSingleton<Sofra.API.Services.Interfaces.IRestaurantClock, Sofra.API.Services.RestaurantClock>();
 builder.Services.AddOptions<ReservationOptions>()
     .Bind(builder.Configuration.GetSection(ReservationOptions.SectionName))
     .ValidateDataAnnotations()
@@ -204,11 +208,21 @@ builder.Services.AddHostedService<LowStockDetectedNotifyConsumer>();
 builder.Services.AddHostedService<PaymentSucceededNotifyConsumer>();
 builder.Services.AddHostedService<TableStatusRecalculationHostedService>();
 
-builder.Services.AddSignalR();
+builder.Services.AddSignalR()
+    .AddJsonProtocol(options =>
+    {
+        options.PayloadSerializerOptions.Converters.Add(new Sofra.API.Extensions.UtcDateTimeJsonConverter());
+        options.PayloadSerializerOptions.Converters.Add(new Sofra.API.Extensions.NullableUtcDateTimeJsonConverter());
+    });
 
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
-builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>());
+builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>())
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new Sofra.API.Extensions.UtcDateTimeJsonConverter());
+        options.JsonSerializerOptions.Converters.Add(new Sofra.API.Extensions.NullableUtcDateTimeJsonConverter());
+    });
 
 // [ApiController] automatski vraca RFC7807 ValidationProblemDetails na 400 kad model binding
 // (npr. neispravan JSON ili pogresan tip polja) padne prije nego ValidationFilter uopste dobije priliku.

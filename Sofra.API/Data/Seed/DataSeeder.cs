@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Sofra.API.Constants;
 using Sofra.API.Entities;
 using Sofra.API.Options;
+using Sofra.API.Services.Interfaces;
 
 namespace Sofra.API.Data.Seed;
 
@@ -18,6 +19,7 @@ public partial class DataSeeder(
     UserManager<ApplicationUser> userManager,
     RoleManager<IdentityRole<int>> roleManager,
     IOptions<SeedOptions> seedOptions,
+    IRestaurantClock restaurantClock,
     ILogger<DataSeeder> logger)
 {
     private readonly string _defaultPassword = seedOptions.Value.DefaultPassword;

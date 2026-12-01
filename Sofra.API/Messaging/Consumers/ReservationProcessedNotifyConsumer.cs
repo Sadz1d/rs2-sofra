@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using Sofra.API.Hubs;
 using Sofra.API.Hubs.Messages;
 using Sofra.API.Options;
+using Sofra.API.Services.Interfaces;
 using Sofra.Shared.Events;
 
 namespace Sofra.API.Messaging.Consumers;
@@ -20,10 +21,11 @@ public class ReservationProcessedNotifyConsumer(
     protected override async Task PushAsync(ReservationProcessedEvent @event, IServiceProvider services, CancellationToken cancellationToken)
     {
         var hub = services.GetRequiredService<IHubContext<NotificationHub>>();
+        var restaurantClock = services.GetRequiredService<IRestaurantClock>();
 
         var message = new NotificationPushMessage(
             "Rezervacija",
-            $"Vaša rezervacija za {@event.ReservationAt:dd.MM.yyyy. HH:mm} je \"{@event.NewStatus}\".",
+            $"Vaša rezervacija za {restaurantClock.ToLocal(@event.ReservationAt):dd.MM.yyyy. HH:mm} je \"{@event.NewStatus}\".",
             "Reservation",
             @event.ReservationId,
             @event.OccurredAt);

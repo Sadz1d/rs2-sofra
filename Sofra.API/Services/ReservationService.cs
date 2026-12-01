@@ -8,6 +8,7 @@ using Sofra.API.DTOs.Reservations;
 using Sofra.API.Entities;
 using Sofra.API.Enums;
 using Sofra.API.Exceptions;
+using Sofra.API.Extensions;
 using Sofra.API.Hubs;
 using Sofra.API.Hubs.Messages;
 using Sofra.API.Options;
@@ -21,6 +22,7 @@ public class ReservationService(
     AppDbContext dbContext,
     IReservationStateMachine stateMachine,
     IDiningTableStatusService diningTableStatusService,
+    IRestaurantClock restaurantClock,
     IEventPublisher eventPublisher,
     IHubContext<OrderHub> orderHub,
     IOptions<RestaurantOptions> restaurantOptions,
@@ -51,12 +53,14 @@ public class ReservationService(
 
         if (request.DateFrom.HasValue)
         {
-            query = query.Where(x => x.ReservationAt >= request.DateFrom);
+            var dateFromUtc = UtcDateTime.Normalize(request.DateFrom.Value);
+            query = query.Where(x => x.ReservationAt >= dateFromUtc);
         }
 
         if (request.DateTo.HasValue)
         {
-            query = query.Where(x => x.ReservationAt <= request.DateTo);
+            var dateToUtc = UtcDateTime.Normalize(request.DateTo.Value);
+            query = query.Where(x => x.ReservationAt <= dateToUtc);
         }
 
         if (!string.IsNullOrWhiteSpace(request.Search))
@@ -108,11 +112,11 @@ public class ReservationService(
 
     public async Task<IReadOnlyList<ReservationSlotResponse>> GetAvailabilityAsync(ReservationAvailabilityRequest request, CancellationToken cancellationToken = default)
     {
-        var restaurant = restaurantOptions.Value;
         var slotInterval = reservationOptions.Value.SlotIntervalMinutes;
 
-        var openAt = request.Date.ToDateTime(TimeOnly.FromTimeSpan(restaurant.OpenTime));
-        var closeAt = request.Date.ToDateTime(TimeOnly.FromTimeSpan(restaurant.CloseTime));
+        // Datum i radno vrijeme su u lokalnom vremenu restorana; termini i upiti prema bazi su u UTC-u.
+        var openAt = restaurantClock.OpenUtc(request.Date);
+        var closeAt = restaurantClock.CloseUtc(request.Date);
 
         // Zone ciji ukupni kapacitet uopste moze primiti ovoliko gostiju - grubi predfilter prije simulacije po stolu.
         var zoneIds = await dbContext.Zones.AsNoTracking()
@@ -223,8 +227,9 @@ public class ReservationService(
         }
 
         var reservationEnd = request.ReservationAt.AddMinutes(request.DurationMinutes);
-        var dayOpen = request.ReservationAt.Date + restaurantOptions.Value.OpenTime;
-        var dayClose = request.ReservationAt.Date + restaurantOptions.Value.CloseTime;
+        var localDate = DateOnly.FromDateTime(restaurantClock.ToLocal(request.ReservationAt));
+        var dayOpen = restaurantClock.OpenUtc(localDate);
+        var dayClose = restaurantClock.CloseUtc(localDate);
         if (request.ReservationAt < dayOpen || reservationEnd > dayClose)
         {
             throw new BusinessException(

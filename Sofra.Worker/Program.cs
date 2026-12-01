@@ -29,6 +29,13 @@ builder.Services.AddOptions<RabbitMqOptions>()
     .Bind(builder.Configuration.GetSection(RabbitMqOptions.SectionName))
     .ValidateDataAnnotations()
     .ValidateOnStart();
+builder.Services.AddOptions<RestaurantOptions>()
+    .Bind(builder.Configuration.GetSection(RestaurantOptions.SectionName))
+    .ValidateDataAnnotations()
+    .Validate(
+        options => TimeZoneInfo.TryFindSystemTimeZoneById(options.TimeZone, out _),
+        "Restaurant__TimeZone nije poznata vremenska zona (npr. Europe/Sarajevo).")
+    .ValidateOnStart();
 builder.Services.AddOptions<SmtpOptions>()
     .Bind(builder.Configuration.GetSection(SmtpOptions.SectionName))
     .ValidateDataAnnotations()
@@ -40,6 +47,7 @@ builder.Services.AddDbContext<WorkerDbContext>(options =>
 builder.Services.AddSingleton<RabbitMqConnectionService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<RabbitMqConnectionService>());
 
+builder.Services.AddSingleton<RestaurantTime>();
 builder.Services.AddScoped<IEmailSender, EmailSender>();
 
 builder.Services.AddHostedService<OrderStatusChangedConsumer>();

@@ -261,14 +261,16 @@ public partial class DataSeeder
                 var isFuture = status is ReservationStatus.Pending or ReservationStatus.Confirmed;
                 var isActive = isFuture;
 
+                // Termini se biraju u lokalnom vremenu restorana (12:00-21:30), a upisuju kao UTC.
                 DateTime reservationAt;
                 do
                 {
-                    reservationAt = isPast
+                    var localAt = isPast
                         ? DateTime.UtcNow.Date.AddDays(-Rng.Next(1, 60)).AddHours(Rng.Next(12, 22)).AddMinutes(Rng.Next(0, 2) * 30)
                         : isFuture
                             ? DateTime.UtcNow.Date.AddDays(Rng.Next(1, 21)).AddHours(Rng.Next(12, 22)).AddMinutes(Rng.Next(0, 2) * 30)
                             : DateTime.UtcNow.Date.AddDays(Rng.Next(-30, 20)).AddHours(Rng.Next(12, 22)).AddMinutes(Rng.Next(0, 2) * 30);
+                    reservationAt = restaurantClock.ToUtc(localAt);
                 }
                 while (isActive && !usedActiveSlots.Add((guest.Id, reservationAt)));
 

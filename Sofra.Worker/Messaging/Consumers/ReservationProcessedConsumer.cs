@@ -6,6 +6,7 @@ using Sofra.Worker.Data;
 using Sofra.Worker.Entities;
 using Sofra.Worker.Enums;
 using Sofra.Worker.Options;
+using Sofra.Worker.Services;
 using Sofra.Worker.Services.Interfaces;
 
 namespace Sofra.Worker.Messaging.Consumers;
@@ -20,13 +21,14 @@ public class ReservationProcessedConsumer(
     protected override Task PersistAsync(ReservationProcessedEvent @event, IServiceProvider services, CancellationToken cancellationToken)
     {
         var dbContext = services.GetRequiredService<WorkerDbContext>();
+        var restaurantTime = services.GetRequiredService<RestaurantTime>();
 
         dbContext.Notifications.Add(new Notification
         {
             UserId = @event.UserId,
             Type = NotificationType.Reservation,
             Title = "Rezervacija",
-            Text = $"Vaša rezervacija za {@event.ReservationAt:dd.MM.yyyy. HH:mm} je \"{@event.NewStatus}\".",
+            Text = $"Vaša rezervacija za {restaurantTime.ToLocal(@event.ReservationAt):dd.MM.yyyy. HH:mm} je \"{@event.NewStatus}\".",
             ReferenceId = @event.ReservationId,
             IsRead = false,
             CreatedAt = DateTime.UtcNow,
@@ -39,13 +41,16 @@ public class ReservationProcessedConsumer(
     {
         var emailSender = services.GetRequiredService<IEmailSender>();
 
-        await emailSender.SendAsync(@event.UserEmail, @event.UserName, "Sofra - vaša rezervacija", BuildBody(@event), cancellationToken);
+        var restaurantTime = services.GetRequiredService<RestaurantTime>();
+
+        await emailSender.SendAsync(@event.UserEmail, @event.UserName, "Sofra - vaša rezervacija", BuildBody(@event, restaurantTime), cancellationToken);
     }
 
     // NewStatus dolazi kao gotov bosanski naziv iz ReservationStateMachine.GetStatusLabel - mora ostati usklađeno.
-    private static string BuildBody(ReservationProcessedEvent @event)
+    private static string BuildBody(ReservationProcessedEvent @event, RestaurantTime restaurantTime)
     {
-        var when = @event.ReservationAt.ToString("dd.MM.yyyy. 'u' HH:mm");
+        var when = restaurantTime.ToLocal(@event.ReservationAt).ToString("dd.MM.yyyy. 'u' HH:mm");
+        var alternative = @event.AlternativeAt.HasValue ? restaurantTime.ToLocal(@event.AlternativeAt.Value) : (DateTime?)null;
 
         return @event.NewStatus switch
         {
@@ -57,7 +62,7 @@ public class ReservationProcessedConsumer(
                 <p>Poštovani/a {@event.UserName},</p>
                 <p>Nažalost, vaša rezervacija za <strong>{when}</strong> je odbijena.</p>
                 {(string.IsNullOrWhiteSpace(@event.RejectReason) ? string.Empty : $"<p>Razlog: {@event.RejectReason}</p>")}
-                {(@event.AlternativeAt.HasValue ? $"<p>Predlažemo alternativni termin: <strong>{@event.AlternativeAt:dd.MM.yyyy. HH:mm}</strong>.</p>" : string.Empty)}
+                {(alternative.HasValue ? $"<p>Predlažemo alternativni termin: <strong>{alternative:dd.MM.yyyy. HH:mm}</strong>.</p>" : string.Empty)}
                 """,
             _ => $"""
                 <p>Poštovani/a {@event.UserName},</p>
