@@ -181,6 +181,14 @@ class _StatusCard extends StatelessWidget {
                   Text('Trenutni status', style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
                   Text(order.status.label, style: theme.textTheme.titleLarge?.copyWith(color: Colors.white)),
                   Text('${order.number} · $place', style: theme.textTheme.bodySmall?.copyWith(color: Colors.white70)),
+                  if (order.estimatedReadyAt != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        'Procijenjeno vrijeme spremnosti: oko ${formatTime(order.estimatedReadyAt!)}',
+                        style: theme.textTheme.bodySmall?.copyWith(color: Colors.white),
+                      ),
+                    ),
                 ],
               ),
             ),

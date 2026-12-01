@@ -14,6 +14,7 @@ Map<String, dynamic> orderJson({
   String? preparationStartedAt,
   String? cancelReason,
   String? cancelledAt,
+  String? estimatedReadyAt,
 }) => {
   'id': id,
   'number': 'ORD-20261018-0042',
@@ -43,6 +44,7 @@ Map<String, dynamic> orderJson({
   'completedAt': null,
   'cancelledAt': cancelledAt,
   'cancelReason': cancelReason,
+  'estimatedReadyAt': estimatedReadyAt,
   'items': [
     {
       'id': 1,

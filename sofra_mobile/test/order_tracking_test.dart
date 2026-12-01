@@ -55,6 +55,7 @@ void main() {
     String? preparationStartedAt,
     String? cancelReason,
     String? cancelledAt,
+    String? estimatedReadyAt,
   }) => jsonResponse(
     orderJson(
       status: status,
@@ -63,6 +64,7 @@ void main() {
       paymentMethodName: paymentStatus == null ? null : 'Kartica',
       confirmedAt: confirmedAt,
       preparationStartedAt: preparationStartedAt,
+      estimatedReadyAt: estimatedReadyAt,
       cancelReason: cancelReason,
       cancelledAt: cancelledAt,
       allowedTransitions: cancellable
@@ -231,6 +233,17 @@ void main() {
       expect(find.text('Ukupno (plaćeno: kartica)'), findsOneWidget);
       expect(find.text('Otkaži narudžbu'), findsNothing);
       expect(find.text('Plati karticom'), findsNothing);
+    });
+
+    testWidgets('narudzba u toku pokazuje procijenjeno vrijeme spremnosti sa servera', (tester) async {
+      orderReplies = [order(status: 2, confirmedAt: '2026-10-18T10:05:00', estimatedReadyAt: '2026-10-18T10:25:00Z')];
+
+      await pump(tester);
+
+      expect(
+        find.text('Procijenjeno vrijeme spremnosti: oko ${formatTime(DateTime.utc(2026, 10, 18, 10, 25))}'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('status se mijenja uzivo, bez rucnog osvjezavanja', (tester) async {

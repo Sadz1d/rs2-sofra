@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Sofra.API.Data;
@@ -22,10 +23,15 @@ public class OrderService(
     IDiningTableStatusService diningTableStatusService,
     IEventPublisher eventPublisher,
     IRecommendationCache recommendationCache,
+    IMemoryCache cache,
     IHubContext<OrderHub> orderHub,
     IOptions<OrderOptions> orderOptions) : IOrderService
 {
+    private const string PreparationMinutesCacheKey = "orders:average-preparation-minutes";
+    private static readonly TimeSpan PreparationMinutesCacheDuration = TimeSpan.FromMinutes(10);
+
     private readonly decimal _taxRatePercent = orderOptions.Value.TaxRatePercent;
+    private readonly OrderOptions _options = orderOptions.Value;
 
     public async Task<PagedResult<OrderListItemResponse>> GetListAsync(OrderListRequest request, int actorUserId, bool isStaff, CancellationToken cancellationToken = default)
     {
@@ -100,7 +106,43 @@ public class OrderService(
             throw new ForbiddenException("Ne možete pregledati tuđu narudžbu.");
         }
 
-        return ToResponse(order, stateMachine.GetAllowedTransitions(order, actorUserId, actorRoles));
+        var estimatedReadyAt = await GetEstimatedReadyAtAsync(order, cancellationToken);
+        return ToResponse(order, estimatedReadyAt, stateMachine.GetAllowedTransitions(order, actorUserId, actorRoles));
+    }
+
+    /// <summary>
+    /// Procijenjeno vrijeme spremnosti za narudžbu u toku: početak (potvrda, a prije nje kreiranje) + prosječno vrijeme od potvrde do
+    /// "Spremna" iz zadnjih narudžbi. Za završene, isporučene i otkazane narudžbe nema procjene.
+    /// </summary>
+    private async Task<DateTime?> GetEstimatedReadyAtAsync(Order order, CancellationToken cancellationToken)
+    {
+        if (order.Status is not (OrderStatus.Pending or OrderStatus.Confirmed or OrderStatus.InPreparation))
+        {
+            return null;
+        }
+
+        var minutes = await GetAveragePreparationMinutesAsync(cancellationToken);
+        return (order.ConfirmedAt ?? order.CreatedAt).AddMinutes(minutes);
+    }
+
+    private async Task<double> GetAveragePreparationMinutesAsync(CancellationToken cancellationToken)
+    {
+        if (cache.TryGetValue(PreparationMinutesCacheKey, out double cached))
+        {
+            return cached;
+        }
+
+        var since = DateTime.UtcNow.AddDays(-_options.PreparationAverageDays);
+        var durations = dbContext.Orders.AsNoTracking()
+            .Where(x => x.ConfirmedAt != null && x.ReadyAt != null && x.ReadyAt >= since)
+            .Select(x => (double)EF.Functions.DateDiffMinute(x.ConfirmedAt!.Value, x.ReadyAt!.Value));
+
+        var average = await durations.AnyAsync(cancellationToken)
+            ? await durations.AverageAsync(cancellationToken)
+            : _options.DefaultPreparationMinutes;
+
+        cache.Set(PreparationMinutesCacheKey, average, PreparationMinutesCacheDuration);
+        return average;
     }
 
     public async Task<OrderQuoteResponse> QuoteAsync(PlaceOrderRequest request, int actorUserId, CancellationToken cancellationToken = default)
@@ -316,7 +358,7 @@ public class OrderService(
             .Include(x => x.Payment).ThenInclude(x => x!.PaymentMethod)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
-    private static OrderResponse ToResponse(Order order, IReadOnlyList<AllowedTransition> allowedTransitions) => new(
+    private static OrderResponse ToResponse(Order order, DateTime? estimatedReadyAt, IReadOnlyList<AllowedTransition> allowedTransitions) => new(
         order.Id, order.Number, order.Type, order.Status,
         order.UserId, order.User.FirstName + " " + order.User.LastName,
         order.DiningTableId, order.DiningTable?.Number,
@@ -327,6 +369,7 @@ public class OrderService(
         order.Payment?.Status == PaymentStatus.Succeeded, order.Payment?.Status, order.Payment?.PaymentMethod.Name,
         order.CreatedAt,
         order.ConfirmedAt, order.PreparationStartedAt, order.ReadyAt, order.DeliveredAt, order.CompletedAt, order.CancelledAt, order.CancelReason,
+        estimatedReadyAt,
         order.Items.Select(i => new OrderItemResponse(i.Id, i.MenuItemId, i.MenuItem.Name, i.Quantity, i.UnitPrice, i.UnitPrice * i.Quantity, i.Note)).ToList(),
         allowedTransitions);
 }

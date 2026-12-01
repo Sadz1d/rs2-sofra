@@ -68,6 +68,7 @@ class OrderDetail {
     required this.completedAt,
     required this.cancelledAt,
     required this.cancelReason,
+    required this.estimatedReadyAt,
     required this.items,
     required this.allowedTransitions,
   });
@@ -97,6 +98,9 @@ class OrderDetail {
   final DateTime? completedAt;
   final DateTime? cancelledAt;
   final String? cancelReason;
+
+  /// Procjena servera kad ce narudzba biti spremna (null za zavrsene, isporucene i otkazane narudzbe).
+  final DateTime? estimatedReadyAt;
   final List<OrderLine> items;
   final List<AllowedTransition> allowedTransitions;
 
@@ -149,6 +153,7 @@ class OrderDetail {
       completedAt: time('completedAt'),
       cancelledAt: time('cancelledAt'),
       cancelReason: json['cancelReason'] as String?,
+      estimatedReadyAt: time('estimatedReadyAt'),
       items: (json['items'] as List<dynamic>).map((e) => OrderLine.fromJson(e as Map<String, dynamic>)).toList(),
       allowedTransitions: (json['allowedTransitions'] as List<dynamic>)
           .map((e) => AllowedTransition.fromJson(e as Map<String, dynamic>))

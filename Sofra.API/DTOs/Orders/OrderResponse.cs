@@ -14,4 +14,5 @@ public record OrderResponse(
     DateTime CreatedAt,
     DateTime? ConfirmedAt, DateTime? PreparationStartedAt, DateTime? ReadyAt,
     DateTime? DeliveredAt, DateTime? CompletedAt, DateTime? CancelledAt, string? CancelReason,
+    DateTime? EstimatedReadyAt,
     IReadOnlyList<OrderItemResponse> Items, IReadOnlyList<Sofra.API.DTOs.AllowedTransition> AllowedTransitions);
