@@ -39,8 +39,8 @@ class NewsProvider extends ChangeNotifier {
     final json = await apiClient.post('/api/news', body: {
       'title': title,
       'text': text,
-      'publishAt': publishAt.toIso8601String(),
-      'expiresAt': expiresAt?.toIso8601String(),
+      'publishAt': publishAt.toUtc().toIso8601String(),
+      'expiresAt': expiresAt?.toUtc().toIso8601String(),
       'isPublished': isPublished,
       'sendPush': sendPush,
     }) as Map<String, dynamic>;
@@ -60,8 +60,8 @@ class NewsProvider extends ChangeNotifier {
     await apiClient.put('/api/news/$id', body: {
       'title': title,
       'text': text,
-      'publishAt': publishAt.toIso8601String(),
-      'expiresAt': expiresAt?.toIso8601String(),
+      'publishAt': publishAt.toUtc().toIso8601String(),
+      'expiresAt': expiresAt?.toUtc().toIso8601String(),
       'isPublished': isPublished,
       'sendPush': sendPush,
     });

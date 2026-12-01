@@ -57,8 +57,8 @@ class TablesProvider extends ChangeNotifier {
         '/api/reservations',
         ReservationListItem.fromJson,
         query: {
-          'dateFrom': now.toIso8601String(),
-          'dateTo': now.add(const Duration(days: 30)).toIso8601String(),
+          'dateFrom': now.toUtc().toIso8601String(),
+          'dateTo': now.add(const Duration(days: 30)).toUtc().toIso8601String(),
           'pageSize': 100,
           'sortBy': 'reservationAt',
         },

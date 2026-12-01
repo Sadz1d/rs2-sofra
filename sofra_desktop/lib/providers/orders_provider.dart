@@ -164,8 +164,8 @@ class OrdersProvider extends ChangeNotifier {
           if (historySearch.isNotEmpty) 'search': historySearch,
           if (historyStatus != null) 'status': historyStatus!.value,
           if (historyType != null) 'type': historyType!.value,
-          if (historyDateFrom != null) 'dateFrom': historyDateFrom!.toIso8601String(),
-          if (historyDateTo != null) 'dateTo': historyDateTo!.toIso8601String(),
+          if (historyDateFrom != null) 'dateFrom': historyDateFrom!.toUtc().toIso8601String(),
+          if (historyDateTo != null) 'dateTo': historyDateTo!.toUtc().toIso8601String(),
         },
       );
     } catch (e) {

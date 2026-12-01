@@ -63,7 +63,7 @@ class _RejectReservationDialogState extends State<_RejectReservationDialog> {
   Future<void> _pickDate() async {
     final picked = await showDatePicker(
       context: context,
-      initialDate: widget.reservationAt,
+      initialDate: widget.reservationAt.toLocal(),
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
@@ -75,7 +75,7 @@ class _RejectReservationDialogState extends State<_RejectReservationDialog> {
   Future<void> _pickTime() async {
     final picked = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(widget.reservationAt),
+      initialTime: TimeOfDay.fromDateTime(widget.reservationAt.toLocal()),
     );
     if (picked != null && mounted) {
       setState(() => _altTime = picked);

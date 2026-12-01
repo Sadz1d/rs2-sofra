@@ -50,8 +50,8 @@ class ReservationsProvider extends ChangeNotifier {
           if (search.isNotEmpty) 'search': search,
           if (status != null) 'status': status!.value,
           if (zoneId != null) 'zoneId': zoneId,
-          if (dateFrom != null) 'dateFrom': dateFrom!.toIso8601String(),
-          if (dateTo != null) 'dateTo': dateTo!.toIso8601String(),
+          if (dateFrom != null) 'dateFrom': dateFrom!.toUtc().toIso8601String(),
+          if (dateTo != null) 'dateTo': dateTo!.toUtc().toIso8601String(),
         },
       );
     } catch (e) {
@@ -138,7 +138,7 @@ class ReservationsProvider extends ChangeNotifier {
     await apiClient.post('/api/reservations/$id/status', body: {
       'status': to.value,
       'rejectReason': rejectReason,
-      'alternativeAt': alternativeAt?.toIso8601String(),
+      'alternativeAt': alternativeAt?.toUtc().toIso8601String(),
     });
     await _refreshAfterChange(id);
   }
@@ -179,7 +179,7 @@ class ReservationsProvider extends ChangeNotifier {
   }) async {
     await apiClient.post('/api/reservations', body: {
       'userId': userId,
-      'reservationAt': reservationAt.toIso8601String(),
+      'reservationAt': reservationAt.toUtc().toIso8601String(),
       'durationMinutes': durationMinutes,
       'guests': guests,
       'zoneId': zoneId,
