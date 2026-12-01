@@ -15,7 +15,7 @@ class ReviewsProvider extends ChangeNotifier {
 
   Future<void> loadMenuItemOptions() async {
     try {
-      final page = await apiClient.getPaged('/api/menu-items', LookupOption.fromJson, query: {'pageSize': 100, 'sortBy': 'name'});
+      final page = await apiClient.getAllPages('/api/menu-items', LookupOption.fromJson, query: {'sortBy': 'name'});
       menuItems = page.items;
       notifyListeners();
     } catch (_) {

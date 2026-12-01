@@ -92,7 +92,7 @@ class LookupsProvider extends ChangeNotifier {
 
   Future<void> loadCountries() async {
     try {
-      final result = await apiClient.getPaged('/api/countries', LookupOption.fromJson, query: {'pageSize': 100});
+      final result = await apiClient.getAllPages('/api/countries', LookupOption.fromJson);
       countries = result.items;
       countriesError = null;
     } catch (e) {

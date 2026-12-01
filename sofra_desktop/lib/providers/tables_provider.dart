@@ -53,16 +53,14 @@ class TablesProvider extends ChangeNotifier {
   Future<void> loadUpcomingReservations() async {
     try {
       final now = DateTime.now();
-      final page = await apiClient.getPaged(
+      final page = await apiClient.getAllPages(
         '/api/reservations',
         ReservationListItem.fromJson,
         query: {
           'dateFrom': now.toUtc().toIso8601String(),
           'dateTo': now.add(const Duration(days: 30)).toUtc().toIso8601String(),
-          'pageSize': 100,
           'sortBy': 'reservationAt',
-        },
-      );
+        });
       upcomingReservations = page.items
           .where((r) => r.status == ReservationStatus.pending || r.status == ReservationStatus.confirmed)
           .toList();
@@ -88,9 +86,9 @@ class TablesProvider extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final tablesFuture = apiClient.getPaged('/api/tables', DiningTable.fromJson, query: {'pageSize': 100, 'isActive': true});
-      final zonesFuture = apiClient.getPaged('/api/zones', Zone.fromJson, query: {'pageSize': 100});
-      final typesFuture = apiClient.getPaged('/api/table-types', TableType.fromJson, query: {'pageSize': 100});
+      final tablesFuture = apiClient.getAllPages('/api/tables', DiningTable.fromJson, query: {'isActive': true});
+      final zonesFuture = apiClient.getAllPages('/api/zones', Zone.fromJson);
+      final typesFuture = apiClient.getAllPages('/api/table-types', TableType.fromJson);
       final results = await Future.wait([tablesFuture, zonesFuture, typesFuture]);
       tables = (results[0] as PagedResult<DiningTable>).items;
       zones = (results[1] as PagedResult<Zone>).items;
@@ -106,11 +104,10 @@ class TablesProvider extends ChangeNotifier {
   Future<void> loadKonobarOptions() async {
     if (_konobarOptionsLoaded) return;
     try {
-      final page = await apiClient.getPaged(
+      final page = await apiClient.getAllPages(
         '/api/users',
         StaffUser.fromJson,
-        query: {'role': 'Konobar', 'isActive': true, 'pageSize': 100},
-      );
+        query: {'role': 'Konobar', 'isActive': true});
       konobarOptions = page.items;
       _konobarOptionsLoaded = true;
       notifyListeners();

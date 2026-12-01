@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sofra_desktop/models/statistics_data.dart';
 import 'package:sofra_desktop/providers/statistics_provider.dart';
 import 'package:sofra_desktop/screens/statistics/widgets/recommendation_cards.dart';
 import 'package:sofra_desktop/services/api_client.dart';

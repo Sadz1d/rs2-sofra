@@ -27,14 +27,13 @@ class MenuProvider extends ChangeNotifier {
     lookupsError = null;
     notifyListeners();
     try {
-      final categoriesFuture = apiClient.getPaged('/api/menu-categories', LookupOption.fromJson, query: {'pageSize': 100});
-      final allergensFuture = apiClient.getPaged('/api/allergens', LookupOption.fromJson, query: {'pageSize': 100});
-      final tagsFuture = apiClient.getPaged('/api/dietary-tags', LookupOption.fromJson, query: {'pageSize': 100});
-      final inventoryFuture = apiClient.getPaged(
+      final categoriesFuture = apiClient.getAllPages('/api/menu-categories', LookupOption.fromJson);
+      final allergensFuture = apiClient.getAllPages('/api/allergens', LookupOption.fromJson);
+      final tagsFuture = apiClient.getAllPages('/api/dietary-tags', LookupOption.fromJson);
+      final inventoryFuture = apiClient.getAllPages(
         '/api/inventory-items',
         InventoryItem.fromJson,
-        query: {'pageSize': 100, 'isActive': true, 'sortBy': 'name'},
-      );
+        query: {'isActive': true, 'sortBy': 'name'});
       final results = await Future.wait([categoriesFuture, allergensFuture, tagsFuture, inventoryFuture]);
       categories = (results[0] as PagedResult<LookupOption>).items;
       allergens = (results[1] as PagedResult<LookupOption>).items;

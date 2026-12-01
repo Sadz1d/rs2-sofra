@@ -20,7 +20,7 @@ class PromotionsProvider extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final page = await apiClient.getPaged('/api/promotions', Promotion.fromJson, query: {'pageSize': 100, 'sortBy': 'validFrom', 'sortDesc': true});
+      final page = await apiClient.getAllPages('/api/promotions', Promotion.fromJson, query: {'sortBy': 'validFrom', 'sortDesc': true});
       promotions = page.items;
     } catch (e) {
       error = e is ApiException ? e.message : 'Došlo je do greške pri učitavanju promocija.';

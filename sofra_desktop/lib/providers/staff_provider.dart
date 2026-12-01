@@ -24,12 +24,11 @@ class StaffProvider extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final staffFuture = apiClient.getPaged(
+      final staffFuture = apiClient.getAllPages(
         '/api/users',
         StaffMember.fromJson,
-        query: {'staffOnly': true, 'pageSize': 100, 'sortBy': 'lastName'},
-      );
-      final citiesFuture = apiClient.getPaged('/api/cities', LookupOption.fromJson, query: {'pageSize': 100});
+        query: {'staffOnly': true, 'sortBy': 'lastName'});
+      final citiesFuture = apiClient.getAllPages('/api/cities', LookupOption.fromJson);
       final results = await Future.wait([staffFuture, citiesFuture]);
       staff = (results[0] as PagedResult<StaffMember>).items;
       cities = (results[1] as PagedResult<LookupOption>).items;
@@ -129,15 +128,13 @@ class StaffProvider extends ChangeNotifier {
     shiftsError = null;
     notifyListeners();
     try {
-      final page = await apiClient.getPaged(
+      final page = await apiClient.getAllPages(
         '/api/shifts',
         Shift.fromJson,
         query: {
           'dateFrom': _dateOnly(weekStart),
           'dateTo': _dateOnly(weekStart.add(const Duration(days: 6))),
-          'pageSize': 100,
-        },
-      );
+          });
       shifts = page.items;
     } catch (e) {
       shiftsError = e is ApiException ? e.message : 'Došlo je do greške pri učitavanju smjena.';

@@ -14,6 +14,11 @@ class AccessDeniedScreen extends StatelessWidget {
           const Icon(Icons.lock_outline, size: 48, color: AppColors.danger),
           const SizedBox(height: 12),
           Text('Nemate pristup ovom ekranu.', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 16),
+          OutlinedButton(
+            onPressed: () => Navigator.of(context).pushReplacementNamed('/'),
+            child: const Text('Nazad na početnu'),
+          ),
         ],
       ),
     );

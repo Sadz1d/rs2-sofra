@@ -26,13 +26,12 @@ class InventoryProvider extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final itemsFuture = apiClient.getPaged(
+      final itemsFuture = apiClient.getAllPages(
         '/api/inventory-items',
         InventoryItem.fromJson,
-        query: {'pageSize': 100, 'isActive': true, 'sortBy': 'name'},
-      );
-      final categoriesFuture = apiClient.getPaged('/api/inventory-categories', LookupOption.fromJson, query: {'pageSize': 100});
-      final unitsFuture = apiClient.getPaged('/api/units', UnitOfMeasure.fromJson, query: {'pageSize': 100});
+        query: {'isActive': true, 'sortBy': 'name'});
+      final categoriesFuture = apiClient.getAllPages('/api/inventory-categories', LookupOption.fromJson);
+      final unitsFuture = apiClient.getAllPages('/api/units', UnitOfMeasure.fromJson);
       final results = await Future.wait([itemsFuture, categoriesFuture, unitsFuture]);
       items = (results[0] as PagedResult<InventoryItem>).items;
       categories = (results[1] as PagedResult<LookupOption>).items;

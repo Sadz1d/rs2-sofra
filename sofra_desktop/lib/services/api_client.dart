@@ -28,6 +28,8 @@ class ApiClient {
     defaultValue: 'http://localhost:5000',
   );
 
+  static const int _maxPageSize = 100;
+
   final http.Client _client = http.Client();
 
   Future<dynamic> get(String path, {Map<String, dynamic>? query}) =>
@@ -56,6 +58,25 @@ class ApiClient {
   }) async {
     final json = await get(path, query: query) as JsonMap;
     return PagedResult.fromJson(json, fromJson);
+  }
+
+  /// Dohvata sve stranice jednog list endpointa (po [_maxPageSize] zapisa) i vraca ih kao jednu stranicu. Za sifarnike i liste
+  /// koje ekran prikazuje cijele: API je i dalje paginiran, a klijent ne ostaje "odsjecen" na prvoj stranici.
+  Future<PagedResult<T>> getAllPages<T>(
+    String path,
+    T Function(JsonMap) fromJson, {
+    Map<String, dynamic>? query,
+  }) async {
+    final items = <T>[];
+    var page = 1;
+    PagedResult<T> current;
+    do {
+      current = await getPaged(path, fromJson, query: {...?query, 'page': page, 'pageSize': _maxPageSize});
+      items.addAll(current.items);
+      page++;
+    } while (items.length < current.totalCount && current.items.isNotEmpty);
+
+    return PagedResult(items: items, totalCount: items.length, page: 1, pageSize: items.length);
   }
 
   Future<dynamic> postMultipart(

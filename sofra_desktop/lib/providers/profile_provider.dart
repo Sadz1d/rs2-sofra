@@ -27,7 +27,7 @@ class ProfileProvider extends ChangeNotifier {
     try {
       final (me, cityPage) = await (
         apiClient.get('/api/users/me'),
-        apiClient.getPaged('/api/cities', LookupOption.fromJson, query: {'pageSize': 100}),
+        apiClient.getAllPages('/api/cities', LookupOption.fromJson),
       ).wait;
       profile = StaffMember.fromJson(me as JsonMap);
       cities = cityPage.items;

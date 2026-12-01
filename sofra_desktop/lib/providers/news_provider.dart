@@ -18,7 +18,7 @@ class NewsProvider extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final page = await apiClient.getPaged('/api/news', NewsItem.fromJson, query: {'pageSize': 100, 'sortBy': 'publishAt', 'sortDesc': true});
+      final page = await apiClient.getAllPages('/api/news', NewsItem.fromJson, query: {'sortBy': 'publishAt', 'sortDesc': true});
       items = page.items;
     } catch (e) {
       error = e is ApiException ? e.message : 'Došlo je do greške pri učitavanju obavijesti.';
