@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../models/menu_item.dart';
+import '../../models/recommendation.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/home_provider.dart';
-import '../../services/menu_service.dart';
+import '../../services/interaction_service.dart';
 import '../../services/news_service.dart';
 import '../../services/order_service.dart';
 import '../../services/promotion_service.dart';
+import '../../services/recommendation_service.dart';
 import '../../services/signalr_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/routes.dart';
@@ -18,9 +19,10 @@ import '../../widgets/state_views.dart';
 import 'widgets/active_order_card.dart';
 import '../news/news_card.dart';
 import 'widgets/promotion_banner.dart';
+import 'widgets/popular_tile.dart';
 import 'widgets/recommended_card.dart';
 
-/// Tab "Pocetna": narudzba u toku, promocije koje trenutno vaze, preporuceno (za sada najbolje ocijenjeno) i
+/// Tab "Pocetna": narudzba u toku, promocije koje trenutno vaze, preporuceno za gosta, popularno ove sedmice i
 /// obavijesti restorana. Sekcije se ucitavaju zasebno, a povlacenjem se osvjezavaju sve.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -29,7 +31,8 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (context) => HomeProvider(
-        menu: context.read<MenuService>(),
+        recommendations: context.read<RecommendationService>(),
+        interactions: context.read<InteractionService>(),
         promotions: context.read<PromotionService>(),
         news: context.read<NewsService>(),
         orders: context.read<OrderService>(),
@@ -111,10 +114,10 @@ class _HomeView extends StatelessWidget {
             child: const SectionHeader(title: 'Preporučeno za vas', icon: Icons.auto_awesome_outlined),
           ),
           const SizedBox(height: AppSpacing.gap),
-          _SectionBody<MenuItem>(
+          _SectionBody<Recommendation>(
             state: home.recommended,
             onRetry: home.loadRecommended,
-            emptyMessage: 'Meni je trenutno prazan.',
+            emptyMessage: 'Trenutno nema preporuka za vas.',
             builder: (items) => SizedBox(
               height: _horizontalListHeight,
               child: ListView.separated(
@@ -122,10 +125,43 @@ class _HomeView extends StatelessWidget {
                 padding: sidePadding,
                 itemCount: items.length,
                 separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.gap),
-                itemBuilder: (context, index) => RecommendedCard(
-                  item: items[index],
-                  onTap: () => Navigator.of(context).pushNamed(AppRoutes.menuItem, arguments: items[index]),
-                ),
+                itemBuilder: (context, index) {
+                  final recommendation = items[index];
+                  return RecommendedCard(
+                    recommendation: recommendation,
+                    onShown: () => home.recommendationShown(recommendation.item.id),
+                    onTap: () {
+                      home.recommendationClicked(recommendation.item.id);
+                      Navigator.of(context).pushNamed(
+                        AppRoutes.menuItem,
+                        arguments: RecommendedItemArgs(item: recommendation.item, reason: recommendation.reason),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.section + 4),
+          Padding(
+            padding: sidePadding,
+            child: const SectionHeader(title: 'Popularno ove sedmice', icon: Icons.local_fire_department_outlined),
+          ),
+          const SizedBox(height: AppSpacing.gap),
+          _SectionBody<PopularItem>(
+            state: home.popular,
+            onRetry: home.loadPopular,
+            emptyMessage: 'Ove sedmice još nema narudžbi.',
+            builder: (items) => Padding(
+              padding: sidePadding,
+              child: Column(
+                children: [
+                  for (final popular in items)
+                    PopularTile(
+                      popular: popular,
+                      onTap: () => Navigator.of(context).pushNamed(AppRoutes.menuItem, arguments: popular.item),
+                    ),
+                ],
               ),
             ),
           ),

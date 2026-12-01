@@ -13,6 +13,7 @@ import 'package:sofra_mobile/services/favorite_service.dart';
 import 'package:sofra_mobile/services/interaction_service.dart';
 import 'package:sofra_mobile/services/menu_service.dart';
 import 'package:sofra_mobile/services/order_service.dart';
+import 'package:sofra_mobile/services/recommendation_service.dart';
 import 'package:sofra_mobile/services/review_service.dart';
 import 'package:sofra_mobile/theme/app_theme.dart';
 import 'package:sofra_mobile/widgets/menu_item_card.dart';
@@ -33,6 +34,7 @@ void main() {
       tokenStore: newTokenStore(),
       client: MockClient((request) async {
         if (request.url.path == '/api/orders/quote') return jsonResponse(quoteJson());
+        if (request.url.path.endsWith('/pairs')) return jsonResponse([]);
         return jsonResponse(pagedJson([]));
       }),
     );
@@ -48,6 +50,7 @@ void main() {
           ChangeNotifierProvider<CartProvider>.value(value: cart),
           ChangeNotifierProvider(create: (_) => FavoritesProvider(FavoriteService(api), RecordingInteractions())),
           Provider(create: (_) => ReviewService(api)),
+          Provider(create: (_) => RecommendationService(api)),
           Provider<InteractionService>.value(value: RecordingInteractions()),
         ],
         child: MaterialApp(theme: AppTheme.light, home: home),

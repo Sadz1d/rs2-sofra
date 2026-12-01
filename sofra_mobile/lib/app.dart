@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'models/menu_item.dart';
 import 'models/news_item.dart';
+import 'models/recommendation.dart';
 import 'models/user_profile.dart';
 import 'models/order_detail.dart';
 import 'providers/auth_provider.dart';
@@ -89,7 +90,13 @@ class _SofraAppState extends State<SofraApp> {
       AppRoutes.changePassword => const ChangePasswordScreen(),
       AppRoutes.editProfile => EditProfileScreen(profile: arguments as UserProfile),
       AppRoutes.notifications => const NotificationsScreen(),
-      AppRoutes.menuItem => MenuItemDetailScreen(item: arguments as MenuItem),
+      AppRoutes.menuItem => switch (arguments) {
+        RecommendedItemArgs(:final item, :final reason) => MenuItemDetailScreen(
+          item: item,
+          recommendationReason: reason,
+        ),
+        _ => MenuItemDetailScreen(item: arguments as MenuItem),
+      },
       AppRoutes.favorites => const FavoritesScreen(),
       AppRoutes.news => const NewsScreen(),
       AppRoutes.newsDetail => NewsDetailScreen(item: arguments as NewsItem),

@@ -20,6 +20,7 @@ import 'services/payment_service.dart';
 import 'services/photo_picker.dart';
 import 'services/profile_service.dart';
 import 'services/promotion_service.dart';
+import 'services/recommendation_service.dart';
 import 'services/reservation_service.dart';
 import 'services/review_service.dart';
 import 'services/signalr_service.dart';
@@ -94,6 +95,7 @@ Future<void> main() async {
         Provider<CardPaymentGateway>.value(value: cardGateway),
         Provider<FavoriteService>.value(value: favoriteService),
         Provider<InteractionService>.value(value: interactionService),
+        Provider<RecommendationService>.value(value: RecommendationService(apiClient)),
         ChangeNotifierProvider<AuthProvider>.value(value: authProvider),
         ChangeNotifierProvider<NotificationProvider>.value(value: notificationProvider),
         ChangeNotifierProvider<FavoritesProvider>.value(value: favoritesProvider),

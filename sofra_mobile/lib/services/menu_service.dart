@@ -22,12 +22,6 @@ class MenuService {
 
   Future<MenuItem> item(int id) async => MenuItem.fromJson(await _api.get('/api/menu-items/$id') as JsonMap);
 
-  /// Najbolje ocijenjena dostupna jela - privremena zamjena za personalizovane preporuke (Faza 5).
-  Future<List<MenuItem>> topRated({int count = 10}) async {
-    final page = await items(const MenuFilter(onlyAvailable: true, sort: MenuSort.ratingDesc), 1, count);
-    return page.items;
-  }
-
   Future<List<MenuCategory>> categories() async {
     final page = await _api.getPaged(
       '/api/menu-categories',

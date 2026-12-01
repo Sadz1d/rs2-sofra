@@ -15,6 +15,7 @@ import 'package:sofra_mobile/services/favorite_service.dart';
 import 'package:sofra_mobile/services/interaction_service.dart';
 import 'package:sofra_mobile/services/menu_service.dart';
 import 'package:sofra_mobile/services/order_service.dart';
+import 'package:sofra_mobile/services/recommendation_service.dart';
 import 'package:sofra_mobile/services/review_service.dart';
 import 'package:sofra_mobile/theme/app_theme.dart';
 
@@ -72,7 +73,11 @@ void main() {
     testWidgets('otvaranje detalja jela belezi pregled tog jela, jednom', (tester) async {
       final client = api();
       final cart = CartProvider(orders: OrderService(client), menu: MenuService(client), storage: CartStorage());
-      handler = (request) => request.url.path == '/api/reviews' ? jsonResponse(pagedJson([])) : http.Response('', 202);
+      handler = (request) => switch (request.url.path) {
+        '/api/reviews' => jsonResponse(pagedJson([])),
+        final path when path.endsWith('/pairs') => jsonResponse([]),
+        _ => http.Response('', 202),
+      };
 
       await tester.pumpWidget(
         MultiProvider(
@@ -80,6 +85,7 @@ void main() {
             ChangeNotifierProvider<CartProvider>.value(value: cart),
             ChangeNotifierProvider(create: (_) => FavoritesProvider(FavoriteService(client), interactions)),
             Provider(create: (_) => ReviewService(client)),
+            Provider(create: (_) => RecommendationService(client)),
             Provider<InteractionService>.value(value: interactions),
           ],
           child: MaterialApp(theme: AppTheme.light, home: MenuItemDetailScreen(item: testMenuItem())),
