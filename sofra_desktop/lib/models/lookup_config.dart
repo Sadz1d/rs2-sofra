@@ -89,6 +89,9 @@ final LookupConfig kCountriesLookup = LookupConfig(
   ],
 );
 
+/// Konfiguracija sifarnika po id-u; koristi je dropdown za strani kljuc kad otvara formu za dodavanje zapisa.
+LookupConfig lookupConfigById(String id) => kLookups.firstWhere((config) => config.id == id);
+
 final List<LookupConfig> kLookups = [
   LookupConfig(
     id: 'menu-categories',

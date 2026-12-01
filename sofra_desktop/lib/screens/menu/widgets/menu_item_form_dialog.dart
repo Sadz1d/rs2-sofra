@@ -5,6 +5,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../models/lookup_config.dart';
+import '../../../widgets/lookup_dropdown.dart';
 import '../../../widgets/app_dialog.dart';
 import '../../../models/api_exception.dart';
 import '../../../models/inventory_item.dart';
@@ -241,7 +243,9 @@ class _MenuItemFormDialogState extends State<MenuItemFormDialog> {
                   children: [
                     Expanded(
                       flex: 2,
-                      child: AppDropdown<int>(
+                      child: LookupDropdown<int>(
+                        config: lookupConfigById('menu-categories'),
+                        reload: menuProvider.loadLookups,
                         value: _categoryId,
                         label: 'Kategorija *',
                         options: [

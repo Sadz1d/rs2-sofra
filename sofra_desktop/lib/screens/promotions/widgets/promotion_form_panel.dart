@@ -6,6 +6,8 @@ import '../../../models/promotion.dart';
 import '../../../providers/menu_provider.dart';
 import '../../../providers/promotions_provider.dart';
 import '../../../utils/formatting.dart';
+import '../../../models/lookup_config.dart';
+import '../../../widgets/lookup_dropdown.dart';
 import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/app_toast.dart';
 import '../../../widgets/form_error_text.dart';
@@ -242,7 +244,9 @@ class _PromotionFormPanelState extends State<PromotionFormPanel> {
                     ),
                     if (_scope == PromotionScope.category) ...[
                       const SizedBox(height: 12),
-                      AppDropdown<int>(
+                      LookupDropdown<int>(
+                        config: lookupConfigById('menu-categories'),
+                        reload: menuProvider.loadLookups,
                         value: _menuCategoryId,
                         label: 'Kategorija *',
                         options: [

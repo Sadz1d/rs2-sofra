@@ -13,6 +13,7 @@ import '../../../widgets/app_dialog.dart';
 import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/app_toast.dart';
 import '../../../widgets/form_error_text.dart';
+import '../../../widgets/lookup_dropdown.dart';
 
 /// Forma sifarnika sastavljena iz [LookupConfig.fields] - ista za bocni panel, dijalog na uzim
 /// prozorima i brzo dodavanje drzave unutar forme grada.
@@ -146,14 +147,6 @@ class _LookupFormState extends State<LookupForm> {
     }
   }
 
-  Future<void> _addCountry() async {
-    final created = await showDialog<JsonMap>(
-      context: context,
-      builder: (_) => LookupFormDialog(config: kCountriesLookup),
-    );
-    if (created != null && mounted) setState(() => _countryId = created['id'] as int);
-  }
-
   @override
   Widget build(BuildContext context) {
     final lookups = context.watch<LookupsProvider>();
@@ -230,24 +223,14 @@ class _LookupFormState extends State<LookupForm> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: AppDropdown<int>(
-                    label: label,
-                    value: _countryId,
-                    options: [for (final country in lookups.countries) DropdownOption(country.id, country.name)],
-                    onChanged: (value) => setState(() => _countryId = value),
-                    validator: (value) => value == null ? 'Odaberite državu.' : null,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Tooltip(
-                  message: 'Dodaj novu državu',
-                  child: IconButton.outlined(onPressed: _addCountry, icon: const Icon(Icons.add)),
-                ),
-              ],
+            LookupDropdown<int>(
+              config: kCountriesLookup,
+              reload: lookups.loadCountries,
+              label: label,
+              value: _countryId,
+              options: [for (final country in lookups.countries) DropdownOption(country.id, country.name)],
+              onChanged: (value) => setState(() => _countryId = value),
+              validator: (value) => value == null ? 'Odaberite državu.' : null,
             ),
             FormErrorText(errors: lookups.countriesError == null ? null : [lookups.countriesError!]),
           ],

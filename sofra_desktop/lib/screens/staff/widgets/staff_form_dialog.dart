@@ -5,6 +5,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../models/lookup_config.dart';
+import '../../../widgets/lookup_dropdown.dart';
 import '../../../widgets/app_dialog.dart';
 import '../../../constants/roles.dart';
 import '../../../models/api_exception.dart';
@@ -240,7 +242,9 @@ class _StaffFormDialogState extends State<StaffFormDialog> {
                 ),
                 FormErrorText(errors: _fieldErrors?['Phone']),
                 const SizedBox(height: 12),
-                AppDropdown<int?>(
+                LookupDropdown<int?>(
+                  config: lookupConfigById('cities'),
+                  reload: staffProvider.loadStaff,
                   value: _cityId,
                   label: 'Grad',
                   options: [

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../models/lookup_config.dart';
+import '../../../widgets/lookup_dropdown.dart';
 import '../../../widgets/app_dialog.dart';
 import '../../../models/api_exception.dart';
 import '../../../models/guest_option.dart';
@@ -176,7 +178,9 @@ class _NewReservationDialogState extends State<NewReservationDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: AppDropdown<int>(
+                      child: LookupDropdown<int>(
+                        config: lookupConfigById('zones'),
+                        reload: context.read<TablesProvider>().loadAll,
                         value: _zoneId,
                         label: 'Zona',
                         options: [for (final zone in zones) DropdownOption(zone.id, zone.name)],
@@ -234,10 +238,13 @@ class _NewReservationDialogState extends State<NewReservationDialog> {
                 const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton.icon(
-                    icon: const Icon(Icons.search),
-                    label: const Text('Prikaži slobodne termine'),
-                    onPressed: canCheck && !_checkingSlots ? _checkAvailability : null,
+                  child: Tooltip(
+                    message: canCheck ? 'Provjeri dostupnost za odabranu zonu, datum i broj gostiju' : 'Odaberite zonu, datum i broj gostiju.',
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.search),
+                      label: const Text('Prikaži slobodne termine'),
+                      onPressed: canCheck && !_checkingSlots ? _checkAvailability : null,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),

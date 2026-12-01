@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../models/lookup_config.dart';
+import '../../../widgets/lookup_dropdown.dart';
 import '../../../widgets/app_dialog.dart';
 import '../../../models/api_exception.dart';
 import '../../../models/dining_table.dart';
@@ -92,7 +94,9 @@ class _TableFormDialogState extends State<TableFormDialog> {
                 ),
                 FormErrorText(errors: _fieldErrors?['Capacity']),
                 const SizedBox(height: 12),
-                AppDropdown<int>(
+                LookupDropdown<int>(
+                  config: lookupConfigById('zones'),
+                  reload: tablesProvider.loadAll,
                   value: _zoneId,
                   label: 'Zona',
                   options: [
@@ -103,7 +107,9 @@ class _TableFormDialogState extends State<TableFormDialog> {
                 ),
                 FormErrorText(errors: _fieldErrors?['ZoneId']),
                 const SizedBox(height: 12),
-                AppDropdown<int>(
+                LookupDropdown<int>(
+                  config: lookupConfigById('table-types'),
+                  reload: tablesProvider.loadAll,
                   value: _tableTypeId,
                   label: 'Tip stola',
                   options: [

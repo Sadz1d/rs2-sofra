@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import '../../../widgets/app_dialog.dart';
 import '../../../models/api_exception.dart';
 import '../../../models/inventory_item.dart';
+import '../../../models/lookup_config.dart';
+import '../../../widgets/lookup_dropdown.dart';
 import '../../../providers/inventory_provider.dart';
 import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/app_toast.dart';
@@ -132,7 +134,9 @@ class _InventoryItemFormDialogState extends State<InventoryItemFormDialog> {
                 ),
                 FormErrorText(errors: _fieldErrors?['Name']),
                 const SizedBox(height: 12),
-                AppDropdown<int>(
+                LookupDropdown<int>(
+                  config: lookupConfigById('inventory-categories'),
+                  reload: inventoryProvider.loadAll,
                   value: _categoryId,
                   label: 'Kategorija namirnice *',
                   options: [
@@ -144,7 +148,9 @@ class _InventoryItemFormDialogState extends State<InventoryItemFormDialog> {
                 ),
                 FormErrorText(errors: _fieldErrors?['InventoryCategoryId']),
                 const SizedBox(height: 12),
-                AppDropdown<int>(
+                LookupDropdown<int>(
+                  config: lookupConfigById('units'),
+                  reload: inventoryProvider.loadAll,
                   value: _unitId,
                   label: 'Jedinica mjere *',
                   options: [
