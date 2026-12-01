@@ -54,6 +54,8 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final topItems = TopItemsCard(items: data.topItems);
     final zones = ZoneOccupancyCard(zones: data.zoneOccupancy);
     final rating = AverageRatingCard(rating: data.averageRating);
+    final peakHours = PeakHoursCard(hours: data.peakHours);
+    final waiters = WaiterStatsCard(waiters: data.waiters);
     final recommendationCtr = RecommendationCtrChartCard(
       points: data.recommendationCtr,
       granularity: statistics.granularity,
@@ -85,8 +87,10 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                       _PairRow(left: averageOrder, right: topItems),
                       const SizedBox(height: 20),
                       _PairRow(left: zones, right: rating),
+                      const SizedBox(height: 20),
+                      _PairRow(left: peakHours, right: waiters),
                     ] else
-                      for (final card in [revenue, byStatus, averageOrder, topItems, zones, rating]) ...[
+                      for (final card in [revenue, byStatus, averageOrder, topItems, zones, rating, peakHours, waiters]) ...[
                         card,
                         const SizedBox(height: 20),
                       ],

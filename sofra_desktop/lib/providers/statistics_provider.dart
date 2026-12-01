@@ -144,6 +144,8 @@ class StatisticsProvider extends ChangeNotifier {
       recommendationSummary: current.recommendationSummary,
       recommendationCtr: current.recommendationCtr,
       recommenderStatus: RecommenderStatus.fromJson(json),
+      peakHours: current.peakHours,
+      waiters: current.waiters,
     );
     notifyListeners();
   }
@@ -200,6 +202,8 @@ class StatisticsProvider extends ChangeNotifier {
           query: _recommendationItemsQuery,
         ),
         apiClient.get('/api/admin/recommender/status'),
+        apiClient.get('/api/statistics/peak-hours', query: dates),
+        apiClient.get('/api/statistics/waiters', query: dates),
       ]);
 
       List<T> list<T>(dynamic json, T Function(Map<String, dynamic>) fromJson) =>
@@ -216,6 +220,8 @@ class StatisticsProvider extends ChangeNotifier {
         recommendationSummary: RecommendationSummary.fromJson(results[6] as JsonMap),
         recommendationCtr: list(results[7], RecommendationCtrPoint.fromJson),
         recommenderStatus: RecommenderStatus.fromJson(results[9] as JsonMap),
+        peakHours: list(results[10], PeakHour.fromJson),
+        waiters: list(results[11], WaiterStat.fromJson),
       );
       recommendationItems = results[8] as PagedResult<RecommendationItemStat>;
     } catch (e) {

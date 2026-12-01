@@ -29,6 +29,13 @@ class _FakeApiClient extends ApiClient {
         'itemsWithStats': 48,
         'pairs': 93,
       },
+      '/api/statistics/peak-hours' => [
+        {'hour': 13, 'orderCount': 19, 'revenue': 1031.26},
+      ],
+      '/api/statistics/waiters' => [
+        {'waiterId': 3, 'waiterName': 'Emir Delić', 'orderCount': 65, 'revenue': 3749.42, 'averageRating': 4.15, 'reviewCount': 13},
+        {'waiterId': 4, 'waiterName': 'Lejla Musić', 'orderCount': 5, 'revenue': 100.0, 'averageRating': null, 'reviewCount': 0},
+      ],
       '/api/statistics/average-order-value' => {'average': 0, 'orderCount': 0},
       '/api/statistics/average-rating' => {'average': null, 'reviewCount': 0},
       _ => <dynamic>[],
@@ -97,6 +104,16 @@ void main() {
       expect(itemsQuery, containsPair('sortBy', 'shown'));
       expect(itemsQuery, containsPair('sortDesc', true));
       expect(itemsQuery, containsPair('pageSize', StatisticsProvider.recommendationPageSize));
+    });
+
+    test('load dovlači prometne sate i učinak konobara', () async {
+      final provider = StatisticsProvider(apiClient: _FakeApiClient());
+
+      await provider.load();
+
+      expect(provider.data!.peakHours.single.hour, 13);
+      expect(provider.data!.waiters.first.averageRating, 4.15);
+      expect(provider.data!.waiters.last.averageRating, isNull);
     });
 
     test('filter, sortiranje i pretraga mijenjaju samo tabelu i vraćaju je na prvu stranicu', () async {

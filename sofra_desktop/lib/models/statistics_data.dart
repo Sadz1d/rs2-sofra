@@ -165,6 +165,46 @@ class RecommendationItemStat {
       );
 }
 
+/// Broj narudzbi i promet u jednom satu dana (lokalno vrijeme restorana).
+class PeakHour {
+  const PeakHour({required this.hour, required this.orderCount, required this.revenue});
+
+  final int hour;
+  final int orderCount;
+  final double revenue;
+
+  factory PeakHour.fromJson(Map<String, dynamic> json) => PeakHour(
+        hour: json['hour'] as int,
+        orderCount: json['orderCount'] as int,
+        revenue: (json['revenue'] as num).toDouble(),
+      );
+}
+
+/// Ucinak konobara: narudzbe, promet i prosjecna ocjena usluge (null bez ocjena).
+class WaiterStat {
+  const WaiterStat({
+    required this.name,
+    required this.orderCount,
+    required this.revenue,
+    required this.averageRating,
+    required this.reviewCount,
+  });
+
+  final String name;
+  final int orderCount;
+  final double revenue;
+  final double? averageRating;
+  final int reviewCount;
+
+  factory WaiterStat.fromJson(Map<String, dynamic> json) => WaiterStat(
+        name: json['waiterName'] as String,
+        orderCount: json['orderCount'] as int,
+        revenue: (json['revenue'] as num).toDouble(),
+        averageRating: (json['averageRating'] as num?)?.toDouble(),
+        reviewCount: json['reviewCount'] as int,
+      );
+}
+
 /// Stanje modela preporuka: kad je zadnji put preracunat te koliko jela i parova jela sadrzi.
 class RecommenderStatus {
   const RecommenderStatus({required this.lastComputedAt, required this.itemsWithStats, required this.pairs});
@@ -191,6 +231,8 @@ class StatisticsData {
     required this.recommendationSummary,
     required this.recommendationCtr,
     required this.recommenderStatus,
+    required this.peakHours,
+    required this.waiters,
   });
 
   final List<RevenuePoint> revenue;
@@ -202,6 +244,8 @@ class StatisticsData {
   final RecommendationSummary recommendationSummary;
   final List<RecommendationCtrPoint> recommendationCtr;
   final RecommenderStatus recommenderStatus;
+  final List<PeakHour> peakHours;
+  final List<WaiterStat> waiters;
 
   double get revenueTotal => revenue.fold(0, (sum, point) => sum + point.total);
 

@@ -418,6 +418,113 @@ class ZoneOccupancyCard extends StatelessWidget {
   }
 }
 
+/// Narudzbe po satu dana (lokalno vrijeme restorana): prometni sati.
+class PeakHoursCard extends StatelessWidget {
+  const PeakHoursCard({super.key, required this.hours});
+
+  final List<PeakHour> hours;
+
+  @override
+  Widget build(BuildContext context) {
+    final maxY = hours.isEmpty ? 1.0 : hours.map((h) => h.orderCount).reduce(math.max) * 1.3;
+    return StatisticsChartCard(
+      title: 'Prometni sati',
+      subtitle: 'Broj narudžbi po satu dana u odabranom periodu',
+      isEmpty: hours.isEmpty,
+      emptyMessage: 'Nema narudžbi u odabranom periodu.',
+      child: BarChart(
+        BarChartData(
+          maxY: maxY,
+          gridData: const FlGridData(show: true, drawVerticalLine: false),
+          borderData: FlBorderData(show: false),
+          barTouchData: BarTouchData(
+            touchTooltipData: BarTouchTooltipData(
+              getTooltipItem: (group, groupIndex, rod, rodIndex) => BarTooltipItem(
+                '${hours[group.x].hour.toString().padLeft(2, '0')}:00\n${hours[group.x].orderCount} narudžbi\n${formatMoney(hours[group.x].revenue)}',
+                const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ),
+          titlesData: FlTitlesData(
+            topTitles: statisticsNoAxis,
+            rightTitles: statisticsNoAxis,
+            leftTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 32,
+                getTitlesWidget: (value, meta) => value % 1 == 0
+                    ? Text(value.toInt().toString(), style: Theme.of(context).textTheme.bodySmall)
+                    : const SizedBox.shrink(),
+              ),
+            ),
+            bottomTitles: statisticsBottomTitles(context, hours.length, (i) => '${hours[i].hour}h'),
+          ),
+          barGroups: [
+            for (var i = 0; i < hours.length; i++)
+              BarChartGroupData(
+                x: i,
+                barRods: [
+                  BarChartRodData(
+                    toY: hours[i].orderCount.toDouble(),
+                    width: 18,
+                    borderRadius: BorderRadius.circular(4),
+                    color: AppColors.primary,
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Promet i prosjecna ocjena usluge po konobaru.
+class WaiterStatsCard extends StatelessWidget {
+  const WaiterStatsCard({super.key, required this.waiters});
+
+  final List<WaiterStat> waiters;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return StatisticsChartCard(
+      title: 'Konobari',
+      subtitle: 'Promet (s PDV-om) i prosječna ocjena usluge',
+      isEmpty: waiters.isEmpty,
+      emptyMessage: 'Nema narudžbi konobara u odabranom periodu.',
+      child: SingleChildScrollView(
+        child: DataTable(
+          columns: const [
+            DataColumn(label: Text('Konobar')),
+            DataColumn(label: Text('Narudžbe'), numeric: true),
+            DataColumn(label: Text('Promet'), numeric: true),
+            DataColumn(label: Text('Ocjena'), numeric: true),
+          ],
+          rows: [
+            for (final waiter in waiters)
+              DataRow(
+                cells: [
+                  DataCell(Text(waiter.name)),
+                  DataCell(Text('${waiter.orderCount}')),
+                  DataCell(Text(formatMoney(waiter.revenue))),
+                  DataCell(
+                    Text(
+                      waiter.averageRating == null
+                          ? '—'
+                          : '${waiter.averageRating!.toStringAsFixed(2).replaceAll('.', ',')} (${waiter.reviewCount})',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class AverageRatingCard extends StatelessWidget {
   const AverageRatingCard({super.key, required this.rating});
 

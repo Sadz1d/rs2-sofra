@@ -9,21 +9,21 @@ import '../utils/formatting.dart';
 enum ReportType {
   revenue(
     title: 'Izvještaj o prometu',
-    description: 'Broj narudžbi, osnovica, PDV i ukupan promet po danima',
+    description: 'Promet po danima, kategorijama jela, načinu plaćanja i konobaru',
     path: '/api/reports/revenue',
     filePrefix: 'promet',
     icon: Icons.trending_up,
   ),
-  topItems(
-    title: 'Najprodavanija jela',
-    description: 'Rang lista jela po prodanoj količini i prometu',
-    path: '/api/reports/top-items',
-    filePrefix: 'najprodavanija-jela',
-    icon: Icons.restaurant_menu_outlined,
+  inventory(
+    title: 'Izvještaj o stanju zaliha',
+    description: 'Trenutno stanje i vrijednost zaliha, artikli ispod minimuma i kretanje u periodu',
+    path: '/api/reports/inventory',
+    filePrefix: 'zalihe',
+    icon: Icons.inventory_2_outlined,
   ),
   reservations(
     title: 'Izvještaj o rezervacijama',
-    description: 'Broj rezervacija po statusima u odabranom periodu',
+    description: 'Statusi rezervacija, zauzetost po zonama i odbijeni zahtjevi s razlozima',
     path: '/api/reports/reservations',
     filePrefix: 'rezervacije',
     icon: Icons.event_available_outlined,
