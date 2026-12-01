@@ -126,7 +126,7 @@ class _Info extends StatelessWidget {
             _Row(
               Icons.table_restaurant_outlined,
               'Sto',
-              reservation.tableNumber == null ? 'Dodjeljuje se po potvrdi' : '${reservation.tableNumber}',
+              reservation.tableNumber?.toString() ?? (reservation.status == ReservationStatus.pending ? 'Dodjeljuje se po potvrdi' : '—'),
             ),
             if (reservation.note != null) _Row(Icons.chat_bubble_outline, 'Napomena', reservation.note!),
           ],
