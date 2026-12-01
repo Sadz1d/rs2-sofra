@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'models/menu_item.dart';
 import 'models/news_item.dart';
+import 'models/user_profile.dart';
 import 'models/order_detail.dart';
 import 'providers/auth_provider.dart';
 import 'screens/auth/change_password_screen.dart';
@@ -24,6 +25,7 @@ import 'screens/orders/order_tracking_screen.dart';
 import 'screens/orders/receipt_screen.dart';
 import 'screens/reservations/reservation_detail_screen.dart';
 import 'screens/reservations/reservation_screen.dart';
+import 'screens/profile/edit_profile_screen.dart';
 import 'screens/shell/auth_gate.dart';
 import 'theme/app_theme.dart';
 import 'utils/routes.dart';
@@ -85,6 +87,7 @@ class _SofraAppState extends State<SofraApp> {
       AppRoutes.forgotPassword => const ForgotPasswordScreen(),
       AppRoutes.resetPassword => ResetPasswordScreen(email: arguments as String),
       AppRoutes.changePassword => const ChangePasswordScreen(),
+      AppRoutes.editProfile => EditProfileScreen(profile: arguments as UserProfile),
       AppRoutes.notifications => const NotificationsScreen(),
       AppRoutes.menuItem => MenuItemDetailScreen(item: arguments as MenuItem),
       AppRoutes.favorites => const FavoritesScreen(),

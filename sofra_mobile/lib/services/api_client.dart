@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import '../models/api_exception.dart';
 import '../models/auth_response.dart';
@@ -48,6 +49,25 @@ class ApiClient {
     return response.bodyBytes;
   }
 
+  /// Slanje datoteke (multipart/form-data) u polju [field], npr. slika profila. Isto kao ostali zahtjevi: na 401 jednom
+  /// osvjezava token pa ponavlja slanje, a greske stizu kao [ApiException].
+  Future<dynamic> uploadFile(
+    String path, {
+    required String field,
+    required Uint8List bytes,
+    required String filename,
+    required MediaType contentType,
+  }) async {
+    final response = await _withRefresh(() async {
+      final request = http.MultipartRequest('POST', _uri(path));
+      final accessToken = tokenStore.accessToken;
+      if (accessToken != null) request.headers['Authorization'] = 'Bearer $accessToken';
+      request.files.add(http.MultipartFile.fromBytes(field, bytes, filename: filename, contentType: contentType));
+      return _guarded(() async => http.Response.fromStream(await _client.send(request)));
+    });
+    return _parseResponse(response);
+  }
+
   Future<PagedResult<T>> getPaged<T>(String path, T Function(JsonMap) fromJson, {Map<String, dynamic>? query}) async {
     final json = await get(path, query: query) as JsonMap;
     return PagedResult.fromJson(json, fromJson);
@@ -84,18 +104,32 @@ class ApiClient {
     final uri = _uri(path, query);
     final encodedBody = body == null ? null : jsonEncode(body);
     // Login/registracija/refresh sami odredjuju ishod 401 - tu osvjezavanje tokena nema smisla.
-    final canRefresh = !path.startsWith('/api/auth/');
+    return _withRefresh(() => _request(method, uri, encodedBody), canRefresh: !path.startsWith('/api/auth/'));
+  }
 
-    var response = await _request(method, uri, encodedBody);
+  /// Salje zahtjev; na 401 jednom osvjezi token i ponovi slanje, a ako ni tada ne prode, sesija se zavrsava.
+  Future<http.Response> _withRefresh(Future<http.Response> Function() send, {bool canRefresh = true}) async {
+    var response = await send();
     if (response.statusCode == 401 && canRefresh && tokenStore.refreshToken != null) {
       if (await _refresh()) {
-        response = await _request(method, uri, encodedBody);
+        response = await send();
         if (response.statusCode == 401) {
           await _endSession();
         }
       }
     }
     return response;
+  }
+
+  /// Pretvara istek roka i mrezne greske u [ApiException] s porukom za korisnika.
+  Future<http.Response> _guarded(Future<http.Response> Function() send) async {
+    try {
+      return await send().timeout(_timeout);
+    } on TimeoutException {
+      throw const ApiException('Server ne odgovara. Pokušajte ponovo.');
+    } on http.ClientException {
+      throw const ApiException('Nije moguće povezati se sa serverom. Provjerite konekciju.');
+    }
   }
 
   Future<http.Response> _request(String method, Uri uri, String? encodedBody) async {
@@ -105,20 +139,15 @@ class ApiClient {
       headers['Authorization'] = 'Bearer $accessToken';
     }
 
-    try {
-      final Future<http.Response> pending = switch (method) {
+    return _guarded(
+      () => switch (method) {
         'GET' => _client.get(uri, headers: headers),
         'POST' => _client.post(uri, headers: headers, body: encodedBody),
         'PUT' => _client.put(uri, headers: headers, body: encodedBody),
         'DELETE' => _client.delete(uri, headers: headers),
         _ => throw ArgumentError('Nepodrzana HTTP metoda: $method'),
-      };
-      return await pending.timeout(_timeout);
-    } on TimeoutException {
-      throw const ApiException('Server ne odgovara. Pokušajte ponovo.');
-    } on http.ClientException {
-      throw const ApiException('Nije moguće povezati se sa serverom. Provjerite konekciju.');
-    }
+      },
+    );
   }
 
   Future<bool> _refresh() {
@@ -128,20 +157,13 @@ class ApiClient {
   /// Server odbije refresh (istekao/opozvan token) -> sesija je gotova. Mrezni problem NIJE razlog za odjavu:
   /// tokeni ostaju, a pozivalac dobije mreznu gresku i moze pokusati ponovo.
   Future<bool> _doRefresh() async {
-    final http.Response response;
-    try {
-      response = await _client
-          .post(
-            _uri('/api/auth/refresh'),
-            headers: const {'Content-Type': 'application/json'},
-            body: jsonEncode({'refreshToken': tokenStore.refreshToken}),
-          )
-          .timeout(_timeout);
-    } on TimeoutException {
-      throw const ApiException('Server ne odgovara. Pokušajte ponovo.');
-    } on http.ClientException {
-      throw const ApiException('Nije moguće povezati se sa serverom. Provjerite konekciju.');
-    }
+    final response = await _guarded(
+      () => _client.post(
+        _uri('/api/auth/refresh'),
+        headers: const {'Content-Type': 'application/json'},
+        body: jsonEncode({'refreshToken': tokenStore.refreshToken}),
+      ),
+    );
 
     if (response.statusCode != 200) {
       await _endSession();

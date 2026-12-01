@@ -13,6 +13,9 @@ class AppRoutes {
   /// Argument: e-mail na koji je poslan kod ([String]).
   static const resetPassword = '/reset-password';
   static const changePassword = '/change-password';
+
+  /// Izmjena podataka profila. Argument: trenutni profil ([UserProfile]); vraca azuriran [UserProfile] kad je sacuvano.
+  static const editProfile = '/edit-profile';
   static const notifications = '/notifications';
 
   /// Argument: jelo koje se prikazuje ([MenuItem]).

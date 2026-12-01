@@ -16,6 +16,8 @@ import 'services/notification_service.dart';
 import 'services/news_service.dart';
 import 'services/order_service.dart';
 import 'services/payment_service.dart';
+import 'services/photo_picker.dart';
+import 'services/profile_service.dart';
 import 'services/promotion_service.dart';
 import 'services/reservation_service.dart';
 import 'services/review_service.dart';
@@ -82,6 +84,8 @@ Future<void> main() async {
         Provider<NewsService>.value(value: NewsService(apiClient)),
         Provider<NotificationService>.value(value: NotificationService(apiClient)),
         Provider<OrderService>.value(value: orderService),
+        Provider<ProfileService>.value(value: ProfileService(apiClient)),
+        Provider<PhotoPicker>.value(value: GalleryPhotoPicker()),
         Provider<ReservationService>.value(value: ReservationService(apiClient)),
         Provider<TableService>.value(value: TableService(apiClient)),
         Provider<PaymentService>.value(value: PaymentService(apiClient)),
