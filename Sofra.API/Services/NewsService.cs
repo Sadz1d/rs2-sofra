@@ -8,10 +8,11 @@ using Sofra.API.Entities;
 using Sofra.API.Exceptions;
 using Sofra.API.Requests.News;
 using Sofra.API.Services.Interfaces;
+using Sofra.Shared.Events;
 
 namespace Sofra.API.Services;
 
-public class NewsService(AppDbContext dbContext, IImageUploadService imageUploadService) : INewsService
+public class NewsService(AppDbContext dbContext, IImageUploadService imageUploadService, IEventPublisher eventPublisher) : INewsService
 {
     private static readonly Expression<Func<News, NewsResponse>> ProjectToResponse = x => new NewsResponse(
         x.Id, x.Title, x.Text, x.ImageUrl,
@@ -77,8 +78,15 @@ public class NewsService(AppDbContext dbContext, IImageUploadService imageUpload
             CreatedById = actorUserId,
         };
 
+        var sendPush = MarkPushSentIfDue(entity);
+
         dbContext.News.Add(entity);
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        if (sendPush)
+        {
+            await PublishPushAsync(entity, cancellationToken);
+        }
 
         return await GetByIdAsync(entity.Id, isStaff: true, cancellationToken);
     }
@@ -95,7 +103,14 @@ public class NewsService(AppDbContext dbContext, IImageUploadService imageUpload
         entity.IsPublished = request.IsPublished;
         entity.SendPush = request.SendPush;
 
+        var sendPush = MarkPushSentIfDue(entity);
+
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        if (sendPush)
+        {
+            await PublishPushAsync(entity, cancellationToken);
+        }
 
         return await GetByIdAsync(id, isStaff: true, cancellationToken);
     }
@@ -110,6 +125,55 @@ public class NewsService(AppDbContext dbContext, IImageUploadService imageUpload
         dbContext.News.Remove(entity);
         await dbContext.SaveChangesAsync(cancellationToken);
     }
+
+    public async Task NotifyDueAsync(CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+        var due = await dbContext.News
+            .Where(x => x.IsPublished && x.SendPush && x.PushSentAt == null && x.PublishAt <= now && (x.ExpiresAt == null || x.ExpiresAt > now))
+            .ToListAsync(cancellationToken);
+
+        foreach (var news in due)
+        {
+            news.PushSentAt = now;
+        }
+
+        if (due.Count == 0)
+        {
+            return;
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        foreach (var news in due)
+        {
+            await PublishPushAsync(news, cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Obavijest koja je objavljena, ima SendPush i jos nije obavijestila goste a vec je vidljiva (termin objave je stigao,
+    /// nije istekla) dobija oznaku PushSentAt - oznaka ide u isti upis kao i obavijest, pa se notifikacija ne salje dvaput
+    /// kad se obavijest kasnije mijenja. Vraca true kad treba objaviti dogadjaj (poslije uspjesnog upisa).
+    /// </summary>
+    private static bool MarkPushSentIfDue(News entity)
+    {
+        var now = DateTime.UtcNow;
+        var due = entity.IsPublished && entity.SendPush && entity.PushSentAt is null
+            && entity.PublishAt <= now && (entity.ExpiresAt is null || entity.ExpiresAt > now);
+        if (due)
+        {
+            entity.PushSentAt = now;
+        }
+
+        return due;
+    }
+
+    private Task PublishPushAsync(News entity, CancellationToken cancellationToken) =>
+        eventPublisher.PublishAsync(
+            new NewsPublishedEvent(Guid.NewGuid(), DateTime.UtcNow, entity.Id, entity.Title),
+            EventRoutingKeys.NewsPublished,
+            cancellationToken);
 
     public async Task<NewsResponse> SetImageAsync(int id, IFormFile file, CancellationToken cancellationToken = default)
     {

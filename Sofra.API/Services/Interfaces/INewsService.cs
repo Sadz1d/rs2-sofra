@@ -13,4 +13,7 @@ public interface INewsService
     Task<NewsResponse> UpdateAsync(int id, NewsRequest request, CancellationToken cancellationToken = default);
     Task DeleteAsync(int id, CancellationToken cancellationToken = default);
     Task<NewsResponse> SetImageAsync(int id, IFormFile file, CancellationToken cancellationToken = default);
+
+    /// <summary>Salje notifikacije za obavijesti sa SendPush ciji je termin objave u medjuvremenu stigao (zakazane objave).</summary>
+    Task NotifyDueAsync(CancellationToken cancellationToken = default);
 }

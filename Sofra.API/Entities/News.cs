@@ -12,4 +12,7 @@ public class News
     public int CreatedById { get; set; }
     public ApplicationUser CreatedBy { get; set; } = null!;
     public bool SendPush { get; set; }
+
+    /// <summary>Kad je gostima poslana notifikacija o ovoj obavijesti; null dok nije. Sprecava ponovno slanje pri svakoj izmjeni.</summary>
+    public DateTime? PushSentAt { get; set; }
 }

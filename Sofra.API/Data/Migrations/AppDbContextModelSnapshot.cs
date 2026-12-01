@@ -786,6 +786,9 @@ namespace Sofra.API.Data.Migrations
                     b.Property<DateTime>("PublishAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("PushSentAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<bool>("SendPush")
                         .HasColumnType("bit");
 

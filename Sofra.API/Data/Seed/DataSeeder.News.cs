@@ -50,6 +50,8 @@ public partial class DataSeeder
                 IsPublished = !isDraft,
                 CreatedById = createdById,
                 SendPush = item.SendPush,
+                // Seed obavijesti su historijske: gosti za njih ne dobijaju novu notifikaciju pri pokretanju.
+                PushSentAt = item.SendPush && !isDraft ? now.AddDays(-item.DaysAgo) : null,
             });
         }
 
