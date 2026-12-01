@@ -2,6 +2,15 @@ using System.Text.Json;
 
 namespace Sofra.API.Recommender;
 
+/// <summary>Težine grupa osobina (kategorija, oznaka, cjenovni razred, period dana) iz konfiguracije.</summary>
+public sealed record FeatureWeights(double Category, double Tag, double Price, double Period)
+{
+    public static FeatureWeights From(Sofra.API.Options.RecommenderOptions options) => new(
+        options.FeatureWeightCategory, options.FeatureWeightTag, options.FeatureWeightPrice, options.FeatureWeightPeriod);
+
+    public static FeatureWeights Default { get; } = From(new Sofra.API.Options.RecommenderOptions());
+}
+
 /// <summary>
 /// Rijedak vektor osobina jela (i profila gosta) u zajedničkom prostoru: kategorija (one-hot), prehrambene oznake,
 /// cjenovni razred (nisko/srednje/visoko) i period dana. Dimenzije su stringovi sa prefiksom grupe
@@ -36,27 +45,28 @@ public sealed class FeatureVector
 
     /// <summary>
     /// Vektor jela iz FeatureVectorJson koji upisuje Worker: <c>{categoryId, dietaryTagIds, priceTier, servingPeriods}</c>.
-    /// Svaka postavljena osobina je 1, pa se vektor normalizuje na jediničnu dužinu.
+    /// Svaka postavljena osobina dobija težinu svoje grupe (<see cref="FeatureWeights"/>), pa se vektor normalizuje na
+    /// jediničnu dužinu.
     /// </summary>
-    public static FeatureVector FromJson(string json)
+    public static FeatureVector FromJson(string json, FeatureWeights groupWeights)
     {
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
         var weights = new Dictionary<string, double>
         {
-            [CategoryKey(root.GetProperty("categoryId").GetInt32())] = 1,
-            [$"{PriceGroup}:{root.GetProperty("priceTier").GetInt32()}"] = 1,
+            [CategoryKey(root.GetProperty("categoryId").GetInt32())] = groupWeights.Category,
+            [$"{PriceGroup}:{root.GetProperty("priceTier").GetInt32()}"] = groupWeights.Price,
         };
 
         foreach (var tag in root.GetProperty("dietaryTagIds").EnumerateArray())
         {
-            weights[TagKey(tag.GetInt32())] = 1;
+            weights[TagKey(tag.GetInt32())] = groupWeights.Tag;
         }
 
         var periods = root.GetProperty("servingPeriods").GetInt32();
         foreach (var bit in PeriodBits.Where(bit => (periods & bit) != 0))
         {
-            weights[$"{PeriodGroup}:{bit}"] = 1;
+            weights[$"{PeriodGroup}:{bit}"] = groupWeights.Period;
         }
 
         return FromWeights(weights);

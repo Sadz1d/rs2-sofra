@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Sofra.API.Constants;
 using Sofra.API.DTOs;
 using Sofra.API.DTOs.Menu;
+using Sofra.API.DTOs.Recommender;
 using Sofra.API.Extensions;
 using Sofra.API.Requests.Menu;
 using Sofra.API.Services.Interfaces;
@@ -13,12 +14,30 @@ namespace Sofra.API.Controllers;
 [ApiController]
 [Route("api/menu-items")]
 [Authorize]
-public class MenuItemsController(IMenuItemService service) : ControllerBase
+public class MenuItemsController(IMenuItemService service, IRecommendationService recommendations) : ControllerBase
 {
+    private const int MaxPopularCount = 20;
+
     [HttpGet]
     public async Task<ActionResult<PagedResult<MenuItemResponse>>> GetList([FromQuery] MenuItemListRequest request, CancellationToken cancellationToken)
     {
         var result = await service.GetListAsync(request, User.GetUserIdOrNull(), cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>"Popularno ove sedmice": najnaručivanija dostupna jela u zadnjih 7 dana (count 1-20).</summary>
+    [HttpGet("popular")]
+    public async Task<ActionResult<IReadOnlyList<PopularItemResponse>>> GetPopular([FromQuery] int count = 5, CancellationToken cancellationToken = default)
+    {
+        var result = await recommendations.GetPopularAsync(Math.Clamp(count, 1, MaxPopularCount), User.GetUserIdOrNull(), cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>"Često se naručuje uz": jela iz istih narudžbi, poredana po relevantnosti (jačina veze i broj zajedničkih narudžbi).</summary>
+    [HttpGet("{id:int}/pairs")]
+    public async Task<ActionResult<IReadOnlyList<PairedItemResponse>>> GetPairs(int id, CancellationToken cancellationToken)
+    {
+        var result = await recommendations.GetPairsAsync(id, User.GetUserIdOrNull(), cancellationToken);
         return Ok(result);
     }
 

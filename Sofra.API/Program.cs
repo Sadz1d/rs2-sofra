@@ -58,6 +58,9 @@ builder.Services.AddOptions<RecommenderOptions>()
     .Bind(builder.Configuration.GetSection(RecommenderOptions.SectionName))
     .ValidateDataAnnotations()
     .Validate(
+        options => options.WeightCosine + options.WeightPopularity + options.WeightRating > 0,
+        "Recommender: zbir težina score-a mora biti veći od nule.")
+    .Validate(
         options => Sofra.API.Services.RecommenderScheduleHostedService.IsValidTime(options.RecalculateAtUtc),
         "Recommender__RecalculateAtUtc mora biti u obliku HH:mm (npr. 03:00).")
     .ValidateOnStart();
@@ -217,12 +220,15 @@ builder.Services.AddHostedService<ReviewRepliedNotifyConsumer>();
 builder.Services.AddHostedService<NewsPushHostedService>();
 builder.Services.AddHostedService<InteractionWriterHostedService>();
 builder.Services.AddHostedService<RecommenderScheduleHostedService>();
+builder.Services.AddHostedService<RecommenderRecalculatedConsumer>();
 builder.Services.AddHostedService<TableStatusRecalculationHostedService>();
 
 builder.Services.AddSingleton<Sofra.API.Services.InteractionRecorder>();
 builder.Services.AddSingleton<Sofra.API.Services.Interfaces.IInteractionRecorder>(sp => sp.GetRequiredService<Sofra.API.Services.InteractionRecorder>());
 builder.Services.AddScoped<Sofra.API.Services.Interfaces.IInteractionService, Sofra.API.Services.InteractionService>();
 builder.Services.AddScoped<Sofra.API.Services.Interfaces.IRecommenderJobService, Sofra.API.Services.RecommenderJobService>();
+builder.Services.AddSingleton<Sofra.API.Services.Interfaces.IRecommendationCache, Sofra.API.Services.RecommendationCache>();
+builder.Services.AddScoped<Sofra.API.Services.Interfaces.IRecommendationService, Sofra.API.Services.RecommendationService>();
 
 builder.Services.AddSignalR()
     .AddJsonProtocol(options =>

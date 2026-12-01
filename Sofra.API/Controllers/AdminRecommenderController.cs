@@ -11,7 +11,7 @@ namespace Sofra.API.Controllers;
 [ApiController]
 [Route("api/admin/recommender")]
 [Authorize(Roles = Roles.Admin)]
-public class AdminRecommenderController(IRecommenderJobService service) : ControllerBase
+public class AdminRecommenderController(IRecommenderJobService service, IRecommendationService recommendations) : ControllerBase
 {
     /// <summary>Objavljuje zahtjev na RabbitMQ i odmah odgovara (202); preračun radi Worker, a rezultat se vidi u /status.</summary>
     [HttpPost("recalculate")]
@@ -19,6 +19,14 @@ public class AdminRecommenderController(IRecommenderJobService service) : Contro
     {
         var result = await service.RequestRecalculationAsync("Manual", User.GetUserId(), cancellationToken);
         return Accepted(result);
+    }
+
+    /// <summary>Kako recommender vidi profil jednog gosta (signali i najjače osobine) - za demonstraciju i provjeru.</summary>
+    [HttpGet("profile/{userId:int}")]
+    public async Task<ActionResult<ProfileDescriptionResponse>> GetProfile(int userId, CancellationToken cancellationToken)
+    {
+        var result = await recommendations.DescribeProfileAsync(userId, cancellationToken);
+        return Ok(result);
     }
 
     [HttpGet("status")]

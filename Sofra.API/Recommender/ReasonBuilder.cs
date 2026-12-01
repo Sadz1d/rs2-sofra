@@ -27,10 +27,11 @@ public static class ReasonBuilder
         // Cijena i period dana su dio kosinusa, ali nisu razlog koji se gostu moze lijepo reci - razlog se bira medju kategorijom,
         // oznakom, popularnoscu i ocjenom; "slicno naruceno" ostaje samo kad nista od toga ne doprinosi.
         var c = scored.Contributions;
+        var specificTag = SpecificTag(scored, profile, model, options);
         var strongest = new[]
         {
             (Part: "category", Value: c.Category),
-            (Part: "tag", Value: c.Tag),
+            (Part: "tag", Value: specificTag is null ? 0d : c.Tag),
             (Part: "popularity", Value: c.Popularity),
             (Part: "rating", Value: c.Rating),
         }.MaxBy(x => x.Value);
@@ -45,7 +46,7 @@ public static class ReasonBuilder
         return strongest.Part switch
         {
             "category" => CategoryReason(scored, profile, model, options),
-            "tag" => TagReason(scored, profile, model),
+            "tag" => TagReason(specificTag!.Value, model),
             "rating" => new Reason(
                 RecommendationReason.TopRated,
                 $"Visoko ocijenjeno – gosti ga ocjenjuju s {Format(scored.Item.AvgRating)} ★"),
@@ -70,16 +71,21 @@ public static class ReasonBuilder
         return new Reason(RecommendationReason.Category, $"Jer često naručujete jela iz kategorije {scored.Item.CategoryName}");
     }
 
-    private static Reason TagReason(ScoredItem scored, UserProfile profile, RecommendationModel model)
+    /// <summary>Oznaka jela koja najviše doprinosi kosinusu, ali samo ona koja nije na većini jela; inače null.</summary>
+    private static int? SpecificTag(ScoredItem scored, UserProfile profile, RecommendationModel model, RecommenderOptions options)
     {
-        var tagId = scored.Item.TagIds
+        var best = scored.Item.TagIds
+            .Where(id => model.TagNames.ContainsKey(id) && model.TagShares.GetValueOrDefault(id) <= options.TagReasonMaxShare)
             .Select(id => (Id: id, Value: profile.Vector.Contribution(scored.Item.Vector, FeatureVector.TagKey(id))))
-            .MaxBy(x => x.Value).Id;
+            .Where(x => x.Value > 0)
+            .OrderByDescending(x => x.Value)
+            .FirstOrDefault();
 
-        return model.TagNames.TryGetValue(tagId, out var name)
-            ? new Reason(RecommendationReason.Tag, $"Odgovara vašim oznakama: {name.ToLowerInvariant()}")
-            : new Reason(RecommendationReason.Similar, "Jer ste naručivali slična jela");
+        return best == default ? null : best.Id;
     }
+
+    private static Reason TagReason(int tagId, RecommendationModel model) =>
+        new(RecommendationReason.Tag, $"Odgovara vašim oznakama: {model.TagNames[tagId].ToLowerInvariant()}");
 
     private static (double Similarity, ReferenceItem Reference, ModelItem Item)? MostSimilar(
         ModelItem candidate, UserProfile profile, RecommendationModel model, Func<ReferenceItem, bool> filter)

@@ -16,6 +16,11 @@ namespace Sofra.API.Data.Migrations
                 type: "int",
                 nullable: false,
                 defaultValue: 0);
+
+            // Izvedeni podaci iz starijeg oblika (drugaciji vektor jela i popularnost) se brisu: prazna MenuItemStats pri
+            // pokretanju API-ja okida preracun u Workeru, koji ih ponovo gradi u novom obliku.
+            migrationBuilder.Sql("DELETE FROM MenuItemPairs");
+            migrationBuilder.Sql("DELETE FROM MenuItemStats");
         }
 
         /// <inheritdoc />

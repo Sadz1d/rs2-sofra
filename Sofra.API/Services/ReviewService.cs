@@ -11,7 +11,7 @@ using Sofra.Shared.Events;
 
 namespace Sofra.API.Services;
 
-public class ReviewService(AppDbContext dbContext, IEventPublisher eventPublisher) : IReviewService
+public class ReviewService(AppDbContext dbContext, IEventPublisher eventPublisher, IRecommendationCache recommendationCache) : IReviewService
 {
     public async Task<PagedResult<ReviewResponse>> GetListAsync(ReviewListRequest request, CancellationToken cancellationToken = default)
     {
@@ -111,6 +111,7 @@ public class ReviewService(AppDbContext dbContext, IEventPublisher eventPublishe
         await dbContext.SaveChangesAsync(cancellationToken);
 
         await transaction.CommitAsync(cancellationToken);
+        recommendationCache.InvalidateUser(actorUserId);
 
         return await GetByIdAsync(review.Id, cancellationToken);
     }
@@ -138,6 +139,7 @@ public class ReviewService(AppDbContext dbContext, IEventPublisher eventPublishe
         }
 
         await transaction.CommitAsync(cancellationToken);
+        recommendationCache.InvalidateUser(actorUserId);
 
         return await GetByIdAsync(id, cancellationToken);
     }
@@ -155,6 +157,7 @@ public class ReviewService(AppDbContext dbContext, IEventPublisher eventPublishe
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
         var menuItemId = review.MenuItemId;
+        var reviewerId = review.UserId;
         dbContext.Reviews.Remove(review);
         await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -165,6 +168,7 @@ public class ReviewService(AppDbContext dbContext, IEventPublisher eventPublishe
         }
 
         await transaction.CommitAsync(cancellationToken);
+        recommendationCache.InvalidateUser(reviewerId);
     }
 
     public async Task<ReviewResponse> ReplyAsync(int id, ReviewReplyRequest request, int actorUserId, CancellationToken cancellationToken = default)

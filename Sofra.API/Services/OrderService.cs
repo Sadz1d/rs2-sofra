@@ -21,6 +21,7 @@ public class OrderService(
     IOrderStateMachine stateMachine,
     IDiningTableStatusService diningTableStatusService,
     IEventPublisher eventPublisher,
+    IRecommendationCache recommendationCache,
     IHubContext<OrderHub> orderHub,
     IOptions<OrderOptions> orderOptions) : IOrderService
 {
@@ -150,6 +151,9 @@ public class OrderService(
         dbContext.Orders.Add(order);
         await dbContext.SaveChangesAsync(cancellationToken);
 
+        // Nova narudzba mijenja preporuke gosta (jela naruceno u zadnjih 24 sata se izbacuju).
+        recommendationCache.InvalidateUser(actorUserId);
+
         // Konobar prati novopristigle (Pending) narudzbe na svom kanban ekranu - lagana najava, klijent po prijemu dovuce puni sadrzaj.
         await orderHub.Clients.Group("staff").SendAsync(
             "orderCreated", new OrderCreatedMessage(order.Id, order.Number, diningTableNumber), cancellationToken);
@@ -167,6 +171,9 @@ public class OrderService(
         var newStatusLabel = OrderStateMachine.GetStatusLabel(order.Status);
 
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        // Zavrsena narudzba postaje signal u profilu gosta, a otkazana prestaje blokirati jela.
+        recommendationCache.InvalidateUser(order.UserId);
 
         if (order.DiningTableId.HasValue)
         {

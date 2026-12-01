@@ -1,5 +1,7 @@
 using Sofra.API.Data;
 using Sofra.API.Entities;
+using Sofra.API.Enums;
+using Sofra.API.Services.Interfaces;
 
 namespace Sofra.API.Services;
 
@@ -10,6 +12,7 @@ namespace Sofra.API.Services;
 /// </summary>
 public sealed class InteractionWriterHostedService(
     InteractionRecorder recorder,
+    IRecommendationCache recommendationCache,
     IServiceScopeFactory scopeFactory,
     ILogger<InteractionWriterHostedService> logger) : BackgroundService
 {
@@ -46,6 +49,7 @@ public sealed class InteractionWriterHostedService(
             var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             dbContext.UserInteractions.AddRange(batch);
             await dbContext.SaveChangesAsync(cancellationToken);
+            InvalidateRecommendations(batch);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -54,6 +58,16 @@ public sealed class InteractionWriterHostedService(
             {
                 await WriteSingleAsync(interaction, cancellationToken);
             }
+        }
+    }
+
+    /// <summary>Pregled, pretraga i omiljeno mijenjaju profil gosta; prikaz i klik preporuke ne (samo mjere ucinak).</summary>
+    private void InvalidateRecommendations(IEnumerable<UserInteraction> written)
+    {
+        var profileTypes = new[] { InteractionType.View, InteractionType.Search, InteractionType.Favorite };
+        foreach (var userId in written.Where(x => profileTypes.Contains(x.Type)).Select(x => x.UserId).Distinct())
+        {
+            recommendationCache.InvalidateUser(userId);
         }
     }
 
@@ -72,6 +86,7 @@ public sealed class InteractionWriterHostedService(
                 CreatedAt = interaction.CreatedAt,
             });
             await dbContext.SaveChangesAsync(cancellationToken);
+            InvalidateRecommendations([interaction]);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

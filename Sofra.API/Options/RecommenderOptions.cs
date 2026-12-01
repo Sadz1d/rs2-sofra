@@ -24,6 +24,15 @@ public sealed class RecommenderOptions
     [Range(0, 1)] public double WeightPopularity { get; set; } = 0.25;
     [Range(0, 1)] public double WeightRating { get; set; } = 0.15;
 
+    // --- Težine grupa osobina u vektoru jela (pa i profila) ---
+    // Svaka osobina je 0/1, a vektor se normalizuje na jediničnu dužinu. Bez težina bi zajednicke osobine (period dana, cjenovni
+    // razred koje dijele gotovo sva jela) nadjačale kategoriju i oznake pa bi kosinus bio skoro isti za sva jela.
+
+    [Range(0, 10)] public double FeatureWeightCategory { get; set; } = 1.0;
+    [Range(0, 10)] public double FeatureWeightTag { get; set; } = 0.6;
+    [Range(0, 10)] public double FeatureWeightPrice { get; set; } = 0.3;
+    [Range(0, 10)] public double FeatureWeightPeriod { get; set; } = 0.2;
+
     // --- Težine signala u profilu ---
 
     [Range(0, 100)] public double SignalWeightOrder { get; set; } = 3.0;
@@ -55,6 +64,9 @@ public sealed class RecommenderOptions
 
     /// <summary>Veličina prozora preporuka u kojem važi <see cref="MaxPerCategory"/> (prva stranica sekcije "Preporučeno za vas").</summary>
     [Range(1, 100)] public int DiversityWindow { get; set; } = 6;
+
+    /// <summary>Oznaka se navodi kao razlog samo ako je ima najviše ovaj udio jela (0-1); češća ne razlikuje jelo od ostalih.</summary>
+    [Range(0, 1)] public double TagReasonMaxShare { get; set; } = 0.4;
 
     /// <summary>Najmanja sličnost (kosinus) jela sa ocijenjenim/omiljenim jelom da bi objašnjenje navelo to jelo.</summary>
     [Range(0, 1)] public double SimilarityThreshold { get; set; } = 0.6;

@@ -9,7 +9,7 @@ using Sofra.API.Services.Interfaces;
 
 namespace Sofra.API.Services;
 
-public class FavoriteService(AppDbContext dbContext) : IFavoriteService
+public class FavoriteService(AppDbContext dbContext, IRecommendationCache recommendationCache) : IFavoriteService
 {
     public async Task<PagedResult<MenuItemResponse>> GetListAsync(FavoriteListRequest request, int userId, CancellationToken cancellationToken = default)
     {
@@ -50,6 +50,7 @@ public class FavoriteService(AppDbContext dbContext) : IFavoriteService
         try
         {
             await dbContext.SaveChangesAsync(cancellationToken);
+            recommendationCache.InvalidateUser(userId);
         }
         catch (DbUpdateException)
         {
@@ -68,6 +69,7 @@ public class FavoriteService(AppDbContext dbContext) : IFavoriteService
         await dbContext.Favorites
             .Where(x => x.UserId == userId && x.MenuItemId == menuItemId)
             .ExecuteDeleteAsync(cancellationToken);
+        recommendationCache.InvalidateUser(userId);
     }
 
     private Task<bool> IsFavoriteAsync(int menuItemId, int userId, CancellationToken cancellationToken) =>

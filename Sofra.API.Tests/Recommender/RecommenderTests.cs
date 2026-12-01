@@ -14,19 +14,20 @@ public class RecommenderTests
         int id, string name, int category, int[]? tags = null, int tier = 1, int periods = 6,
         decimal popularity = 0, decimal rating = 0, decimal? avg = null, string? categoryName = null)
     {
+        var group = FeatureWeights.Default;
         var weights = new Dictionary<string, double>
         {
-            [FeatureVector.CategoryKey(category)] = 1,
-            [$"p:{tier}"] = 1,
+            [FeatureVector.CategoryKey(category)] = group.Category,
+            [$"p:{tier}"] = group.Price,
         };
         foreach (var tag in tags ?? [])
         {
-            weights[FeatureVector.TagKey(tag)] = 1;
+            weights[FeatureVector.TagKey(tag)] = group.Tag;
         }
 
         foreach (var bit in new[] { 1, 2, 4 }.Where(bit => (periods & bit) != 0))
         {
-            weights[$"s:{bit}"] = 1;
+            weights[$"s:{bit}"] = group.Period;
         }
 
         return new ModelItem(
@@ -60,7 +61,7 @@ public class RecommenderTests
     [Fact]
     public void FeatureVectorParsesWorkerJson()
     {
-        var vector = FeatureVector.FromJson("""{"categoryId":3,"dietaryTagIds":[1,2],"priceTier":2,"servingPeriods":6}""");
+        var vector = FeatureVector.FromJson("""{"categoryId":3,"dietaryTagIds":[1,2],"priceTier":2,"servingPeriods":6}""", FeatureWeights.Default);
 
         Assert.Equal(
             new[] { "c:3", "p:2", "s:2", "s:4", "t:1", "t:2" },

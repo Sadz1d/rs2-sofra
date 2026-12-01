@@ -15,6 +15,7 @@ public static class ProfileBuilder
 {
     public static UserProfile Build(IEnumerable<UserSignal> signals, RecommendationModel model, RecommenderOptions options, DateTime nowUtc)
     {
+        var groupWeights = FeatureWeights.From(options);
         var recent = signals
             .OrderByDescending(x => x.At)
             .Take(options.MaxProfileSignals)
@@ -37,9 +38,11 @@ public static class ProfileBuilder
                 }
 
                 counted++;
+                // Pretraga kategorije ili oznake je kao pregled jela s tom osobinom: dimenzija dobija i težinu svoje grupe.
                 foreach (var key in keys)
                 {
-                    weights[key] = weights.GetValueOrDefault(key) + options.SignalWeightSearch * decay;
+                    var groupWeight = key[0] == FeatureVector.CategoryGroup ? groupWeights.Category : groupWeights.Tag;
+                    weights[key] = weights.GetValueOrDefault(key) + options.SignalWeightSearch * decay * groupWeight;
                 }
 
                 continue;

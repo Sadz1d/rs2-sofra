@@ -28,4 +28,12 @@ public sealed class RecommendationModel
     public required IReadOnlyDictionary<int, IReadOnlyList<ModelPair>> PairsByItem { get; init; }
     public required IReadOnlyDictionary<int, string> CategoryNames { get; init; }
     public DateTime? ComputedAt { get; init; }
+
+    private IReadOnlyDictionary<int, double>? _tagShares;
+
+    /// <summary>Udio jela koja imaju pojedinu oznaku (0-1); oznaka na većini jela ne razlikuje preporučeno jelo od ostalih.</summary>
+    public IReadOnlyDictionary<int, double> TagShares => _tagShares ??= Items.Values
+        .SelectMany(x => x.TagIds)
+        .GroupBy(id => id)
+        .ToDictionary(g => g.Key, g => (double)g.Count() / Items.Count);
 }
