@@ -48,6 +48,16 @@ public class OrderService(
             query = query.Where(x => x.Type == request.Type);
         }
 
+        if (request.DiningTableId.HasValue)
+        {
+            query = query.Where(x => x.DiningTableId == request.DiningTableId);
+        }
+
+        if (request.WaiterId.HasValue)
+        {
+            query = query.Where(x => x.WaiterId == request.WaiterId);
+        }
+
         if (request.DateFrom.HasValue)
         {
             query = query.Where(x => x.CreatedAt >= request.DateFrom);

@@ -147,6 +147,8 @@ class OrdersProvider extends ChangeNotifier {
   String historySearch = '';
   OrderStatus? historyStatus;
   OrderType? historyType;
+  int? historyTableId;
+  int? historyWaiterId;
   DateTime? historyDateFrom;
   DateTime? historyDateTo;
 
@@ -164,6 +166,8 @@ class OrdersProvider extends ChangeNotifier {
           if (historySearch.isNotEmpty) 'search': historySearch,
           if (historyStatus != null) 'status': historyStatus!.value,
           if (historyType != null) 'type': historyType!.value,
+          if (historyTableId != null) 'diningTableId': historyTableId,
+          if (historyWaiterId != null) 'waiterId': historyWaiterId,
           if (historyDateFrom != null) 'dateFrom': historyDateFrom!.toUtc().toIso8601String(),
           if (historyDateTo != null) 'dateTo': historyDateTo!.toUtc().toIso8601String(),
         },
@@ -187,6 +191,10 @@ class OrdersProvider extends ChangeNotifier {
     bool clearStatus = false,
     OrderType? type,
     bool clearType = false,
+    int? tableId,
+    bool clearTable = false,
+    int? waiterId,
+    bool clearWaiter = false,
     DateTime? dateFrom,
     bool clearDateFrom = false,
     DateTime? dateTo,
@@ -202,6 +210,16 @@ class OrdersProvider extends ChangeNotifier {
       historyType = null;
     } else if (type != null) {
       historyType = type;
+    }
+    if (clearTable) {
+      historyTableId = null;
+    } else if (tableId != null) {
+      historyTableId = tableId;
+    }
+    if (clearWaiter) {
+      historyWaiterId = null;
+    } else if (waiterId != null) {
+      historyWaiterId = waiterId;
     }
     if (clearDateFrom) {
       historyDateFrom = null;

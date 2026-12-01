@@ -12,6 +12,8 @@ public class OrderListRequest : LookupListRequest
 
     public OrderType? Type { get; set; }
     public int? UserId { get; set; }
+    public int? DiningTableId { get; set; }
+    public int? WaiterId { get; set; }
     public DateTime? DateFrom { get; set; }
     public DateTime? DateTo { get; set; }
 }

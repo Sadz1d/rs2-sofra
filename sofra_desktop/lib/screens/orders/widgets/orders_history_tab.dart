@@ -5,6 +5,7 @@ import '../../../models/order.dart';
 import '../../../models/order_status.dart';
 import '../../../models/order_type.dart';
 import '../../../providers/orders_provider.dart';
+import '../../../providers/tables_provider.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/formatting.dart';
 import '../../../widgets/app_dropdown.dart';
@@ -34,6 +35,9 @@ class _OrdersHistoryTabState extends State<OrdersHistoryTab> {
       if (orders.historyPage == null) {
         orders.loadHistory();
       }
+      final tables = context.read<TablesProvider>();
+      if (tables.tables.isEmpty) tables.loadAll();
+      tables.loadKonobarOptions();
     });
   }
 
@@ -59,6 +63,8 @@ class _OrdersHistoryTabState extends State<OrdersHistoryTab> {
             extraFilters: [
               _StatusDropdown(value: orders.historyStatus),
               _TypeDropdown(value: orders.historyType),
+              _TableDropdown(value: orders.historyTableId),
+              _WaiterDropdown(value: orders.historyWaiterId),
               _DateRangeButton(from: orders.historyDateFrom, to: orders.historyDateTo),
             ],
           ),
@@ -186,6 +192,56 @@ class _TypeDropdown extends StatelessWidget {
               type: selected,
               clearType: selected == null,
             ),
+      ),
+    );
+  }
+}
+
+class _TableDropdown extends StatelessWidget {
+  const _TableDropdown({required this.value});
+
+  final int? value;
+
+  @override
+  Widget build(BuildContext context) {
+    final tables = context.watch<TablesProvider>().tables;
+    return SizedBox(
+      width: 150,
+      child: AppDropdown<int?>(
+        value: value,
+        dense: true,
+        label: 'Sto',
+        options: [
+          DropdownOption(null, 'Svi'),
+          for (final table in tables) DropdownOption(table.id, 'Sto ${table.number}'),
+        ],
+        onChanged: (selected) =>
+            context.read<OrdersProvider>().setHistoryFilters(tableId: selected, clearTable: selected == null),
+      ),
+    );
+  }
+}
+
+class _WaiterDropdown extends StatelessWidget {
+  const _WaiterDropdown({required this.value});
+
+  final int? value;
+
+  @override
+  Widget build(BuildContext context) {
+    final waiters = context.watch<TablesProvider>().konobarOptions;
+    return SizedBox(
+      width: 190,
+      child: AppDropdown<int?>(
+        value: value,
+        dense: true,
+        label: 'Konobar',
+        options: [
+          DropdownOption(null, 'Svi'),
+          for (final waiter in waiters) DropdownOption(waiter.id, waiter.fullName),
+        ],
+        onChanged: (selected) =>
+            context.read<OrdersProvider>().setHistoryFilters(waiterId: selected, clearWaiter: selected == null),
       ),
     );
   }
