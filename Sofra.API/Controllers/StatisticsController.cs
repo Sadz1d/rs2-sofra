@@ -64,6 +64,24 @@ public class StatisticsController(IStatisticsService service, IRecommendationSta
         return Ok(result);
     }
 
+    /// <summary>Broj narudzbi i promet po satu dana (lokalno vrijeme restorana).</summary>
+    [HttpGet("peak-hours")]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<ActionResult<IReadOnlyList<PeakHourStatItem>>> PeakHours([FromQuery] DateRangeRequest request, CancellationToken cancellationToken)
+    {
+        var result = await service.GetPeakHoursAsync(request, cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>Promet i prosjecna ocjena usluge po konobaru.</summary>
+    [HttpGet("waiters")]
+    [Authorize(Roles = Roles.Admin)]
+    public async Task<ActionResult<IReadOnlyList<WaiterStatItem>>> Waiters([FromQuery] DateRangeRequest request, CancellationToken cancellationToken)
+    {
+        var result = await service.GetWaiterStatsAsync(request, cancellationToken);
+        return Ok(result);
+    }
+
     /// <summary>Prikazi, klikovi i CTR preporuka te udio narudzbi s preporucenim jelom u periodu.</summary>
     [HttpGet("recommendations/summary")]
     [Authorize(Roles = Roles.Admin)]

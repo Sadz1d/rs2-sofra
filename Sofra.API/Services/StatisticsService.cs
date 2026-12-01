@@ -12,7 +12,7 @@ using Sofra.API.Services.Interfaces;
 
 namespace Sofra.API.Services;
 
-public class StatisticsService(AppDbContext dbContext) : IStatisticsService
+public class StatisticsService(AppDbContext dbContext, IRestaurantClock clock) : IStatisticsService
 {
     public async Task<IReadOnlyList<RevenueStatItem>> GetRevenueAsync(RevenueStatisticsRequest request, CancellationToken cancellationToken = default)
     {
@@ -114,6 +114,58 @@ public class StatisticsService(AppDbContext dbContext) : IStatisticsService
             .ToDictionaryAsync(x => x.Id, x => x.Name, cancellationToken);
 
         return raw.Select(x => new ZoneOccupancyStatItem(x.ZoneId, names.GetValueOrDefault(x.ZoneId, string.Empty), x.Count, x.Guests)).ToList();
+    }
+
+    public async Task<IReadOnlyList<PeakHourStatItem>> GetPeakHoursAsync(DateRangeRequest request, CancellationToken cancellationToken = default)
+    {
+        var (fromUtc, toUtc) = ToRange(request.DateFrom, request.DateTo);
+
+        // Grupisanje po (UTC datum, UTC sat) u bazi; u lokalni sat restorana se pretvara u memoriji jer pomak zavisi od datuma (ljetno vrijeme).
+        var raw = await dbContext.Orders.AsNoTracking()
+            .Where(x => x.CreatedAt >= fromUtc && x.CreatedAt < toUtc && x.Status != OrderStatus.Cancelled)
+            .GroupBy(x => new { x.CreatedAt.Date, x.CreatedAt.Hour })
+            .Select(g => new { g.Key.Date, g.Key.Hour, Count = g.Count(), Total = g.Sum(x => x.Total) })
+            .ToListAsync(cancellationToken);
+
+        return raw
+            .GroupBy(x => clock.ToLocal(x.Date.AddHours(x.Hour)).Hour)
+            .Select(g => new PeakHourStatItem(g.Key, g.Sum(x => x.Count), g.Sum(x => x.Total)))
+            .OrderBy(x => x.Hour)
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<WaiterStatItem>> GetWaiterStatsAsync(DateRangeRequest request, CancellationToken cancellationToken = default)
+    {
+        var (fromUtc, toUtc) = ToRange(request.DateFrom, request.DateTo);
+
+        var orders = await dbContext.Orders.AsNoTracking()
+            .Where(x => x.WaiterId != null && x.CreatedAt >= fromUtc && x.CreatedAt < toUtc && x.Status != OrderStatus.Cancelled)
+            .GroupBy(x => x.WaiterId!.Value)
+            .Select(g => new { WaiterId = g.Key, Count = g.Count(), Revenue = g.Sum(x => x.Total) })
+            .ToListAsync(cancellationToken);
+
+        var ratings = await dbContext.Reviews.AsNoTracking()
+            .Where(x => x.WaiterId != null && x.CreatedAt >= fromUtc && x.CreatedAt < toUtc)
+            .GroupBy(x => x.WaiterId!.Value)
+            .Select(g => new { WaiterId = g.Key, Average = g.Average(x => (decimal)x.Rating), Count = g.Count() })
+            .ToListAsync(cancellationToken);
+
+        var waiterIds = orders.Select(x => x.WaiterId).Union(ratings.Select(x => x.WaiterId)).ToList();
+        var names = await dbContext.Users.AsNoTracking()
+            .Where(x => waiterIds.Contains(x.Id))
+            .ToDictionaryAsync(x => x.Id, x => x.FirstName + " " + x.LastName, cancellationToken);
+
+        return waiterIds
+            .Select(id =>
+            {
+                var order = orders.FirstOrDefault(x => x.WaiterId == id);
+                var rating = ratings.FirstOrDefault(x => x.WaiterId == id);
+                return new WaiterStatItem(
+                    id, names.GetValueOrDefault(id, string.Empty), order?.Count ?? 0, order?.Revenue ?? 0m,
+                    rating is null ? null : Math.Round(rating.Average, 2), rating?.Count ?? 0);
+            })
+            .OrderByDescending(x => x.Revenue)
+            .ToList();
     }
 
     public async Task<AverageRatingResponse> GetAverageRatingAsync(DateRangeRequest request, CancellationToken cancellationToken = default)
