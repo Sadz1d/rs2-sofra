@@ -15,6 +15,8 @@ class ReservationListItem {
     required this.createdAt,
     this.diningTableId,
     this.diningTableNumber,
+    this.processedByName,
+    this.processedAt,
   });
 
   final int id;
@@ -29,6 +31,8 @@ class ReservationListItem {
   final int? diningTableNumber;
   final ReservationStatus status;
   final DateTime createdAt;
+  final String? processedByName;
+  final DateTime? processedAt;
 
   factory ReservationListItem.fromJson(Map<String, dynamic> json) => ReservationListItem(
         id: json['id'] as int,
@@ -41,6 +45,8 @@ class ReservationListItem {
         zoneName: json['zoneName'] as String,
         diningTableId: json['diningTableId'] as int?,
         diningTableNumber: json['diningTableNumber'] as int?,
+        processedByName: json['processedByName'] as String?,
+        processedAt: json['processedAt'] == null ? null : DateTime.parse(json['processedAt'] as String),
         status: ReservationStatus.fromValue(json['status'] as int),
         createdAt: DateTime.parse(json['createdAt'] as String),
       );

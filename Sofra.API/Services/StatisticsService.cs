@@ -267,7 +267,7 @@ public class StatisticsService(AppDbContext dbContext, IRestaurantClock clock) :
                 x.ReservationAt, x.DurationMinutes, x.Guests,
                 x.ZoneId, x.Zone.Name,
                 x.DiningTableId, x.DiningTable == null ? null : x.DiningTable.Number,
-                x.Status, x.CreatedAt, null, null, null, Array.Empty<AllowedTransition>()))
+                x.Status, x.CreatedAt, null, null, null, null, null, Array.Empty<AllowedTransition>()))
             .ToListAsync(cancellationToken);
 
         var tablesTotal = await dbContext.DiningTables.AsNoTracking().CountAsync(x => x.IsActive, cancellationToken);

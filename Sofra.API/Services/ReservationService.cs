@@ -75,7 +75,9 @@ public class ReservationService(
             x.ReservationAt, x.DurationMinutes, x.Guests,
             x.ZoneId, x.Zone.Name,
             x.DiningTableId, x.DiningTable == null ? null : x.DiningTable.Number,
-            x.Status, x.CreatedAt, x.Note, x.RejectReason, x.AlternativeAt, Array.Empty<AllowedTransition>()));
+            x.Status, x.CreatedAt, x.Note, x.RejectReason, x.AlternativeAt,
+            x.ProcessedBy == null ? null : x.ProcessedBy.FirstName + " " + x.ProcessedBy.LastName, x.ProcessedAt,
+            Array.Empty<AllowedTransition>()));
 
         var page = await projected.ToPagedResultAsync(request, cancellationToken);
 

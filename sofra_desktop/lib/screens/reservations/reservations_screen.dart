@@ -116,6 +116,7 @@ class _Table extends StatelessWidget {
         PaginatedTableColumn(label: 'Zona'),
         PaginatedTableColumn(label: 'Sto'),
         PaginatedTableColumn(label: 'Status'),
+        PaginatedTableColumn(label: 'Obradio'),
       ],
       items: page.items,
       page: page.page,
@@ -131,6 +132,14 @@ class _Table extends StatelessWidget {
           DataCell(Text(item.zoneName), onTap: onTap),
           DataCell(Text(item.diningTableNumber != null ? '${item.diningTableNumber}' : '—'), onTap: onTap),
           DataCell(_StatusPill(status: item.status), onTap: onTap),
+          DataCell(
+            Text(
+              item.processedByName == null || item.processedAt == null
+                  ? '—'
+                  : '${item.processedByName} · ${formatDateTime(item.processedAt!)}',
+            ),
+            onTap: onTap,
+          ),
         ];
       },
     );
