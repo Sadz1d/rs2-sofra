@@ -155,6 +155,11 @@ class _Body extends StatelessWidget {
             ),
           if (order.isPaid && order.status.isActive) ...[
             const SizedBox(height: 8),
+            const SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(onPressed: null, child: Text('Otkaži narudžbu')),
+            ),
+            const SizedBox(height: 4),
             Text(
               'Plaćena narudžba zahtijeva povrat sredstava prije otkazivanja.',
               style: Theme.of(context).textTheme.bodySmall,
