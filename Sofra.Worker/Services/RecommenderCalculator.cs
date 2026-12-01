@@ -31,20 +31,15 @@ public sealed class RecommenderCalculator(
     private const int ViewInteractionType = 0;
 
     private const int RecentDays = 30;
+    private const int WeekDays = 7;
     private const string LockResource = "sofra-recommender-recalculate";
-
-    // Težine izvedene popularnosti (zbir = 1): najviše vrijedi nedavna potražnja, a ukupna potražnja, pregledi i omiljena
-    // daju stabilnost i signal za jela koja se otvaraju ali se još ne naručuju.
-    public const double WeightOrdersRecent = 0.40;
-    public const double WeightOrdersTotal = 0.20;
-    public const double WeightViews = 0.20;
-    public const double WeightFavorites = 0.20;
 
     public async Task<RecommenderRecalculationResult> RecalculateAsync(CancellationToken cancellationToken)
     {
         var stopwatch = Stopwatch.StartNew();
         var now = DateTime.UtcNow;
         var since = now.AddDays(-RecentDays);
+        var sinceWeek = now.AddDays(-WeekDays);
         var minPairCount = options.Value.MinPairCount;
 
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
@@ -61,7 +56,8 @@ public sealed class RecommenderCalculator(
 
         var orders = (await dbContext.Database.SqlQuery<OrderCountRow>($"""
             SELECT x.MenuItemId AS MenuItemId, COUNT(*) AS Total,
-                   COALESCE(SUM(CASE WHEN x.CreatedAt >= {since} THEN 1 ELSE 0 END), 0) AS Recent
+                   COALESCE(SUM(CASE WHEN x.CreatedAt >= {since} THEN 1 ELSE 0 END), 0) AS Recent,
+                   COALESCE(SUM(CASE WHEN x.CreatedAt >= {sinceWeek} THEN 1 ELSE 0 END), 0) AS Week
             FROM (
                 SELECT DISTINCT oi.OrderId, oi.MenuItemId, o.CreatedAt
                 FROM OrderItems oi
@@ -90,7 +86,6 @@ public sealed class RecommenderCalculator(
             """).ToListAsync(cancellationToken)).ToDictionary(x => x.MenuItemId, x => x.Average);
 
         var tags = await LoadLinksAsync("MenuItemDietaryTags", "DietaryTagId", cancellationToken);
-        var allergens = await LoadLinksAsync("MenuItemAllergens", "AllergenId", cancellationToken);
 
         var pairRows = await dbContext.Database.SqlQuery<PairRow>($"""
             WITH oi AS (
@@ -107,12 +102,10 @@ public sealed class RecommenderCalculator(
             """).ToListAsync(cancellationToken);
 
         // Statistika jela -------------------------------------------------------------------------------------------
-        var maxRecent = items.Select(x => orders.TryGetValue(x.Id, out var o) ? o.Recent : 0).DefaultIfEmpty(0).Max();
-        var maxTotal = items.Select(x => orders.TryGetValue(x.Id, out var o) ? o.Total : 0).DefaultIfEmpty(0).Max();
-        var maxViews = items.Select(x => views.GetValueOrDefault(x.Id)).DefaultIfEmpty(0).Max();
-        var maxFavorites = items.Select(x => favorites.GetValueOrDefault(x.Id)).DefaultIfEmpty(0).Max();
-        var minPrice = items.Count == 0 ? 0m : items.Min(x => x.Price);
-        var maxPrice = items.Count == 0 ? 0m : items.Max(x => x.Price);
+        var recentCounts = items.Select(x => orders.TryGetValue(x.Id, out var o) ? o.Recent : 0).ToList();
+        var minRecent = recentCounts.DefaultIfEmpty(0).Min();
+        var maxRecent = recentCounts.DefaultIfEmpty(0).Max();
+        var (lowerTercile, upperTercile) = PriceTerciles(items.Select(x => x.Price).ToList());
 
         var existing = await dbContext.MenuItemStats.ToDictionaryAsync(x => x.MenuItemId, cancellationToken);
 
@@ -120,6 +113,7 @@ public sealed class RecommenderCalculator(
         {
             orders.TryGetValue(item.Id, out var orderCount);
             var recent = orderCount?.Recent ?? 0;
+            var week = orderCount?.Week ?? 0;
             var total = orderCount?.Total ?? 0;
             var viewCount = views.GetValueOrDefault(item.Id);
             var favoriteCount = favorites.GetValueOrDefault(item.Id);
@@ -134,12 +128,13 @@ public sealed class RecommenderCalculator(
 
             stats.OrdersTotal = total;
             stats.OrdersLast30Days = recent;
+            stats.OrdersLast7Days = week;
             stats.ViewCount = viewCount;
             stats.FavoriteCount = favoriteCount;
             stats.AvgRating = average;
             stats.AvgRatingNormalized = NormalizeRating(average);
-            stats.PopularityScore = Popularity(recent, maxRecent, total, maxTotal, viewCount, maxViews, favoriteCount, maxFavorites);
-            stats.FeatureVectorJson = BuildFeatureVector(item, minPrice, maxPrice, tags, allergens);
+            stats.PopularityScore = Popularity(recent, minRecent, maxRecent);
+            stats.FeatureVectorJson = BuildFeatureVector(item, lowerTercile, upperTercile, tags);
             stats.ComputedAt = now;
         }
 
@@ -181,24 +176,24 @@ public sealed class RecommenderCalculator(
         return result;
     }
 
-    /// <summary>
-    /// Izvedena popularnost 0-1: ponderisan zbir četiri signala, svaki logaritamski normalizovan prema najvećoj vrijednosti
-    /// među jelima (ln(1+x) / ln(1+max)). Logaritam sprečava da jedno ekstremno jelo "spljošti" ostala na skali.
-    /// </summary>
-    public static decimal Popularity(int recent, int maxRecent, int total, int maxTotal, int views, int maxViews, int favorites, int maxFavorites)
-    {
-        var score =
-            WeightOrdersRecent * NormalizeLog(recent, maxRecent) +
-            WeightOrdersTotal * NormalizeLog(total, maxTotal) +
-            WeightViews * NormalizeLog(views, maxViews) +
-            WeightFavorites * NormalizeLog(favorites, maxFavorites);
+    /// <summary>Popularnost 0-1: broj narudžbi u zadnjih 30 dana, min-max normalizovan među jelima. Kad sva jela imaju isti broj, 0.</summary>
+    public static decimal Popularity(int recent, int minRecent, int maxRecent) =>
+        maxRecent <= minRecent ? 0m : Math.Round((decimal)(recent - minRecent) / (maxRecent - minRecent), 4);
 
-        return Math.Round((decimal)Math.Clamp(score, 0d, 1d), 4);
+    /// <summary>Granice cjenovnih razreda prema tercilima cijena na meniju: do donje je nisko, do gornje srednje, iznad visoko.</summary>
+    public static (decimal Lower, decimal Upper) PriceTerciles(IReadOnlyList<decimal> prices)
+    {
+        if (prices.Count == 0)
+        {
+            return (0m, 0m);
+        }
+
+        var sorted = prices.Order().ToList();
+        return (sorted[(sorted.Count - 1) / 3], sorted[2 * (sorted.Count - 1) / 3]);
     }
 
-    /// <summary>ln(1+x) / ln(1+max); 0 kad nema nijednog signala (max = 0).</summary>
-    public static double NormalizeLog(int value, int max) =>
-        max <= 0 ? 0d : Math.Log(1d + value) / Math.Log(1d + max);
+    /// <summary>0 = nisko, 1 = srednje, 2 = visoko.</summary>
+    public static int PriceTier(decimal price, decimal lower, decimal upper) => price <= lower ? 0 : price <= upper ? 1 : 2;
 
     /// <summary>(prosjek - 1) / 4: ocjena 1 daje 0, ocjena 5 daje 1; jelo bez recenzija daje 0.</summary>
     public static decimal NormalizeRating(decimal? average) =>
@@ -216,20 +211,18 @@ public sealed class RecommenderCalculator(
         return Math.Round((decimal)Math.Clamp(strength, 0d, 1d), 4);
     }
 
-    private static string BuildFeatureVector(
-        ItemRow item, decimal minPrice, decimal maxPrice, ILookup<int, int> tags, ILookup<int, int> allergens)
-    {
-        var priceNormalized = maxPrice > minPrice ? Math.Round((item.Price - minPrice) / (maxPrice - minPrice), 4) : 0m;
-
-        return JsonSerializer.Serialize(new
+    /// <summary>
+    /// Osobine jela kako ih opisuje prijava: kategorija, prehrambene oznake, cjenovni razred i period dana. API ih pretvara u
+    /// one-hot vektor jedinične dužine (Sofra.API/Recommender/FeatureVector.cs) - ovdje se samo upisuju sirove osobine.
+    /// </summary>
+    private static string BuildFeatureVector(ItemRow item, decimal lowerTercile, decimal upperTercile, ILookup<int, int> tags) =>
+        JsonSerializer.Serialize(new
         {
             categoryId = item.MenuCategoryId,
             dietaryTagIds = tags[item.Id].Order().ToArray(),
-            allergenIds = allergens[item.Id].Order().ToArray(),
+            priceTier = PriceTier(item.Price, lowerTercile, upperTercile),
             servingPeriods = item.ServingPeriods,
-            priceNormalized,
         });
-    }
 
     private async Task<ILookup<int, int>> LoadLinksAsync(string table, string column, CancellationToken cancellationToken)
     {
@@ -253,6 +246,7 @@ public sealed class RecommenderCalculator(
         public int MenuItemId { get; set; }
         public int Total { get; set; }
         public int Recent { get; set; }
+        public int Week { get; set; }
     }
 
     private sealed class CountRow

@@ -764,6 +764,9 @@ namespace Sofra.API.Data.Migrations
                     b.Property<int>("OrdersLast30Days")
                         .HasColumnType("int");
 
+                    b.Property<int>("OrdersLast7Days")
+                        .HasColumnType("int");
+
                     b.Property<int>("OrdersTotal")
                         .HasColumnType("int");
 

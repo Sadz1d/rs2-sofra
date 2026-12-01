@@ -7,6 +7,7 @@ public class MenuItemStats
     public int MenuItemId { get; set; }
     public int OrdersTotal { get; set; }
     public int OrdersLast30Days { get; set; }
+    public int OrdersLast7Days { get; set; }
     public int ViewCount { get; set; }
     public int FavoriteCount { get; set; }
     public decimal? AvgRating { get; set; }
