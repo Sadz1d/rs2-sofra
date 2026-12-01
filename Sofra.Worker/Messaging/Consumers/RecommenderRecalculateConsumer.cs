@@ -25,6 +25,12 @@ public class RecommenderRecalculateConsumer(
             "Preračun preporuka zatražen ({Trigger}, korisnik {UserId}, događaj {EventId}).",
             @event.Trigger, @event.RequestedByUserId, @event.EventId);
 
-        await services.GetRequiredService<RecommenderCalculator>().RecalculateAsync(cancellationToken);
+        var result = await services.GetRequiredService<RecommenderCalculator>().RecalculateAsync(cancellationToken);
+
+        // Tek sad (podaci su vec u bazi) API smije odbaciti keširani model i preporuke.
+        await services.GetRequiredService<WorkerEventPublisher>().PublishAsync(
+            new RecommenderRecalculatedEvent(Guid.NewGuid(), DateTime.UtcNow, result.Items, result.Pairs),
+            EventRoutingKeys.RecommenderRecalculated,
+            cancellationToken);
     }
 }

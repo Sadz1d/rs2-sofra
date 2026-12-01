@@ -52,6 +52,7 @@ builder.Services.AddSingleton<RabbitMqConnectionService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<RabbitMqConnectionService>());
 
 builder.Services.AddSingleton<RestaurantTime>();
+builder.Services.AddSingleton<WorkerEventPublisher>();
 builder.Services.AddScoped<RecommenderCalculator>();
 builder.Services.AddScoped<IEmailSender, EmailSender>();
 
