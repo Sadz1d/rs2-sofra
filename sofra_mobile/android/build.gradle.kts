@@ -19,6 +19,16 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// stripe_android vuce play-services-tapandpay (push provisioning, Google Wallet) koji nije objavljen
+// na Google Mavenu ni Maven Centralu, pa lint-vital ne moze razrijesiti zavisnosti. Aplikacija ne koristi push provisioning.
+project(":stripe_android") {
+    tasks.configureEach {
+        if (name.startsWith("lintVital")) {
+            enabled = false
+        }
+    }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
