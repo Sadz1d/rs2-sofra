@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../models/browse_item_args.dart';
 import '../../models/interaction_type.dart';
 import '../../models/menu_item.dart';
 import '../../models/recommendation.dart';
@@ -28,10 +29,13 @@ import 'widgets/review_tile.dart';
 /// (s odgovorima menadzera) koje se ucitavaju stranicu po stranicu. Jelo stize s liste, pa se prikazuje odmah; recenzije
 /// i parovi se dohvacaju zasebno. Kad je jelo otvoreno iz preporuka, [recommendationReason] objasnjava zasto se preporucuje.
 class MenuItemDetailScreen extends StatefulWidget {
-  const MenuItemDetailScreen({super.key, required this.item, this.recommendationReason});
+  const MenuItemDetailScreen({super.key, required this.item, this.recommendationReason, this.browseOnly = false});
 
   final MenuItem item;
   final String? recommendationReason;
+
+  /// Pregled bez prijave: nema omiljenih ni korpe, a donja traka poziva na prijavu.
+  final bool browseOnly;
 
   @override
   State<MenuItemDetailScreen> createState() => _MenuItemDetailScreenState();
@@ -52,8 +56,10 @@ class _MenuItemDetailScreenState extends State<MenuItemDetailScreen> {
   @override
   void initState() {
     super.initState();
-    // Otvoren detalj jela je signal za preporuke; belezi se jednom po otvaranju ekrana.
-    context.read<InteractionService>().record(InteractionType.view, menuItemId: widget.item.id);
+    // Otvoren detalj jela je signal za preporuke; belezi se jednom po otvaranju ekrana (samo za prijavljenog gosta).
+    if (!widget.browseOnly) {
+      context.read<InteractionService>().record(InteractionType.view, menuItemId: widget.item.id);
+    }
   }
 
   @override
@@ -80,18 +86,59 @@ class _MenuItemDetailScreenState extends State<MenuItemDetailScreen> {
     return Scaffold(
       body: PagedListView<Review>(
         controller: _reviews,
-        header: _Header(item: item, note: _note, reason: widget.recommendationReason, pairs: _pairs),
+        header: _Header(
+          item: item,
+          note: _note,
+          reason: widget.recommendationReason,
+          pairs: _pairs,
+          browseOnly: widget.browseOnly,
+        ),
         itemBuilder: (context, review, _) => ReviewTile(review: review),
         emptyMessage: 'Za ovo jelo još nema recenzija.',
         emptyIcon: Icons.rate_review_outlined,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screenInset),
       ),
-      bottomNavigationBar: _AddToCartBar(
-        available: item.isAvailable,
-        quantity: _quantity,
-        onDecrease: _quantity > 1 ? () => setState(() => _quantity--) : null,
-        onIncrease: _quantity < CartProvider.maxQuantity ? () => setState(() => _quantity++) : null,
-        onAdd: _addToCart,
+      bottomNavigationBar: widget.browseOnly
+          ? const _LoginPromptBar()
+          : _AddToCartBar(
+              available: item.isAvailable,
+              quantity: _quantity,
+              onDecrease: _quantity > 1 ? () => setState(() => _quantity--) : null,
+              onIncrease: _quantity < CartProvider.maxQuantity ? () => setState(() => _quantity++) : null,
+              onAdd: _addToCart,
+            ),
+    );
+  }
+}
+
+/// Donja traka detalja pri pregledu bez prijave: narucivanje je dostupno tek nakon prijave.
+class _LoginPromptBar extends StatelessWidget {
+  const _LoginPromptBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      elevation: 8,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.section),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Za naručivanje i omiljena jela prijavite se.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.gap),
+              FilledButton(
+                onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+                child: const Text('Prijavi se'),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -154,8 +201,15 @@ class _AddToCartBar extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.item, required this.note, required this.reason, required this.pairs});
+  const _Header({
+    required this.item,
+    required this.note,
+    required this.reason,
+    required this.pairs,
+    required this.browseOnly,
+  });
 
+  final bool browseOnly;
   final MenuItem item;
   final String? reason;
   final Future<List<PairedItem>> pairs;
@@ -193,7 +247,7 @@ class _Header extends StatelessWidget {
             Positioned(
               top: MediaQuery.paddingOf(context).top + 8,
               right: AppSpacing.section,
-              child: FavoriteButton(item: item),
+              child: browseOnly ? const SizedBox.shrink() : FavoriteButton(item: item),
             ),
           ],
         ),
@@ -234,7 +288,7 @@ class _Header extends StatelessWidget {
                 const SizedBox(height: AppSpacing.section),
                 Text(description, style: theme.textTheme.bodyLarge?.copyWith(color: AppColors.muted)),
               ],
-              if (item.isAvailable) ...[
+              if (item.isAvailable && !browseOnly) ...[
                 const SizedBox(height: AppSpacing.section),
                 TextField(
                   controller: note,
@@ -247,7 +301,7 @@ class _Header extends StatelessWidget {
                   ),
                 ),
               ],
-              _PairsSection(pairs: pairs),
+              _PairsSection(pairs: pairs, browseOnly: browseOnly),
               const SizedBox(height: AppSpacing.section + 4),
               Text(reviewCount == 0 ? 'Recenzije' : 'Recenzije ($reviewCount)', style: theme.textTheme.titleMedium),
               const SizedBox(height: AppSpacing.gap),
@@ -290,9 +344,10 @@ class _ReasonBanner extends StatelessWidget {
 /// "Često se naručuje uz": jela koja gosti najčešće naruče zajedno s ovim. Sekcije nema dok se ne učita, kad nema
 /// parova ili kad dohvat ne uspije - ona je dopuna detalja, ne njihov uslov.
 class _PairsSection extends StatelessWidget {
-  const _PairsSection({required this.pairs});
+  const _PairsSection({required this.pairs, required this.browseOnly});
 
   final Future<List<PairedItem>> pairs;
+  final bool browseOnly;
 
   static const _cardHeight = 168.0;
 
@@ -318,7 +373,10 @@ class _PairsSection extends StatelessWidget {
                 separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.gap),
                 itemBuilder: (context, index) => _PairCard(
                   pair: items[index],
-                  onTap: () => Navigator.of(context).pushNamed(AppRoutes.menuItem, arguments: items[index].item),
+                  onTap: () => Navigator.of(context).pushNamed(
+                    AppRoutes.menuItem,
+                    arguments: browseOnly ? BrowseItemArgs(items[index].item) : items[index].item,
+                  ),
                 ),
               ),
             ),

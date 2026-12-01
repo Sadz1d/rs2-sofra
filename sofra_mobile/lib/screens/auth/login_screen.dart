@@ -96,6 +96,13 @@ class _LoginScreenState extends State<LoginScreen> with FormSubmitMixin<LoginScr
             ),
           ],
         ),
+        Center(
+          child: TextButton.icon(
+            onPressed: () => Navigator.of(context).pushNamed(AppRoutes.browse),
+            icon: const Icon(Icons.restaurant_menu_outlined, size: 18),
+            label: const Text('Pregledaj meni bez prijave'),
+          ),
+        ),
       ],
     );
   }

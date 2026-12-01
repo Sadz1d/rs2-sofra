@@ -14,7 +14,10 @@ import 'news_card.dart';
 /// Obavijesti restorana (m13): lista aktuelnih objava, najnovije prve, s pretragom po naslovu i tekstu. Dodir na
 /// obavijest otvara njen detalj.
 class NewsScreen extends StatefulWidget {
-  const NewsScreen({super.key});
+  const NewsScreen({super.key, this.browseOnly = false});
+
+  /// Pregled bez prijave: nema zvona notifikacija.
+  final bool browseOnly;
 
   @override
   State<NewsScreen> createState() => _NewsScreenState();
@@ -44,7 +47,7 @@ class _NewsScreenState extends State<NewsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Obavijesti restorana'),
-        actions: const [NotificationBell(), SizedBox(width: AppSpacing.screenInset)],
+        actions: [if (!widget.browseOnly) const NotificationBell(), const SizedBox(width: AppSpacing.screenInset)],
       ),
       body: PagedListView<NewsItem>(
         controller: _items,

@@ -10,6 +10,9 @@ class AppRoutes {
   static const register = '/register';
   static const forgotPassword = '/forgot-password';
 
+  /// Pregled menija i obavijesti bez prijave (neregistrovan gost).
+  static const browse = '/browse';
+
   /// Argument: e-mail na koji je poslan kod ([String]).
   static const resetPassword = '/reset-password';
   static const changePassword = '/change-password';

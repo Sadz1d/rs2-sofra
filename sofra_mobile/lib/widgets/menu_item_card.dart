@@ -12,10 +12,13 @@ import 'tag_pill.dart';
 /// Kartica jela u listi menija: slika, naziv, ocjena, kratak opis, oznake i cijena. Nedostupno jelo je
 /// vidljivo, ali zatamnjeno i oznaceno - gost zna zasto ga ne moze naruciti.
 class MenuItemCard extends StatelessWidget {
-  const MenuItemCard({super.key, required this.item, required this.onTap});
+  const MenuItemCard({super.key, required this.item, required this.onTap, this.allowOrdering = true});
 
   final MenuItem item;
   final VoidCallback onTap;
+
+  /// False pri pregledu bez prijave: nema srca za omiljena ni dugmeta za korpu.
+  final bool allowOrdering;
 
   static const _imageSize = 96.0;
 
@@ -41,7 +44,7 @@ class MenuItemCard extends StatelessWidget {
                       height: _imageSize,
                       borderRadius: BorderRadius.circular(AppRadius.control),
                     ),
-                    Positioned(top: 4, right: 4, child: FavoriteButton(item: item, size: 36)),
+                    if (allowOrdering) Positioned(top: 4, right: 4, child: FavoriteButton(item: item, size: 36)),
                   ],
                 ),
                 const SizedBox(width: AppSpacing.gap),
@@ -85,7 +88,7 @@ class MenuItemCard extends StatelessWidget {
                               style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
                             ),
                           ),
-                          if (item.isAvailable)
+                          if (item.isAvailable && allowOrdering)
                             IconButton.filled(
                               tooltip: 'Dodaj u korpu',
                               icon: const Icon(Icons.add),

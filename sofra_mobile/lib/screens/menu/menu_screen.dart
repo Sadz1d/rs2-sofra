@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/api_exception.dart';
+import '../../models/browse_item_args.dart';
 import '../../models/lookup_option.dart';
 import '../../models/menu_category.dart';
 import '../../models/interaction_type.dart';
@@ -26,7 +27,11 @@ import 'widgets/menu_filter_dialog.dart';
 /// Tab "Meni": jela s beskonacnim skrolom, pretragom, kategorijama (cipovi iz baze), naprednim filterima i
 /// sortiranjem. Svaka promjena filtera ponovo ucitava listu od prve stranice.
 class MenuScreen extends StatefulWidget {
-  const MenuScreen({super.key});
+  const MenuScreen({super.key, this.browseOnly = false, this.initialSort = MenuSort.nameAsc});
+
+  /// Pregled bez prijave: nema korpe, notifikacija, omiljenih ni biljezenja pretrage, a umjesto njih stoji "Prijavi se".
+  final bool browseOnly;
+  final MenuSort initialSort;
 
   @override
   State<MenuScreen> createState() => _MenuScreenState();
@@ -41,7 +46,7 @@ class _MenuScreenState extends State<MenuScreen> {
     fetch: (page, size) => _menu.items(_filter, page, size),
   );
 
-  MenuFilter _filter = const MenuFilter();
+  late MenuFilter _filter = MenuFilter(sort: widget.initialSort);
   List<MenuCategory> _categories = const [];
   List<LookupOption> _allergens = const [];
   List<LookupOption> _dietaryTags = const [];
@@ -98,7 +103,7 @@ class _MenuScreenState extends State<MenuScreen> {
   /// Zavrsena pretraga (nakon pauze u kucanju) ide u preporuke kao signal; prekratak ili obrisan tekst se ne belezi.
   void _onSearch(String value) {
     _apply(_filter.withSearch(value));
-    if (value.trim().length >= minRecordedSearchLength) {
+    if (!widget.browseOnly && value.trim().length >= minRecordedSearchLength) {
       context.read<InteractionService>().record(InteractionType.search, searchTerm: value.trim());
     }
   }
@@ -127,9 +132,16 @@ class _MenuScreenState extends State<MenuScreen> {
           child: Row(
             children: [
               Expanded(child: Text('Meni', style: Theme.of(context).textTheme.headlineSmall)),
-              const CartButton(),
-              const SizedBox(width: 8),
-              const NotificationBell(),
+              if (widget.browseOnly)
+                FilledButton(
+                  onPressed: () => Navigator.of(context).popUntil((route) => route.isFirst),
+                  child: const Text('Prijavi se'),
+                )
+              else ...[
+                const CartButton(),
+                const SizedBox(width: 8),
+                const NotificationBell(),
+              ],
             ],
           ),
         ),
@@ -139,7 +151,11 @@ class _MenuScreenState extends State<MenuScreen> {
             header: _controls(),
             itemBuilder: (context, item, _) => MenuItemCard(
               item: item,
-              onTap: () => Navigator.of(context).pushNamed(AppRoutes.menuItem, arguments: item),
+              allowOrdering: !widget.browseOnly,
+              onTap: () => Navigator.of(context).pushNamed(
+                AppRoutes.menuItem,
+                arguments: widget.browseOnly ? BrowseItemArgs(item) : item,
+              ),
             ),
             emptyMessage: 'Nijedno jelo ne odgovara odabranim filterima.',
             emptyIcon: Icons.search_off,

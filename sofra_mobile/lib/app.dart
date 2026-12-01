@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
+import 'models/browse_item_args.dart';
 import 'models/menu_item.dart';
 import 'models/news_item.dart';
 import 'models/recommendation.dart';
@@ -9,6 +10,7 @@ import 'models/user_profile.dart';
 import 'models/order_detail.dart';
 import 'providers/auth_provider.dart';
 import 'screens/auth/change_password_screen.dart';
+import 'screens/browse/browse_shell.dart';
 import 'screens/auth/forgot_password_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/auth/reset_password_screen.dart';
@@ -85,6 +87,7 @@ class _SofraAppState extends State<SofraApp> {
     final arguments = settings.arguments;
     final Widget screen = switch (settings.name) {
       AppRoutes.register => const RegisterScreen(),
+      AppRoutes.browse => const BrowseShell(),
       AppRoutes.forgotPassword => const ForgotPasswordScreen(),
       AppRoutes.resetPassword => ResetPasswordScreen(email: arguments as String),
       AppRoutes.changePassword => const ChangePasswordScreen(),
@@ -95,6 +98,7 @@ class _SofraAppState extends State<SofraApp> {
           item: item,
           recommendationReason: reason,
         ),
+        BrowseItemArgs(:final item) => MenuItemDetailScreen(item: item, browseOnly: true),
         _ => MenuItemDetailScreen(item: arguments as MenuItem),
       },
       AppRoutes.favorites => const FavoritesScreen(),
