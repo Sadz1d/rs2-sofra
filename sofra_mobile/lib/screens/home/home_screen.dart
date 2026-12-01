@@ -46,7 +46,7 @@ class HomeScreen extends StatelessWidget {
 class _HomeView extends StatelessWidget {
   const _HomeView();
 
-  static const _horizontalListHeight = 214.0;
+  static const _horizontalListHeight = 232.0;
   static const _promotionHeight = 150.0;
 
   @override

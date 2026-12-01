@@ -360,7 +360,7 @@ class _PairCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(formatMoney(item.price), style: theme.textTheme.bodySmall),
                     Text(
-                      'Zajedno u ${pair.pairCount} ${pluralize(pair.pairCount, one: 'narudžbi', few: 'narudžbe', many: 'narudžbi')}',
+                      'Zajedno: ${pair.pairCount}×',
                       style: theme.textTheme.bodySmall?.copyWith(color: AppColors.muted),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

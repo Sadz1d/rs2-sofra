@@ -147,7 +147,7 @@ void main() {
 
       expect(find.text('Često se naručuje uz'), findsOneWidget);
       expect(find.text('Baklava'), findsOneWidget);
-      expect(find.text('Zajedno u 6 narudžbi'), findsOneWidget);
+      expect(find.text('Zajedno: 6×'), findsOneWidget);
       expect(find.text('Visoko ocijenjeno – gosti ga ocjenjuju s 4,0 ★'), findsOneWidget);
     });
 
