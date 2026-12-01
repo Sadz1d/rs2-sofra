@@ -16,7 +16,7 @@ import '../../widgets/notification_bell.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/state_views.dart';
 import 'widgets/active_order_card.dart';
-import 'widgets/news_card.dart';
+import '../news/news_card.dart';
 import 'widgets/promotion_banner.dart';
 import 'widgets/recommended_card.dart';
 
@@ -132,7 +132,11 @@ class _HomeView extends StatelessWidget {
           const SizedBox(height: AppSpacing.section + 4),
           Padding(
             padding: sidePadding,
-            child: const SectionHeader(title: 'Obavijesti restorana', icon: Icons.campaign_outlined),
+            child: SectionHeader(
+              title: 'Obavijesti restorana',
+              icon: Icons.campaign_outlined,
+              onSeeAll: () => Navigator.of(context).pushNamed(AppRoutes.news),
+            ),
           ),
           const SizedBox(height: AppSpacing.gap),
           _SectionBody(
@@ -146,7 +150,10 @@ class _HomeView extends StatelessWidget {
                   for (final item in items)
                     Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.gap),
-                      child: NewsCard(item: item),
+                      child: NewsCard(
+                        item: item,
+                        onTap: () => Navigator.of(context).pushNamed(AppRoutes.newsDetail, arguments: item),
+                      ),
                     ),
                 ],
               ),

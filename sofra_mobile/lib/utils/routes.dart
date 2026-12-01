@@ -26,6 +26,12 @@ class AppRoutes {
   /// Argument: id vec kreirane narudzbe koju treba platiti ([int]); bez argumenta se narucuje i placa sadrzaj korpe.
   static const checkout = '/checkout';
 
+  /// Lista obavijesti restorana.
+  static const news = '/news';
+
+  /// Argument: obavijest ([NewsItem]).
+  static const newsDetail = '/news-detail';
+
   /// Argument: id narudzbe ([int]).
   static const orderTracking = '/order-tracking';
 
