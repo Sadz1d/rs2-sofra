@@ -81,6 +81,90 @@ class AverageRating {
       );
 }
 
+/// Uspjesnost preporuka u periodu: prikazi, klikovi, CTR (0-1) i udio narudzbi koje sadrze jelo preporuceno gostu prije narudzbe.
+class RecommendationSummary {
+  const RecommendationSummary({
+    required this.shown,
+    required this.clicked,
+    required this.ctr,
+    required this.ordersTotal,
+    required this.ordersWithRecommendedItem,
+    required this.orderShare,
+    required this.attributionWindowDays,
+  });
+
+  final int shown;
+  final int clicked;
+  final double ctr;
+  final int ordersTotal;
+  final int ordersWithRecommendedItem;
+  final double orderShare;
+  final int attributionWindowDays;
+
+  factory RecommendationSummary.fromJson(Map<String, dynamic> json) => RecommendationSummary(
+        shown: json['shown'] as int,
+        clicked: json['clicked'] as int,
+        ctr: (json['ctr'] as num).toDouble(),
+        ordersTotal: json['ordersTotal'] as int,
+        ordersWithRecommendedItem: json['ordersWithRecommendedItem'] as int,
+        orderShare: (json['orderShare'] as num).toDouble(),
+        attributionWindowDays: json['attributionWindowDays'] as int,
+      );
+}
+
+/// CTR za jedan dan ili mjesec; [periodStart] je UTC ponoc.
+class RecommendationCtrPoint {
+  const RecommendationCtrPoint({
+    required this.periodStart,
+    required this.shown,
+    required this.clicked,
+    required this.ctr,
+  });
+
+  final DateTime periodStart;
+  final int shown;
+  final int clicked;
+  final double ctr;
+
+  factory RecommendationCtrPoint.fromJson(Map<String, dynamic> json) => RecommendationCtrPoint(
+        periodStart: DateTime.parse(json['periodStart'] as String),
+        shown: json['shown'] as int,
+        clicked: json['clicked'] as int,
+        ctr: (json['ctr'] as num).toDouble(),
+      );
+}
+
+/// Preporucivano jelo s brojem prikaza, klikova i CTR-om.
+class RecommendationItemStat {
+  const RecommendationItemStat({
+    required this.menuItemId,
+    required this.name,
+    required this.categoryName,
+    required this.imageUrl,
+    required this.shown,
+    required this.clicked,
+    required this.ctr,
+  });
+
+  final int menuItemId;
+  final String name;
+  final String categoryName;
+  final String? imageUrl;
+  final int shown;
+  final int clicked;
+  final double ctr;
+
+  factory RecommendationItemStat.fromJson(Map<String, dynamic> json) => RecommendationItemStat(
+        menuItemId: json['menuItemId'] as int,
+        name: json['menuItemName'] as String,
+        categoryName: json['categoryName'] as String,
+        imageUrl: json['imageUrl'] as String?,
+        shown: json['shown'] as int,
+        clicked: json['clicked'] as int,
+        ctr: (json['ctr'] as num).toDouble(),
+      );
+}
+
 class StatisticsData {
   const StatisticsData({
     required this.revenue,
@@ -89,6 +173,8 @@ class StatisticsData {
     required this.topItems,
     required this.zoneOccupancy,
     required this.averageRating,
+    required this.recommendationSummary,
+    required this.recommendationCtr,
   });
 
   final List<RevenuePoint> revenue;
@@ -97,6 +183,8 @@ class StatisticsData {
   final List<TopMenuItem> topItems;
   final List<ZoneOccupancy> zoneOccupancy;
   final AverageRating averageRating;
+  final RecommendationSummary recommendationSummary;
+  final List<RecommendationCtrPoint> recommendationCtr;
 
   double get revenueTotal => revenue.fold(0, (sum, point) => sum + point.total);
 

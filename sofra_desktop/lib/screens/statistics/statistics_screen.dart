@@ -6,6 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/date_range_field.dart';
 import '../../widgets/error_view.dart';
 import '../../widgets/loading_view.dart';
+import 'widgets/recommendation_cards.dart';
 import 'widgets/statistics_cards.dart';
 
 class StatisticsScreen extends StatefulWidget {
@@ -53,6 +54,11 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
     final topItems = TopItemsCard(items: data.topItems);
     final zones = ZoneOccupancyCard(zones: data.zoneOccupancy);
     final rating = AverageRatingCard(rating: data.averageRating);
+    final recommendationCtr = RecommendationCtrChartCard(
+      points: data.recommendationCtr,
+      granularity: statistics.granularity,
+    );
+    final recommendationItems = RecommendationItemsCard(statistics: statistics);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,12 +90,42 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                         card,
                         const SizedBox(height: 20),
                       ],
+                    const _SectionTitle(
+                      title: 'Uspješnost preporuka',
+                      subtitle: 'Prikazi i klikovi na preporučena jela u mobilnoj aplikaciji te narudžbe koje ih slijede',
+                    ),
+                    const SizedBox(height: 12),
+                    RecommendationSummaryCards(summary: data.recommendationSummary),
+                    const SizedBox(height: 20),
+                    recommendationCtr,
+                    const SizedBox(height: 20),
+                    recommendationItems,
+                    const SizedBox(height: 20),
                   ],
                 ),
               );
             },
           ),
         ),
+      ],
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle({required this.title, required this.subtitle});
+
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: theme.textTheme.titleLarge),
+        Text(subtitle, style: theme.textTheme.bodySmall),
       ],
     );
   }

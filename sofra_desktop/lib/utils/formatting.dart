@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 /// dodatnih lokalizacionih podataka za 'bs' koji intl ne garantuje unaprijed.
 final _decimalFormat = NumberFormat('#,##0.00', 'de_DE');
 final _integerFormat = NumberFormat('#,##0', 'de_DE');
+final _percentFormat = NumberFormat('#,##0.0', 'de_DE');
 final _dateFormat = DateFormat('dd.MM.yyyy.');
 final _timeFormat = DateFormat('HH:mm');
 final _dateTimeFormat = DateFormat('dd.MM.yyyy. HH:mm');
@@ -12,6 +13,9 @@ final _dateTimeFormat = DateFormat('dd.MM.yyyy. HH:mm');
 String formatMoney(num value) => '${_decimalFormat.format(value)} KM';
 
 String formatInt(num value) => _integerFormat.format(value);
+
+/// Udio 0-1 kao postotak s jednom decimalom, npr. 0.2236 -> "22,4 %".
+String formatPercent(double ratio) => '${_percentFormat.format(ratio * 100)} %';
 
 String formatDate(DateTime value) => _dateFormat.format(value.toLocal());
 

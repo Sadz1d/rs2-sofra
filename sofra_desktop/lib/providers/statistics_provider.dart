@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/api_exception.dart';
 import '../models/statistics_data.dart';
+import '../models/paged_result.dart';
 import '../services/api_client.dart';
 import '../utils/formatting.dart';
 
@@ -24,6 +25,18 @@ class StatisticsProvider extends ChangeNotifier {
   StatisticsPreset preset = StatisticsPreset.days30;
   RevenueGranularity granularity = RevenueGranularity.day;
   late DateTimeRange range;
+
+  /// Tabela preporucivanih jela ima vlastitu stranicu, sortiranje, pretragu i filter; raspon datuma dijeli s ostalim grafovima.
+  static const recommendationPageSize = 10;
+  static const _itemSortFields = {0: 'name', 2: 'shown', 3: 'clicked', 4: 'ctr'};
+
+  PagedResult<RecommendationItemStat>? recommendationItems;
+  bool recommendationItemsLoading = false;
+  int recommendationItemsPage = 1;
+  int recommendationSortColumn = 2;
+  bool recommendationSortAscending = false;
+  bool onlyWithoutClicks = false;
+  String recommendationSearch = '';
 
   static DateTimeRange _rangeFor(StatisticsPreset preset) {
     final now = DateTime.now();
@@ -57,6 +70,68 @@ class StatisticsProvider extends ChangeNotifier {
   }
 
   int _loadId = 0;
+  int _itemsLoadId = 0;
+
+  Map<String, dynamic> get _dates => {'dateFrom': apiDateOnly(range.start), 'dateTo': apiDateOnly(range.end)};
+
+  Map<String, dynamic> get _recommendationItemsQuery => {
+        ..._dates,
+        'page': recommendationItemsPage,
+        'pageSize': recommendationPageSize,
+        'sortBy': _itemSortFields[recommendationSortColumn],
+        'sortDesc': !recommendationSortAscending,
+        'onlyWithoutClicks': onlyWithoutClicks,
+        if (recommendationSearch.isNotEmpty) 'search': recommendationSearch,
+      };
+
+  Future<void> setRecommendationPage(int page) {
+    recommendationItemsPage = page;
+    return loadRecommendationItems();
+  }
+
+  Future<void> sortRecommendationItems(int columnIndex, bool ascending) {
+    if (!_itemSortFields.containsKey(columnIndex)) return Future.value();
+    recommendationSortColumn = columnIndex;
+    recommendationSortAscending = ascending;
+    recommendationItemsPage = 1;
+    return loadRecommendationItems();
+  }
+
+  Future<void> setOnlyWithoutClicks(bool value) {
+    onlyWithoutClicks = value;
+    recommendationItemsPage = 1;
+    return loadRecommendationItems();
+  }
+
+  Future<void> searchRecommendationItems(String value) {
+    final trimmed = value.trim();
+    if (trimmed == recommendationSearch) return Future.value();
+    recommendationSearch = trimmed;
+    recommendationItemsPage = 1;
+    return loadRecommendationItems();
+  }
+
+  /// Ponovo ucitava samo tabelu preporucivanih jela (promjena stranice, sortiranja, pretrage ili filtera).
+  Future<void> loadRecommendationItems() async {
+    final loadId = ++_itemsLoadId;
+    recommendationItemsLoading = true;
+    notifyListeners();
+    try {
+      final page = await apiClient.getPaged(
+        '/api/statistics/recommendations/items',
+        RecommendationItemStat.fromJson,
+        query: _recommendationItemsQuery,
+      );
+      if (loadId != _itemsLoadId) return;
+      recommendationItems = page;
+      error = null;
+    } catch (e) {
+      if (loadId != _itemsLoadId) return;
+      error = e is ApiException ? e.message : 'Došlo je do greške pri učitavanju preporučenih jela.';
+    }
+    recommendationItemsLoading = false;
+    notifyListeners();
+  }
 
   Future<void> load() async {
     final loadId = ++_loadId;
@@ -64,7 +139,9 @@ class StatisticsProvider extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      final dates = {'dateFrom': apiDateOnly(range.start), 'dateTo': apiDateOnly(range.end)};
+      final dates = _dates;
+      recommendationItemsPage = 1;
+      _itemsLoadId++;
       final results = await Future.wait([
         apiClient.get('/api/statistics/revenue', query: {
           ...dates,
@@ -75,6 +152,16 @@ class StatisticsProvider extends ChangeNotifier {
         apiClient.get('/api/statistics/top-items', query: {...dates, 'take': 5}),
         apiClient.get('/api/statistics/zone-occupancy', query: dates),
         apiClient.get('/api/statistics/average-rating', query: dates),
+        apiClient.get('/api/statistics/recommendations/summary', query: dates),
+        apiClient.get('/api/statistics/recommendations/ctr-over-time', query: {
+          ...dates,
+          'period': granularity == RevenueGranularity.month ? 'Month' : 'Day',
+        }),
+        apiClient.getPaged(
+          '/api/statistics/recommendations/items',
+          RecommendationItemStat.fromJson,
+          query: _recommendationItemsQuery,
+        ),
       ]);
 
       List<T> list<T>(dynamic json, T Function(Map<String, dynamic>) fromJson) =>
@@ -88,7 +175,10 @@ class StatisticsProvider extends ChangeNotifier {
         topItems: list(results[3], TopMenuItem.fromJson),
         zoneOccupancy: list(results[4], ZoneOccupancy.fromJson),
         averageRating: AverageRating.fromJson(results[5] as JsonMap),
+        recommendationSummary: RecommendationSummary.fromJson(results[6] as JsonMap),
+        recommendationCtr: list(results[7], RecommendationCtrPoint.fromJson),
       );
+      recommendationItems = results[8] as PagedResult<RecommendationItemStat>;
     } catch (e) {
       if (loadId != _loadId) return;
       error = e is ApiException ? e.message : 'Došlo je do greške pri učitavanju statistike.';

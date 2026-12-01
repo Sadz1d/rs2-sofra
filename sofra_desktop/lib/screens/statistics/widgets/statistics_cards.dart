@@ -10,11 +10,12 @@ import '../../../theme/app_theme.dart';
 import '../../../utils/formatting.dart';
 import '../../../widgets/empty_view.dart';
 
-const double _chartHeight = 240;
+const double statisticsChartHeight = 240;
 
 /// Okvir svakog grafa: naslov, podnaslov i prazno stanje kad u odabranom periodu nema podataka.
-class _ChartCard extends StatelessWidget {
-  const _ChartCard({
+class StatisticsChartCard extends StatelessWidget {
+  const StatisticsChartCard({
+    super.key,
     required this.title,
     required this.isEmpty,
     required this.emptyMessage,
@@ -56,7 +57,7 @@ class _ChartCard extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             SizedBox(
-              height: _chartHeight,
+              height: statisticsChartHeight,
               child: isEmpty ? EmptyView(message: emptyMessage, icon: Icons.bar_chart_outlined) : child,
             ),
           ],
@@ -66,7 +67,7 @@ class _ChartCard extends StatelessWidget {
   }
 }
 
-String _periodLabel(DateTime date, RevenueGranularity granularity) {
+String statisticsPeriodLabel(DateTime date, RevenueGranularity granularity) {
   if (granularity == RevenueGranularity.month) {
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Maj', 'Jun', 'Jul', 'Avg', 'Sep', 'Okt', 'Nov', 'Dec'];
     return '${months[date.month - 1]} ${date.year % 100}';
@@ -77,7 +78,7 @@ String _periodLabel(DateTime date, RevenueGranularity granularity) {
 /// Svaka n-ta oznaka na x osi da se tekst ne preklapa kad ima puno dana.
 int _labelInterval(int count) => math.max(1, (count / 8).ceil());
 
-AxisTitles _bottomTitles(BuildContext context, int count, String Function(int index) label) {
+AxisTitles statisticsBottomTitles(BuildContext context, int count, String Function(int index) label) {
   final interval = _labelInterval(count);
   return AxisTitles(
     sideTitles: SideTitles(
@@ -96,7 +97,7 @@ AxisTitles _bottomTitles(BuildContext context, int count, String Function(int in
   );
 }
 
-const _noAxis = AxisTitles();
+const statisticsNoAxis = AxisTitles();
 
 class RevenueChartCard extends StatelessWidget {
   const RevenueChartCard({
@@ -117,7 +118,7 @@ class RevenueChartCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final maxY = points.isEmpty ? 1.0 : points.map((p) => p.total).reduce(math.max) * 1.2;
-    return _ChartCard(
+    return StatisticsChartCard(
       title: granularity == RevenueGranularity.day ? 'Promet po danima' : 'Promet po mjesecima',
       subtitle: 'Ukupno ${formatMoney(total)} u $orderCount narudžbi (s PDV-om)',
       trailing: SegmentedButton<RevenueGranularity>(
@@ -139,16 +140,16 @@ class RevenueChartCard extends StatelessWidget {
           barTouchData: BarTouchData(
             touchTooltipData: BarTouchTooltipData(
               getTooltipItem: (group, groupIndex, rod, rodIndex) => BarTooltipItem(
-                '${_periodLabel(points[group.x].periodStart, granularity)}\n${formatMoney(rod.toY)}',
+                '${statisticsPeriodLabel(points[group.x].periodStart, granularity)}\n${formatMoney(rod.toY)}',
                 const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
               ),
             ),
           ),
           titlesData: FlTitlesData(
-            topTitles: _noAxis,
-            rightTitles: _noAxis,
-            leftTitles: _noAxis,
-            bottomTitles: _bottomTitles(context, points.length, (i) => _periodLabel(points[i].periodStart, granularity)),
+            topTitles: statisticsNoAxis,
+            rightTitles: statisticsNoAxis,
+            leftTitles: statisticsNoAxis,
+            bottomTitles: statisticsBottomTitles(context, points.length, (i) => statisticsPeriodLabel(points[i].periodStart, granularity)),
           ),
           barGroups: [
             for (var i = 0; i < points.length; i++)
@@ -189,7 +190,7 @@ class OrdersByStatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final nonZero = counts.where((c) => c.count > 0).toList();
     final total = nonZero.fold<int>(0, (sum, c) => sum + c.count);
-    return _ChartCard(
+    return StatisticsChartCard(
       title: 'Narudžbe po statusu',
       subtitle: 'Ukupno $total narudžbi',
       isEmpty: nonZero.isEmpty,
@@ -250,7 +251,7 @@ class AverageOrderValueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final values = [for (final p in points) p.averageOrderValue];
     final maxY = values.isEmpty ? 1.0 : values.reduce(math.max) * 1.2;
-    return _ChartCard(
+    return StatisticsChartCard(
       title: 'Prosječna vrijednost narudžbe',
       subtitle: average.orderCount == 0
           ? null
@@ -268,15 +269,15 @@ class AverageOrderValueCard extends StatelessWidget {
               getTooltipItems: (spots) => [
                 for (final spot in spots)
                   LineTooltipItem(
-                    '${_periodLabel(points[spot.x.toInt()].periodStart, granularity)}\n${formatMoney(spot.y)}',
+                    '${statisticsPeriodLabel(points[spot.x.toInt()].periodStart, granularity)}\n${formatMoney(spot.y)}',
                     const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                   ),
               ],
             ),
           ),
           titlesData: FlTitlesData(
-            topTitles: _noAxis,
-            rightTitles: _noAxis,
+            topTitles: statisticsNoAxis,
+            rightTitles: statisticsNoAxis,
             leftTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
@@ -286,7 +287,7 @@ class AverageOrderValueCard extends StatelessWidget {
                     : Text(value.toStringAsFixed(0), style: Theme.of(context).textTheme.bodySmall),
               ),
             ),
-            bottomTitles: _bottomTitles(context, points.length, (i) => _periodLabel(points[i].periodStart, granularity)),
+            bottomTitles: statisticsBottomTitles(context, points.length, (i) => statisticsPeriodLabel(points[i].periodStart, granularity)),
           ),
           lineBarsData: [
             LineChartBarData(
@@ -313,7 +314,7 @@ class TopItemsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final maxQuantity = items.isEmpty ? 1 : items.map((i) => i.quantitySold).reduce(math.max);
-    return _ChartCard(
+    return StatisticsChartCard(
       title: 'Najprodavanija jela',
       subtitle: 'Top ${items.length} po broju prodanih porcija',
       isEmpty: items.isEmpty,
@@ -365,7 +366,7 @@ class ZoneOccupancyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final maxY = zones.isEmpty ? 1.0 : zones.map((z) => z.reservationCount).reduce(math.max) * 1.3;
-    return _ChartCard(
+    return StatisticsChartCard(
       title: 'Popunjenost po zonama',
       subtitle: 'Broj rezervacija po zoni; broj gostiju se vidi prelaskom miša preko stupca',
       isEmpty: zones.isEmpty,
@@ -384,8 +385,8 @@ class ZoneOccupancyCard extends StatelessWidget {
             ),
           ),
           titlesData: FlTitlesData(
-            topTitles: _noAxis,
-            rightTitles: _noAxis,
+            topTitles: statisticsNoAxis,
+            rightTitles: statisticsNoAxis,
             leftTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
@@ -395,7 +396,7 @@ class ZoneOccupancyCard extends StatelessWidget {
                     : const SizedBox.shrink(),
               ),
             ),
-            bottomTitles: _bottomTitles(context, zones.length, (i) => zones[i].zoneName),
+            bottomTitles: statisticsBottomTitles(context, zones.length, (i) => zones[i].zoneName),
           ),
           barGroups: [
             for (var i = 0; i < zones.length; i++)
@@ -425,7 +426,7 @@ class AverageRatingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final average = rating.average;
-    return _ChartCard(
+    return StatisticsChartCard(
       title: 'Prosječna ocjena',
       subtitle: 'Recenzije jela u odabranom periodu',
       isEmpty: average == null || rating.reviewCount == 0,
