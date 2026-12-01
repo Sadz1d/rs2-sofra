@@ -11,4 +11,5 @@ public static class EventRoutingKeys
     public const string NewsPublished = "news.published";
     public const string PromotionActivated = "promotion.activated";
     public const string ReviewReplied = "review.replied";
+    public const string RecommenderRecalculate = "recommender.recalculate";
 }

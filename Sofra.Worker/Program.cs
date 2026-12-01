@@ -36,6 +36,10 @@ builder.Services.AddOptions<RestaurantOptions>()
         options => TimeZoneInfo.TryFindSystemTimeZoneById(options.TimeZone, out _),
         "Restaurant__TimeZone nije poznata vremenska zona (npr. Europe/Sarajevo).")
     .ValidateOnStart();
+builder.Services.AddOptions<RecommenderOptions>()
+    .Bind(builder.Configuration.GetSection(RecommenderOptions.SectionName))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 builder.Services.AddOptions<SmtpOptions>()
     .Bind(builder.Configuration.GetSection(SmtpOptions.SectionName))
     .ValidateDataAnnotations()
@@ -48,6 +52,7 @@ builder.Services.AddSingleton<RabbitMqConnectionService>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<RabbitMqConnectionService>());
 
 builder.Services.AddSingleton<RestaurantTime>();
+builder.Services.AddScoped<RecommenderCalculator>();
 builder.Services.AddScoped<IEmailSender, EmailSender>();
 
 builder.Services.AddHostedService<OrderStatusChangedConsumer>();
@@ -58,6 +63,7 @@ builder.Services.AddHostedService<PaymentSucceededConsumer>();
 builder.Services.AddHostedService<NewsPublishedConsumer>();
 builder.Services.AddHostedService<PromotionActivatedConsumer>();
 builder.Services.AddHostedService<ReviewRepliedConsumer>();
+builder.Services.AddHostedService<RecommenderRecalculateConsumer>();
 
 var host = builder.Build();
 host.Run();

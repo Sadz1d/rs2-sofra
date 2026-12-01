@@ -12,6 +12,8 @@ public class WorkerDbContext(DbContextOptions<WorkerDbContext> options) : DbCont
 {
     public DbSet<Notification> Notifications => Set<Notification>();
     public DbSet<ProcessedEvent> ProcessedEvents => Set<ProcessedEvent>();
+    public DbSet<MenuItemStats> MenuItemStats => Set<MenuItemStats>();
+    public DbSet<MenuItemPair> MenuItemPairs => Set<MenuItemPair>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -22,6 +24,20 @@ public class WorkerDbContext(DbContextOptions<WorkerDbContext> options) : DbCont
             builder.ToTable("Notifications");
             builder.Property(x => x.Title).IsRequired().HasMaxLength(150);
             builder.Property(x => x.Text).IsRequired().HasMaxLength(1000);
+        });
+
+        modelBuilder.Entity<MenuItemStats>(builder =>
+        {
+            builder.ToTable("MenuItemStats");
+            builder.Property(x => x.AvgRating).HasPrecision(3, 2);
+            builder.Property(x => x.PopularityScore).HasPrecision(5, 4);
+            builder.Property(x => x.AvgRatingNormalized).HasPrecision(5, 4);
+        });
+
+        modelBuilder.Entity<MenuItemPair>(builder =>
+        {
+            builder.ToTable("MenuItemPairs");
+            builder.Property(x => x.Strength).HasPrecision(5, 4);
         });
 
         modelBuilder.Entity<ProcessedEvent>(builder =>
