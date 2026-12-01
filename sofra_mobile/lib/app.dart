@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'models/menu_item.dart';
@@ -26,6 +27,8 @@ class SofraApp extends StatefulWidget {
 }
 
 class _SofraAppState extends State<SofraApp> {
+  static const _locale = Locale.fromSubtags(languageCode: 'sr', scriptCode: 'Latn');
+
   final _navigatorKey = GlobalKey<NavigatorState>();
   late final AuthProvider _auth = context.read<AuthProvider>();
   late AuthStatus _lastStatus = _auth.status;
@@ -56,6 +59,10 @@ class _SofraAppState extends State<SofraApp> {
       title: 'Sofra',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      // Material ne podrzava bosanski; srpska latinica je najbliza (nazivi mjeseci i dana, tekst dugmadi u birac datuma).
+      locale: _locale,
+      supportedLocales: const [_locale],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       navigatorKey: _navigatorKey,
       initialRoute: AppRoutes.root,
       onGenerateRoute: _onGenerateRoute,
