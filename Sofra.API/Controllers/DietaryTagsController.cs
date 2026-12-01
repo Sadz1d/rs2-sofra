@@ -14,6 +14,7 @@ namespace Sofra.API.Controllers;
 public class DietaryTagsController(IDietaryTagService service) : ControllerBase
 {
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<PagedResult<DietaryTagResponse>>> GetList([FromQuery] LookupListRequest request, CancellationToken cancellationToken)
     {
         var result = await service.GetListAsync(request, cancellationToken);

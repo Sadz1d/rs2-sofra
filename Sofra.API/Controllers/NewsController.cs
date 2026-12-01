@@ -16,6 +16,7 @@ namespace Sofra.API.Controllers;
 public class NewsController(INewsService service) : ControllerBase
 {
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<PagedResult<NewsResponse>>> GetList([FromQuery] NewsListRequest request, CancellationToken cancellationToken)
     {
         var result = await service.GetListAsync(request, IsStaff(), cancellationToken);
@@ -23,6 +24,7 @@ public class NewsController(INewsService service) : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<ActionResult<NewsResponse>> GetById(int id, CancellationToken cancellationToken)
     {
         var result = await service.GetByIdAsync(id, IsStaff(), cancellationToken);

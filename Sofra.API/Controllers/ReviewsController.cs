@@ -15,6 +15,7 @@ namespace Sofra.API.Controllers;
 public class ReviewsController(IReviewService service) : ControllerBase
 {
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<PagedResult<ReviewResponse>>> GetList([FromQuery] ReviewListRequest request, CancellationToken cancellationToken)
     {
         var result = await service.GetListAsync(request, cancellationToken);

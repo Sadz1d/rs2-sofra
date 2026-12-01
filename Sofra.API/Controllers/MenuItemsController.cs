@@ -19,6 +19,7 @@ public class MenuItemsController(IMenuItemService service, IRecommendationServic
     private const int MaxPopularCount = 20;
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<PagedResult<MenuItemResponse>>> GetList([FromQuery] MenuItemListRequest request, CancellationToken cancellationToken)
     {
         var result = await service.GetListAsync(request, User.GetUserIdOrNull(), cancellationToken);
@@ -27,6 +28,7 @@ public class MenuItemsController(IMenuItemService service, IRecommendationServic
 
     /// <summary>"Popularno ove sedmice": najnaručivanija dostupna jela u zadnjih 7 dana (count 1-20).</summary>
     [HttpGet("popular")]
+    [AllowAnonymous]
     public async Task<ActionResult<IReadOnlyList<PopularItemResponse>>> GetPopular([FromQuery] int count = 5, CancellationToken cancellationToken = default)
     {
         var result = await recommendations.GetPopularAsync(Math.Clamp(count, 1, MaxPopularCount), User.GetUserIdOrNull(), cancellationToken);
@@ -35,6 +37,7 @@ public class MenuItemsController(IMenuItemService service, IRecommendationServic
 
     /// <summary>"Često se naručuje uz": jela iz istih narudžbi, poredana po relevantnosti (jačina veze i broj zajedničkih narudžbi).</summary>
     [HttpGet("{id:int}/pairs")]
+    [AllowAnonymous]
     public async Task<ActionResult<IReadOnlyList<PairedItemResponse>>> GetPairs(int id, CancellationToken cancellationToken)
     {
         var result = await recommendations.GetPairsAsync(id, User.GetUserIdOrNull(), cancellationToken);
@@ -42,6 +45,7 @@ public class MenuItemsController(IMenuItemService service, IRecommendationServic
     }
 
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<ActionResult<MenuItemResponse>> GetById(int id, CancellationToken cancellationToken)
     {
         var result = await service.GetByIdAsync(id, User.GetUserIdOrNull(), cancellationToken);

@@ -15,6 +15,7 @@ namespace Sofra.API.Controllers;
 public class MenuCategoriesController(IMenuCategoryService service) : ControllerBase
 {
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<PagedResult<MenuCategoryResponse>>> GetList([FromQuery] MenuCategoryListRequest request, CancellationToken cancellationToken)
     {
         var result = await service.GetListAsync(request, cancellationToken);
