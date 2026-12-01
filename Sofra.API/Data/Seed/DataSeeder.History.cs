@@ -33,6 +33,8 @@ public partial class DataSeeder
         var paymentMethods = await dbContext.PaymentMethods.AsNoTracking().ToDictionaryAsync(x => x.Code!, x => x.Id, cancellationToken);
 
         var guestPreferences = BuildGuestPreferences(guests, menuItems);
+        var categoryIds = await dbContext.MenuCategories.AsNoTracking().ToDictionaryAsync(x => x.Name, x => x.Id, cancellationToken);
+        BuildMenuAffinity(menuItems, categoryIds);
 
         var orders = await SeedOrdersAsync(guests, waiters, menuItems, tables, paymentMethods, guestPreferences, cancellationToken);
         await SeedReservationsAsync(guests, admins, zones, tables, cancellationToken);
@@ -71,11 +73,92 @@ public partial class DataSeeder
         return weights.Keys.First();
     }
 
-    private static MenuItem PickMenuItem(List<MenuItem> menuItems, Dictionary<int, int> guestWeights)
+    // Popularnost jela i "pratece" jelo: bez ovoga su narudzbe uniformni sum i recommender nema sta da nauci. Neka jela su
+    // stvarno popularnija (Zipf), a svako jelo ima jedno karakteristicno pratece jelo iz komplementarne kategorije
+    // (npr. cevapi uz ayran), pa se isti parovi ponavljaju kroz narudzbe - to je signal za "cesto se narucuje uz".
+    private readonly Dictionary<int, double> _itemWeights = [];
+    private readonly Dictionary<int, MenuItem> _companions = [];
+    private readonly Dictionary<int, List<int>> _companionCategories = [];
+
+    private static readonly Dictionary<string, string[]> CompanionCategoryNames = new()
+    {
+        ["Predjela"] = ["Glavna jela", "Roštilj", "Riblja jela", "Pića"],
+        ["Supe i čorbe"] = ["Glavna jela", "Pića"],
+        ["Salate"] = ["Roštilj", "Riblja jela", "Pića"],
+        ["Glavna jela"] = ["Pića", "Salate", "Deserti"],
+        ["Roštilj"] = ["Pića", "Salate", "Predjela"],
+        ["Riblja jela"] = ["Salate", "Pića", "Deserti"],
+        ["Deserti"] = ["Pića"],
+        ["Pića"] = ["Deserti", "Glavna jela"],
+    };
+
+    private void BuildMenuAffinity(List<MenuItem> menuItems, Dictionary<string, int> categoryIds)
+    {
+        foreach (var group in menuItems.GroupBy(x => x.MenuCategoryId))
+        {
+            var rank = 1;
+            foreach (var item in group.OrderBy(_ => Rng.Next()))
+            {
+                _itemWeights[item.Id] = 1d / Math.Pow(rank++, 0.9);
+            }
+        }
+
+        var namesById = categoryIds.ToDictionary(x => x.Value, x => x.Key);
+        foreach (var item in menuItems)
+        {
+            var categoryName = namesById[item.MenuCategoryId];
+            var companionIds = CompanionCategoryNames.GetValueOrDefault(categoryName, [])
+                .Where(categoryIds.ContainsKey)
+                .Select(name => categoryIds[name])
+                .ToList();
+            _companionCategories[item.Id] = companionIds;
+
+            var candidates = menuItems.Where(x => companionIds.Contains(x.MenuCategoryId)).ToList();
+            if (candidates.Count > 0)
+            {
+                _companions[item.Id] = PickWeighted(candidates);
+            }
+        }
+    }
+
+    private MenuItem PickWeighted(List<MenuItem> candidates)
+    {
+        var total = candidates.Sum(x => _itemWeights[x.Id]);
+        var roll = Rng.NextDouble() * total;
+        foreach (var candidate in candidates)
+        {
+            roll -= _itemWeights[candidate.Id];
+            if (roll <= 0)
+            {
+                return candidate;
+            }
+        }
+
+        return candidates[^1];
+    }
+
+    private MenuItem PickMenuItem(List<MenuItem> menuItems, Dictionary<int, int> guestWeights)
     {
         var categoryId = PickWeightedCategory(guestWeights);
-        var candidates = menuItems.Where(x => x.MenuCategoryId == categoryId).ToList();
-        return candidates[Rng.Next(candidates.Count)];
+        return PickWeighted(menuItems.Where(x => x.MenuCategoryId == categoryId).ToList());
+    }
+
+    /// <summary>Sljedece jelo u narudzbi: cesto pratece jelo prethodnog, inace jelo iz komplementarne kategorije, inace po preferencijama gosta.</summary>
+    private MenuItem PickNextOrderItem(List<MenuItem> menuItems, MenuItem previous, Dictionary<int, int> guestWeights)
+    {
+        var roll = Rng.Next(100);
+        if (roll < 50 && _companions.TryGetValue(previous.Id, out var companion))
+        {
+            return companion;
+        }
+
+        if (roll < 80 && _companionCategories.TryGetValue(previous.Id, out var categories) && categories.Count > 0)
+        {
+            var categoryId = categories[Rng.Next(categories.Count)];
+            return PickWeighted(menuItems.Where(x => x.MenuCategoryId == categoryId).ToList());
+        }
+
+        return PickMenuItem(menuItems, guestWeights);
     }
 
     private async Task<List<Order>> SeedOrdersAsync(
@@ -162,9 +245,16 @@ public partial class DataSeeder
 
             var itemCount = Rng.Next(1, 5);
             decimal subtotal = 0;
+            var pickedItems = new List<MenuItem>();
             for (var n = 0; n < itemCount; n++)
             {
-                var item = PickMenuItem(menuItems, weights);
+                var item = n == 0 ? PickMenuItem(menuItems, weights) : PickNextOrderItem(menuItems, pickedItems[^1], weights);
+                if (pickedItems.Any(x => x.Id == item.Id))
+                {
+                    continue; // isto jelo se ne ponavlja u jednoj narudzbi (kolicina vec postoji)
+                }
+
+                pickedItems.Add(item);
                 var quantity = Rng.Next(1, 4);
                 subtotal += item.Price * quantity;
                 order.Items.Add(new OrderItem
