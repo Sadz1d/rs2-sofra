@@ -40,6 +40,9 @@ class AppRoutes {
 
   /// Nova rezervacija; vraca `true` kad je zahtjev poslan.
   static const reservationNew = '/reservation-new';
+
+  /// Detalji rezervacije. Argument: id rezervacije ([int]).
+  static const reservationDetail = '/reservation-detail';
 }
 
 /// Tabovi donje navigacije, redoslijedom kako su prikazani.
