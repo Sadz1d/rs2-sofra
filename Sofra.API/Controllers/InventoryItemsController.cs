@@ -11,7 +11,7 @@ namespace Sofra.API.Controllers;
 
 [ApiController]
 [Route("api/inventory-items")]
-[Authorize]
+[Authorize(Roles = $"{Roles.Admin},{Roles.Konobar},{Roles.Kuhar}")]
 public class InventoryItemsController(IInventoryItemService service) : ControllerBase
 {
     [HttpGet]
@@ -57,6 +57,14 @@ public class InventoryItemsController(IInventoryItemService service) : Controlle
     public async Task<ActionResult<InventoryItemResponse>> Adjust(int id, AdjustInventoryRequest request, CancellationToken cancellationToken)
     {
         var result = await service.AdjustAsync(id, request, User.GetUserId(), cancellationToken);
+        return Ok(result);
+    }
+
+    /// <summary>Historija kretanja zaliha svih artikala: pretraga po nazivu, filteri po datumu i kategoriji, paginacija.</summary>
+    [HttpGet("movements")]
+    public async Task<ActionResult<PagedResult<InventoryMovementResponse>>> GetMovements([FromQuery] InventoryMovementListRequest request, CancellationToken cancellationToken)
+    {
+        var result = await service.GetMovementsAsync(request, cancellationToken);
         return Ok(result);
     }
 

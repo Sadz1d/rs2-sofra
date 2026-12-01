@@ -145,7 +145,7 @@ class _TransactionTile extends StatelessWidget {
         backgroundColor: color.withValues(alpha: 0.12),
         child: Icon(isPositive ? Icons.add : Icons.remove, color: color, size: 18),
       ),
-      title: Text('${transaction.type.label} · $sign${_formatQuantity(transaction.quantity)}'),
+      title: Text('${transaction.type.label} · $sign${formatQuantity(transaction.quantity)}'),
       subtitle: Text(
         [
           formatDateTime(transaction.createdAt),
@@ -154,11 +154,5 @@ class _TransactionTile extends StatelessWidget {
         ].join(' · '),
       ),
     );
-  }
-
-  String _formatQuantity(double value) {
-    var text = value.toStringAsFixed(3);
-    text = text.replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
-    return text;
   }
 }

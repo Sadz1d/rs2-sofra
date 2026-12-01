@@ -18,6 +18,7 @@ import '../../widgets/loading_view.dart';
 import 'widgets/adjust_inventory_dialog.dart';
 import 'widgets/inventory_history_dialog.dart';
 import 'widgets/inventory_item_form_dialog.dart';
+import 'widgets/inventory_movements_dialog.dart';
 
 class InventoryScreen extends StatefulWidget {
   const InventoryScreen({super.key});
@@ -93,13 +94,22 @@ class _InventoryScreenState extends State<InventoryScreen> {
                 onSelected: (value) => setState(() => _lowStockOnly = value),
               ),
             ],
-            trailing: isAdmin
-                ? FilledButton.icon(
+            trailing: Wrap(
+              spacing: 12,
+              children: [
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.history_outlined),
+                  label: const Text('Historija kretanja'),
+                  onPressed: () => showInventoryMovementsDialog(context),
+                ),
+                if (isAdmin)
+                  FilledButton.icon(
                     icon: const Icon(Icons.add),
                     label: const Text('Novi artikal'),
                     onPressed: () => showDialog<void>(context: context, builder: (_) => const InventoryItemFormDialog()),
-                  )
-                : null,
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           Expanded(

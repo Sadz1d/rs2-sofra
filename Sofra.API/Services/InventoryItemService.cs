@@ -171,6 +171,51 @@ public class InventoryItemService(AppDbContext dbContext, IEventPublisher eventP
         return await GetByIdAsync(id, cancellationToken);
     }
 
+    public async Task<PagedResult<InventoryMovementResponse>> GetMovementsAsync(InventoryMovementListRequest request, CancellationToken cancellationToken = default)
+    {
+        var query = dbContext.InventoryTransactions.AsNoTracking().AsQueryable();
+
+        if (request.DateFrom.HasValue)
+        {
+            var fromUtc = request.DateFrom.Value.ToDateTime(TimeOnly.MinValue);
+            query = query.Where(x => x.CreatedAt >= fromUtc);
+        }
+
+        if (request.DateTo.HasValue)
+        {
+            var toUtcExclusive = request.DateTo.Value.AddDays(1).ToDateTime(TimeOnly.MinValue);
+            query = query.Where(x => x.CreatedAt < toUtcExclusive);
+        }
+
+        if (request.InventoryCategoryId.HasValue)
+        {
+            query = query.Where(x => x.InventoryItem.InventoryCategoryId == request.InventoryCategoryId);
+        }
+
+        if (request.Type.HasValue)
+        {
+            query = query.Where(x => x.Type == request.Type);
+        }
+
+        if (!string.IsNullOrWhiteSpace(request.Search))
+        {
+            query = query.Where(x => x.InventoryItem.Name.Contains(request.Search));
+        }
+
+        query = request.SortBy?.ToLowerInvariant() switch
+        {
+            "item" => request.SortDesc ? query.OrderByDescending(x => x.InventoryItem.Name) : query.OrderBy(x => x.InventoryItem.Name),
+            "quantity" => request.SortDesc ? query.OrderByDescending(x => x.Quantity) : query.OrderBy(x => x.Quantity),
+            _ => request.SortDesc ? query.OrderBy(x => x.CreatedAt) : query.OrderByDescending(x => x.CreatedAt),
+        };
+
+        return await query
+            .Select(x => new InventoryMovementResponse(
+                x.Id, x.InventoryItemId, x.InventoryItem.Name, x.InventoryItem.InventoryCategory.Name, x.InventoryItem.UnitOfMeasure.Abbreviation,
+                x.Type, x.Quantity, x.Note, x.CreatedBy.FirstName + " " + x.CreatedBy.LastName, x.CreatedAt))
+            .ToPagedResultAsync(request, cancellationToken);
+    }
+
     public async Task<PagedResult<InventoryTransactionResponse>> GetTransactionsAsync(int id, InventoryTransactionListRequest request, CancellationToken cancellationToken = default)
     {
         var exists = await dbContext.InventoryItems.AnyAsync(x => x.Id == id, cancellationToken);

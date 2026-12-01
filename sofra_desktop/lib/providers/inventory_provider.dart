@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show DateTimeRange;
 
 import '../models/api_exception.dart';
 import '../models/inventory_item.dart';
@@ -7,6 +8,7 @@ import '../models/lookup_option.dart';
 import '../models/paged_result.dart';
 import '../models/unit_of_measure.dart';
 import '../services/api_client.dart';
+import '../utils/formatting.dart';
 
 /// Zalihe su ograničen šifarnik (desetine artikala, ne rastuca transakciona lista) - ucitava se
 /// cijela odjednom i filtrira na klijentu, isti obrazac kao TablesProvider za stolove.
@@ -95,6 +97,28 @@ class InventoryProvider extends ChangeNotifier {
     });
     await loadAll();
   }
+
+  /// Historija kretanja svih artikala; period se salje kao raspon datuma (uključivo).
+  Future<PagedResult<InventoryMovement>> getMovements({
+    required int page,
+    required int pageSize,
+    String search = '',
+    int? categoryId,
+    InventoryTransactionType? type,
+    DateTimeRange? range,
+  }) =>
+      apiClient.getPaged(
+        '/api/inventory-items/movements',
+        InventoryMovement.fromJson,
+        query: {
+          'page': page,
+          'pageSize': pageSize,
+          if (search.isNotEmpty) 'search': search,
+          'inventoryCategoryId': ?categoryId,
+          if (type != null) 'type': type.value,
+          if (range != null) ...{'dateFrom': apiDateOnly(range.start), 'dateTo': apiDateOnly(range.end)},
+        },
+      );
 
   Future<PagedResult<InventoryTransaction>> getTransactions(int id, {int page = 1}) => apiClient.getPaged(
         '/api/inventory-items/$id/transactions',

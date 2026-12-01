@@ -14,6 +14,10 @@ String formatMoney(num value) => '${_decimalFormat.format(value)} KM';
 
 String formatInt(num value) => _integerFormat.format(value);
 
+/// Kolicina namirnice bez suvisnih nula (25.500 -> "25.5", 3.000 -> "3").
+String formatQuantity(double value) =>
+    value.toStringAsFixed(3).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '');
+
 /// Udio 0-1 kao postotak s jednom decimalom, npr. 0.2236 -> "22,4 %".
 String formatPercent(double ratio) => '${_percentFormat.format(ratio * 100)} %';
 
