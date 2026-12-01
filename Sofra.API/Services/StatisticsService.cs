@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Sofra.API.Data;
+using Sofra.API.DTOs;
 using Sofra.API.DTOs.Inventory;
 using Sofra.API.DTOs.Orders;
 using Sofra.API.DTOs.Reservations;
@@ -214,7 +215,7 @@ public class StatisticsService(AppDbContext dbContext) : IStatisticsService
                 x.ReservationAt, x.DurationMinutes, x.Guests,
                 x.ZoneId, x.Zone.Name,
                 x.DiningTableId, x.DiningTable == null ? null : x.DiningTable.Number,
-                x.Status, x.CreatedAt))
+                x.Status, x.CreatedAt, null, null, null, Array.Empty<AllowedTransition>()))
             .ToListAsync(cancellationToken);
 
         var tablesTotal = await dbContext.DiningTables.AsNoTracking().CountAsync(x => x.IsActive, cancellationToken);

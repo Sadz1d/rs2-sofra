@@ -28,7 +28,7 @@ public class ReservationService(
 {
     private static readonly ReservationStatus[] ActiveStatuses = [ReservationStatus.Pending, ReservationStatus.Confirmed];
 
-    public async Task<PagedResult<ReservationListItemResponse>> GetListAsync(ReservationListRequest request, int actorUserId, bool isStaff, CancellationToken cancellationToken = default)
+    public async Task<PagedResult<ReservationListItemResponse>> GetListAsync(ReservationListRequest request, int actorUserId, IReadOnlyCollection<string> actorRoles, bool isStaff, CancellationToken cancellationToken = default)
     {
         var query = dbContext.Reservations.AsNoTracking().AsQueryable();
 
@@ -71,9 +71,26 @@ public class ReservationService(
             x.ReservationAt, x.DurationMinutes, x.Guests,
             x.ZoneId, x.Zone.Name,
             x.DiningTableId, x.DiningTable == null ? null : x.DiningTable.Number,
-            x.Status, x.CreatedAt));
+            x.Status, x.CreatedAt, x.Note, x.RejectReason, x.AlternativeAt, Array.Empty<AllowedTransition>()));
 
-        return await projected.ToPagedResultAsync(request, cancellationToken);
+        var page = await projected.ToPagedResultAsync(request, cancellationToken);
+
+        // Dozvoljeni prelazi ovise o ulozi, vlasniku i vremenu pocetka, pa se ne mogu izracunati u SQL-u -
+        // racunaju se za stavke trenutne stranice, istim pravilima kao u detalju rezervacije.
+        return new PagedResult<ReservationListItemResponse>
+        {
+            Items = page.Items
+                .Select(x => x with
+                {
+                    AllowedTransitions = stateMachine.GetAllowedTransitions(
+                        new Reservation { Status = x.Status, UserId = x.UserId, ReservationAt = x.ReservationAt },
+                        actorUserId, actorRoles),
+                })
+                .ToList(),
+            TotalCount = page.TotalCount,
+            Page = page.Page,
+            PageSize = page.PageSize,
+        };
     }
 
     public async Task<ReservationResponse> GetByIdAsync(int id, int actorUserId, IReadOnlyCollection<string> actorRoles, bool isStaff, CancellationToken cancellationToken = default)

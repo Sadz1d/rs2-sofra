@@ -21,6 +21,11 @@ public class ReviewService(AppDbContext dbContext) : IReviewService
             query = query.Where(x => x.MenuItemId == request.MenuItemId);
         }
 
+        if (request.OrderId.HasValue)
+        {
+            query = query.Where(x => x.OrderId == request.OrderId);
+        }
+
         if (request.Rating.HasValue)
         {
             query = query.Where(x => x.Rating == request.Rating);

@@ -7,4 +7,6 @@ public record ReservationListItemResponse(
     DateTime ReservationAt, int DurationMinutes, int Guests,
     int ZoneId, string ZoneName,
     int? DiningTableId, int? DiningTableNumber,
-    ReservationStatus Status, DateTime CreatedAt);
+    ReservationStatus Status, DateTime CreatedAt,
+    string? Note, string? RejectReason, DateTime? AlternativeAt,
+    IReadOnlyList<Sofra.API.DTOs.AllowedTransition> AllowedTransitions);

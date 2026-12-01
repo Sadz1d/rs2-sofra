@@ -17,7 +17,7 @@ public class ReservationsController(IReservationService service) : ControllerBas
     [HttpGet]
     public async Task<ActionResult<PagedResult<ReservationListItemResponse>>> GetList([FromQuery] ReservationListRequest request, CancellationToken cancellationToken)
     {
-        var result = await service.GetListAsync(request, User.GetUserId(), IsStaff(), cancellationToken);
+        var result = await service.GetListAsync(request, User.GetUserId(), User.GetRoles(), IsStaff(), cancellationToken);
         return Ok(result);
     }
 
