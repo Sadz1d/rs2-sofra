@@ -28,6 +28,15 @@ class AppRoutes {
 
   /// Argument: id narudzbe ([int]).
   static const orderTracking = '/order-tracking';
+
+  /// Detalji zavrsene/otkazane narudzbe. Argument: id narudzbe ([int]).
+  static const orderDetail = '/order-detail';
+
+  /// Ocjenjivanje jela iz narudzbe. Argument: id narudzbe ([int]); vraca `true` kad je ocjena sacuvana.
+  static const orderReview = '/order-review';
+
+  /// PDF racun narudzbe. Argument: narudzba ([OrderDetail]).
+  static const orderReceipt = '/order-receipt';
 }
 
 /// Tabovi donje navigacije, redoslijedom kako su prikazani.

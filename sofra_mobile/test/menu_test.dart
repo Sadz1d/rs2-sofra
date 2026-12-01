@@ -20,6 +20,7 @@ import 'package:sofra_mobile/widgets/menu_item_card.dart';
 
 import 'support/fakes.dart';
 import 'support/menu_fixtures.dart';
+import 'support/order_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -114,14 +115,7 @@ void main() {
           uri = request.url;
           return jsonResponse(
             pagedJson([
-              {
-                'id': 1,
-                'number': 'ORD-1',
-                'status': 2,
-                'total': 20.5,
-                'itemCount': 2,
-                'createdAt': '2026-10-18T10:00:00Z',
-              },
+              orderSummaryJson(),
             ]),
           );
         }),
@@ -192,6 +186,8 @@ void main() {
     testWidgets('recenzija prikazuje odgovor menadzera samo kad postoji', (tester) async {
       Review review({String? reply}) => Review.fromJson({
         'id': 1,
+        'orderId': 5,
+        'menuItemId': 1,
         'userName': 'Amina Hodžić',
         'rating': 5,
         'comment': 'Odlično!',

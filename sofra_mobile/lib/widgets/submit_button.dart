@@ -6,7 +6,8 @@ class SubmitButton extends StatelessWidget {
 
   final String label;
   final bool submitting;
-  final VoidCallback onPressed;
+  /// Null onemogucava dugme (npr. dok forma nije potpuna).
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {

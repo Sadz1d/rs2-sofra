@@ -57,6 +57,29 @@ Map<String, dynamic> orderJson({
   'allowedTransitions': allowedTransitions,
 };
 
+/// JSON jednog reda liste narudzbi, kakav vraca `GET /api/orders` (OrderListItemResponse).
+Map<String, dynamic> orderSummaryJson({
+  int id = 1,
+  String number = 'ORD-1',
+  int status = 2,
+  int type = 0,
+  int? tableNumber = 7,
+  double total = 20.5,
+  bool isPaid = false,
+  int itemCount = 2,
+  String createdAt = '2026-10-18T10:00:00Z',
+}) => {
+  'id': id,
+  'number': number,
+  'type': type,
+  'status': status,
+  'diningTableNumber': tableNumber,
+  'total': total,
+  'isPaid': isPaid,
+  'itemCount': itemCount,
+  'createdAt': createdAt,
+};
+
 /// JSON rekapitulacije u obliku kakav vraca `POST /api/orders/quote`.
 Map<String, dynamic> quoteJson({
   double subtotal = 24.0,

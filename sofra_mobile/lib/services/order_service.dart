@@ -1,8 +1,12 @@
+import 'dart:typed_data';
+
 import '../models/order_detail.dart';
+import '../models/order_history_filter.dart';
 import '../models/order_quote.dart';
 import '../models/order_request.dart';
 import '../models/order_status.dart';
 import '../models/order_summary.dart';
+import '../models/paged_result.dart';
 import 'api_client.dart';
 
 class OrderService {
@@ -23,6 +27,29 @@ class OrderService {
     );
     return page.items;
   }
+
+  /// Narudzbe gosta u datim statusima (jedna kartica historije), najnovija prva. Pretraga ide po broju narudzbe,
+  /// a raspon datuma po vremenu kreiranja; filtriranje i stranicenje radi server.
+  Future<PagedResult<OrderSummary>> history(
+    List<OrderStatus> statuses,
+    OrderHistoryFilter filter,
+    int page,
+    int pageSize,
+  ) => _api.getPaged(
+    '/api/orders',
+    OrderSummary.fromJson,
+    query: {
+      'status': statuses.map((status) => status.value),
+      if (filter.search.isNotEmpty) 'search': filter.search,
+      'dateFrom': filter.fromUtc?.toIso8601String(),
+      'dateTo': filter.toUtc?.toIso8601String(),
+      'page': page,
+      'pageSize': pageSize,
+    },
+  );
+
+  /// PDF racun narudzbe, onako kako ga generise server.
+  Future<Uint8List> receipt(int id) => _api.getBytes('/api/orders/$id/receipt');
 
   /// Iznosi koje je izracunao server (osnovica, popust, PDV, ukupno), bez kreiranja narudzbe. Nevazeci promo kod
   /// ili nedostupno jelo stize kao [ApiException] s razlogom.

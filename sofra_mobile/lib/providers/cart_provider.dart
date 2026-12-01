@@ -5,6 +5,7 @@ import '../models/cart_line.dart';
 import '../models/dining_table.dart';
 import '../models/menu_item.dart';
 import '../models/order_quote.dart';
+import '../models/order_detail.dart';
 import '../models/order_request.dart';
 import '../models/order_type.dart';
 import '../services/cart_storage.dart';
@@ -38,6 +39,16 @@ class PriceChangedIssue extends CartItemIssue {
 
   @override
   bool get blocksCheckout => false;
+}
+
+/// Ishod ponovnog narucivanja iz historije: koliko je stavki stiglo u korpu i koja jela nisu (vise) dostupna.
+class ReorderResult {
+  const ReorderResult({required this.added, required this.skipped});
+
+  final int added;
+
+  /// Nazivi jela koja su preskocena jer ih restoran trenutno ne nudi ili ih vise nema u meniju.
+  final List<String> skipped;
 }
 
 /// Korpa gosta: stavke, tip narudzbe (za stolom / za ponijeti), sto, promo kod i napomena. Stanje se cuva lokalno i
@@ -160,6 +171,44 @@ class CartProvider extends ChangeNotifier {
 
   Future<void> add(MenuItem item, {int quantity = 1, String? note}) async {
     if (!item.isAvailable) return;
+    _merge(item, quantity, note);
+    await _changed();
+  }
+
+  /// Puni korpu stavkama ranije narudzbe po AKTUELNIM podacima iz menija (cijena je danasnja, ne ona iz
+  /// narudzbe). Jela koja vise nisu dostupna se preskacu i vracaju u [ReorderResult.skipped]. Greska mreze se
+  /// propusta kao [ApiException] - tada u korpu nista ne ulazi.
+  Future<ReorderResult> addFromOrder(List<OrderLine> orderLines) async {
+    final ids = {for (final line in orderLines) line.menuItemId}.toList();
+    final fetched = await Future.wait(ids.map(_fetchOrThrow));
+    final menu = {for (var i = 0; i < ids.length; i++) ids[i]: fetched[i]};
+
+    final skipped = <String>[];
+    var added = 0;
+    for (final line in orderLines) {
+      final item = menu[line.menuItemId];
+      if (item == null || !item.isAvailable) {
+        if (!skipped.contains(line.name)) skipped.add(line.name);
+        continue;
+      }
+      _merge(item, line.quantity, line.note);
+      added++;
+    }
+    if (added > 0) await _changed();
+    return ReorderResult(added: added, skipped: skipped);
+  }
+
+  /// Jelo iz menija ili null kad ga vise nema (404); ostale greske se propustaju.
+  Future<MenuItem?> _fetchOrThrow(int id) async {
+    try {
+      return await _menu.item(id);
+    } on ApiException catch (e) {
+      if (e.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  void _merge(MenuItem item, int quantity, String? note) {
     final line = CartLine.forItem(item, quantity: quantity.clamp(1, maxQuantity), note: note);
     final index = _lines.indexWhere((existing) => existing.key == line.key);
     if (index < 0) {
@@ -171,7 +220,6 @@ class CartProvider extends ChangeNotifier {
       );
       _lines = [..._lines]..[index] = merged;
     }
-    await _changed();
   }
 
   Future<void> setQuantity(CartLine line, int quantity) async {

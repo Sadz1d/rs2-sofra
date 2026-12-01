@@ -1,6 +1,8 @@
 class Review {
   const Review({
     required this.id,
+    required this.orderId,
+    required this.menuItemId,
     required this.userName,
     required this.rating,
     required this.comment,
@@ -10,6 +12,10 @@ class Review {
   });
 
   final int id;
+
+  /// Narudzba uz koju je recenzija data.
+  final int orderId;
+  final int? menuItemId;
   final String userName;
   final int rating;
   final String? comment;
@@ -21,6 +27,8 @@ class Review {
 
   factory Review.fromJson(Map<String, dynamic> json) => Review(
     id: json['id'] as int,
+    orderId: json['orderId'] as int,
+    menuItemId: json['menuItemId'] as int?,
     userName: json['userName'] as String,
     rating: json['rating'] as int,
     comment: json['comment'] as String?,

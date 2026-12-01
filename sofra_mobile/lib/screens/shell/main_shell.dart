@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../utils/routes.dart';
 import '../home/home_screen.dart';
 import '../menu/menu_screen.dart';
+import '../orders/order_history_screen.dart';
 import '../profile/profile_screen.dart';
 import 'tab_placeholder.dart';
 
@@ -23,6 +24,7 @@ class _MainShellState extends State<MainShell> {
   Widget _screenFor(MainTab tab) => switch (tab) {
     MainTab.home => const HomeScreen(),
     MainTab.menu => const MenuScreen(),
+    MainTab.orders => const OrderHistoryScreen(),
     MainTab.profile => const ProfileScreen(),
     _ => TabPlaceholder(tab: tab),
   };

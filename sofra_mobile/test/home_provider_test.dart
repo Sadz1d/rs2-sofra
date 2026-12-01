@@ -12,6 +12,7 @@ import 'package:sofra_mobile/services/promotion_service.dart';
 import 'support/fake_signalr.dart';
 import 'support/fakes.dart';
 import 'support/menu_fixtures.dart';
+import 'support/order_fixtures.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -38,14 +39,8 @@ void main() {
     );
   }
 
-  Map<String, dynamic> order(int status) => {
-    'id': 9,
-    'number': 'ORD-9',
-    'status': status,
-    'total': 30.0,
-    'itemCount': 3,
-    'createdAt': '2026-10-18T10:00:00Z',
-  };
+  Map<String, dynamic> order(int status) =>
+      orderSummaryJson(id: 9, number: 'ORD-9', status: status, total: 30.0, itemCount: 3);
 
   http.Response healthy(http.Request request) => switch (request.url.path) {
     '/api/orders' => jsonResponse(pagedJson([order(1)])),

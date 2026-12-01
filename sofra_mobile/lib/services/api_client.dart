@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -40,6 +41,13 @@ class ApiClient {
 
   Future<void> delete(String path) async => _send('DELETE', path);
 
+  /// Binarni odgovor (npr. PDF racun). Greske stizu kao [ApiException] iz istog standardizovanog odgovora.
+  Future<Uint8List> getBytes(String path) async {
+    final response = await _sendRaw('GET', path);
+    _parseResponse(response);
+    return response.bodyBytes;
+  }
+
   Future<PagedResult<T>> getPaged<T>(String path, T Function(JsonMap) fromJson, {Map<String, dynamic>? query}) async {
     final json = await get(path, query: query) as JsonMap;
     return PagedResult.fromJson(json, fromJson);
@@ -69,7 +77,10 @@ class ApiClient {
     return Uri.parse('$baseUrl$normalized').replace(queryParameters: stringQuery.isEmpty ? null : stringQuery);
   }
 
-  Future<dynamic> _send(String method, String path, {Map<String, dynamic>? query, Object? body}) async {
+  Future<dynamic> _send(String method, String path, {Map<String, dynamic>? query, Object? body}) async =>
+      _parseResponse(await _sendRaw(method, path, query: query, body: body));
+
+  Future<http.Response> _sendRaw(String method, String path, {Map<String, dynamic>? query, Object? body}) async {
     final uri = _uri(path, query);
     final encodedBody = body == null ? null : jsonEncode(body);
     // Login/registracija/refresh sami odredjuju ishod 401 - tu osvjezavanje tokena nema smisla.
@@ -84,7 +95,7 @@ class ApiClient {
         }
       }
     }
-    return _parseResponse(response);
+    return response;
   }
 
   Future<http.Response> _request(String method, Uri uri, String? encodedBody) async {

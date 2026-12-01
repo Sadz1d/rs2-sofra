@@ -43,3 +43,44 @@ final _percentFormat = NumberFormat('0.##', 'de_DE');
 
 /// "17" za 17.0, "7,5" za 7.5 - uz znak postotka ga dodaje pozivalac.
 String formatPercent(num value) => _percentFormat.format(value);
+
+final _dateTimeFormat = DateFormat('dd.MM.yyyy. HH:mm');
+final _dayMonthTimeFormat = DateFormat('dd.MM. HH:mm');
+
+/// Datum i vrijeme u lokalnoj zoni, npr. "30.08.2026. 19:20".
+String formatDateTime(DateTime value) => _dateTimeFormat.format(value.toLocal());
+
+DateTime _dayOf(DateTime value) => DateTime(value.year, value.month, value.day);
+
+/// "Danas, 12:04", "Jučer, 19:20", inace puni datum i vrijeme. [now] postoji radi testova.
+String formatDayAndTime(DateTime value, {DateTime? now}) {
+  final local = value.toLocal();
+  final days = _dayOf(now ?? DateTime.now()).difference(_dayOf(local)).inDays;
+  return switch (days) {
+    0 => 'Danas, ${formatTime(local)}',
+    1 => 'Jučer, ${formatTime(local)}',
+    _ => formatDateTime(local),
+  };
+}
+
+/// Koliko je proslo od dogadjaja: "upravo sada", "prije 5 min", "prije 3 h", "jučer, 10:14", inace "30.08. 18:40".
+String formatTimeAgo(DateTime value, {DateTime? now}) {
+  final current = now ?? DateTime.now();
+  final local = value.toLocal();
+  final elapsed = current.difference(local);
+  if (elapsed.inMinutes < 1) return 'upravo sada';
+  if (elapsed.inMinutes < 60) return 'prije ${elapsed.inMinutes} min';
+  final days = _dayOf(current).difference(_dayOf(local)).inDays;
+  if (days == 0) return 'prije ${elapsed.inHours} h';
+  if (days == 1) return 'jučer, ${formatTime(local)}';
+  return _dayMonthTimeFormat.format(local);
+}
+
+const _weekdayNames = ['ponedjeljak', 'utorak', 'srijeda', 'četvrtak', 'petak', 'subota', 'nedjelja'];
+const _weekdayShortNames = ['PON', 'UTO', 'SRI', 'ČET', 'PET', 'SUB', 'NED'];
+
+/// "petak" za 5.9.2026.
+String weekdayName(DateTime value) => _weekdayNames[value.weekday - 1];
+
+/// "PET" za petak - za kompaktne oznake datuma.
+String weekdayShortName(DateTime value) => _weekdayShortNames[value.weekday - 1];
