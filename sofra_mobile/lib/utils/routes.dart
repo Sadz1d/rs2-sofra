@@ -37,6 +37,9 @@ class AppRoutes {
 
   /// PDF racun narudzbe. Argument: narudzba ([OrderDetail]).
   static const orderReceipt = '/order-receipt';
+
+  /// Nova rezervacija; vraca `true` kad je zahtjev poslan.
+  static const reservationNew = '/reservation-new';
 }
 
 /// Tabovi donje navigacije, redoslijedom kako su prikazani.

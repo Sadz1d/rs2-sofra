@@ -16,6 +16,7 @@ import 'services/news_service.dart';
 import 'services/order_service.dart';
 import 'services/payment_service.dart';
 import 'services/promotion_service.dart';
+import 'services/reservation_service.dart';
 import 'services/review_service.dart';
 import 'services/signalr_service.dart';
 import 'services/table_service.dart';
@@ -79,6 +80,7 @@ Future<void> main() async {
         Provider<PromotionService>.value(value: PromotionService(apiClient)),
         Provider<NewsService>.value(value: NewsService(apiClient)),
         Provider<OrderService>.value(value: orderService),
+        Provider<ReservationService>.value(value: ReservationService(apiClient)),
         Provider<TableService>.value(value: TableService(apiClient)),
         Provider<PaymentService>.value(value: PaymentService(apiClient)),
         Provider<CardPaymentGateway>.value(value: cardGateway),

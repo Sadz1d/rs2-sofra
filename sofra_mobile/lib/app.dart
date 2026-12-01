@@ -19,6 +19,7 @@ import 'screens/orders/order_detail_screen.dart';
 import 'screens/orders/order_review_screen.dart';
 import 'screens/orders/order_tracking_screen.dart';
 import 'screens/orders/receipt_screen.dart';
+import 'screens/reservations/reservation_screen.dart';
 import 'screens/shell/auth_gate.dart';
 import 'theme/app_theme.dart';
 import 'utils/routes.dart';
@@ -90,6 +91,7 @@ class _SofraAppState extends State<SofraApp> {
       AppRoutes.orderDetail => OrderDetailScreen(orderId: arguments as int),
       AppRoutes.orderReview => OrderReviewScreen(orderId: arguments as int),
       AppRoutes.orderReceipt => ReceiptScreen(order: arguments as OrderDetail),
+      AppRoutes.reservationNew => const ReservationScreen(),
       _ => AuthGate(initialTab: arguments is MainTab ? arguments : MainTab.home),
     };
     return MaterialPageRoute(builder: (_) => screen, settings: settings);
