@@ -84,6 +84,12 @@ class PagedListController<T> extends ChangeNotifier {
     _notify();
   }
 
+  /// Zamjenjuje stavke koje zadovoljavaju [test] (npr. oznacena kao procitana) bez ponovnog dohvata liste.
+  void update(bool Function(T item) test, T Function(T item) transform) {
+    items = [for (final item in items) test(item) ? transform(item) : item];
+    _notify();
+  }
+
   void _notify() {
     if (!_disposed) notifyListeners();
   }

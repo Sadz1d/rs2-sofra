@@ -12,6 +12,7 @@ import 'services/card_payment_gateway.dart';
 import 'services/cart_storage.dart';
 import 'services/favorite_service.dart';
 import 'services/menu_service.dart';
+import 'services/notification_service.dart';
 import 'services/news_service.dart';
 import 'services/order_service.dart';
 import 'services/payment_service.dart';
@@ -79,6 +80,7 @@ Future<void> main() async {
         Provider<ReviewService>.value(value: ReviewService(apiClient)),
         Provider<PromotionService>.value(value: PromotionService(apiClient)),
         Provider<NewsService>.value(value: NewsService(apiClient)),
+        Provider<NotificationService>.value(value: NotificationService(apiClient)),
         Provider<OrderService>.value(value: orderService),
         Provider<ReservationService>.value(value: ReservationService(apiClient)),
         Provider<TableService>.value(value: TableService(apiClient)),
