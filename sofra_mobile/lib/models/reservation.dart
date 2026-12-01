@@ -15,8 +15,8 @@ class ReservationTransition {
   );
 }
 
-/// Rezervacija gosta (`ReservationListItemResponse` / `ReservationResponse`). Termin je vrijeme na zidnom satu
-/// restorana: API ga cuva i vraca bez oznake vremenske zone, pa se ovdje cita doslovno (bez pretvaranja u UTC).
+/// Rezervacija gosta (`ReservationListItemResponse` / `ReservationResponse`). API vraca termin u UTC-u; ovdje se
+/// odmah pretvara u lokalno vrijeme uredjaja, pa se prikazuje bez daljnjeg racunanja.
 class Reservation {
   const Reservation({
     required this.id,
@@ -57,10 +57,10 @@ class Reservation {
   }
 
   factory Reservation.fromJson(Map<String, dynamic> json) {
-    DateTime? time(String key) => json[key] == null ? null : DateTime.parse(json[key] as String);
+    DateTime? time(String key) => json[key] == null ? null : parseServerTime(json[key] as String).toLocal();
     return Reservation(
       id: json['id'] as int,
-      reservationAt: DateTime.parse(json['reservationAt'] as String),
+      reservationAt: parseServerTime(json['reservationAt'] as String).toLocal(),
       durationMinutes: json['durationMinutes'] as int,
       guests: json['guests'] as int,
       zoneId: json['zoneId'] as int,

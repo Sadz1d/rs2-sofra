@@ -1,5 +1,7 @@
+import '../utils/formatting.dart';
+
 /// Slobodan termin za rezervaciju (`ReservationSlotResponse`): pocetak, kraj i koliko stolova je u njemu slobodno.
-/// Vrijeme je na zidnom satu restorana (bez vremenske zone), kao i kod [Reservation].
+/// API vraca UTC; vremena su ovdje u lokalnoj zoni uredjaja, kao i kod [Reservation].
 class ReservationSlot {
   const ReservationSlot({required this.start, required this.end, required this.availableTables});
 
@@ -8,8 +10,8 @@ class ReservationSlot {
   final int availableTables;
 
   factory ReservationSlot.fromJson(Map<String, dynamic> json) => ReservationSlot(
-    start: DateTime.parse(json['slotStart'] as String),
-    end: DateTime.parse(json['slotEnd'] as String),
+    start: parseServerTime(json['slotStart'] as String).toLocal(),
+    end: parseServerTime(json['slotEnd'] as String).toLocal(),
     availableTables: json['availableTables'] as int,
   );
 }

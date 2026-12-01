@@ -1,7 +1,7 @@
-/// JSON rezervacije kakav vraca `GET /api/reservations` i `GET /api/reservations/{id}` (vremena bez oznake zone).
+/// JSON rezervacije kakav vraca `GET /api/reservations` i `GET /api/reservations/{id}` (vremena u UTC-u, s oznakom Z).
 Map<String, dynamic> reservationJson({
   int id = 1,
-  String reservationAt = '2026-12-05T19:30:00',
+  String reservationAt = '2026-12-05T18:30:00Z',
   int guests = 4,
   int status = 1,
   int? tableNumber = 12,
@@ -42,6 +42,6 @@ Map<String, dynamic> zoneJson({int id = 2, String name = 'Terasa', int capacity 
 
 Map<String, dynamic> slotJson(String start, {int tables = 3}) => {
   'slotStart': start,
-  'slotEnd': start.replaceFirst(RegExp(r'T\d\d'), 'T21'),
+  'slotEnd': DateTime.parse(start).add(const Duration(hours: 2)).toIso8601String(),
   'availableTables': tables,
 };

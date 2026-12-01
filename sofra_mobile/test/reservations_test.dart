@@ -15,10 +15,16 @@ import 'package:sofra_mobile/screens/reservations/widgets/reservation_card.dart'
 import 'package:sofra_mobile/services/api_client.dart';
 import 'package:sofra_mobile/services/reservation_service.dart';
 import 'package:sofra_mobile/theme/app_theme.dart';
+import 'package:sofra_mobile/utils/formatting.dart';
 
 import 'support/fakes.dart';
 import 'support/menu_fixtures.dart';
 import 'support/reservation_fixtures.dart';
+
+/// Termini u UTC-u; klijent ih prikazuje u lokalnoj zoni uredjaja, pa se ocekivanja racunaju iz istih trenutaka
+/// (testovi ne smiju ovisiti o zoni masine na kojoj se vrte).
+final _opening = DateTime.utc(2026, 12, 5, 17);
+final _evening = DateTime.utc(2026, 12, 5, 18, 30);
 
 void main() {
   late List<http.Request> requests;
@@ -40,7 +46,7 @@ void main() {
     routes = {
       'GET /api/zones': (_) => jsonResponse(pagedJson([zoneJson(), zoneJson(id: 3, name: 'Sala', capacity: 3)])),
       'GET /api/reservations/availability': (_) =>
-          jsonResponse([slotJson('2026-12-05T18:00:00'), slotJson('2026-12-05T19:30:00', tables: 1)]),
+          jsonResponse([slotJson('2026-12-05T17:00:00Z'), slotJson('2026-12-05T18:30:00Z', tables: 1)]),
     };
   });
 
@@ -50,31 +56,31 @@ void main() {
 
       expect(requests.single.url.queryParameters, {'date': '2026-12-05', 'guests': '4', 'zoneId': '2'});
       expect(slots.map((s) => s.availableTables), [3, 1]);
-      expect(slots.first.start, DateTime(2026, 12, 5, 18));
+      expect(slots.first.start, _opening.toLocal());
     });
 
     test('rezervacija se salje bez oznake vremenske zone i bez prazne napomene', () async {
       routes['POST /api/reservations'] = (_) => jsonResponse(reservationJson(), 201);
 
-      await service().create(reservationAt: DateTime(2026, 12, 5, 19, 30), guests: 4, zoneId: 2, note: '');
+      await service().create(reservationAt: _evening.toLocal(), guests: 4, zoneId: 2, note: '');
 
-      expect(jsonDecode(requests.single.body), {'reservationAt': '2026-12-05T19:30:00', 'guests': 4, 'zoneId': 2});
+      expect(jsonDecode(requests.single.body), {'reservationAt': '2026-12-05T18:30:00Z', 'guests': 4, 'zoneId': 2});
     });
 
     test('lista nadolazecih ide od sada naprijed, a prosle unazad uz filter statusa', () async {
       routes['GET /api/reservations'] = (_) => jsonResponse(pagedJson([reservationJson()]));
-      final now = DateTime(2026, 12, 1, 15, 0);
+      final now = DateTime.utc(2026, 12, 1, 15).toLocal();
 
       await service().list(upcoming: true, now: now, page: 1, pageSize: 20);
       await service().list(upcoming: false, now: now, page: 2, pageSize: 20, status: ReservationStatus.rejected);
 
       final upcoming = requests[0].url.queryParameters;
-      expect(upcoming, containsPair('dateFrom', '2026-12-01T15:00:00'));
+      expect(upcoming, containsPair('dateFrom', '2026-12-01T15:00:00Z'));
       expect(upcoming, containsPair('sortDesc', 'false'));
       expect(upcoming.containsKey('status'), isFalse);
 
       final past = requests[1].url.queryParameters;
-      expect(past, containsPair('dateTo', '2026-12-01T15:00:00'));
+      expect(past, containsPair('dateTo', '2026-12-01T15:00:00Z'));
       expect(past, containsPair('sortDesc', 'true'));
       expect(past, containsPair('status', '2'));
       expect(past, containsPair('page', '2'));
@@ -93,7 +99,7 @@ void main() {
     test('rezervacija cita termin doslovno, a sazetak ima osobe, zonu i sto', () {
       final reservation = Reservation.fromJson(reservationJson(guests: 2, tableNumber: null));
 
-      expect(reservation.reservationAt, DateTime(2026, 12, 5, 19, 30));
+      expect(reservation.reservationAt, _evening.toLocal());
       expect(reservation.summary, '2 osobe · Terasa');
       expect(Reservation.fromJson(reservationJson(guests: 5)).summary, '5 osoba · Terasa · Sto 12');
     });
@@ -197,14 +203,14 @@ void main() {
           reservationJson(
             status: 2,
             rejectReason: 'Popunjeni kapaciteti u traženom terminu.',
-            alternativeAt: '2026-12-05T21:00:00',
+            alternativeAt: '2026-12-05T20:00:00Z',
           ),
         ),
       );
 
       expect(find.text('Odbijena'), findsOneWidget);
       expect(find.textContaining('Razlog: Popunjeni kapaciteti u traženom terminu.'), findsOneWidget);
-      expect(find.textContaining('Predlažemo 21:00.'), findsOneWidget);
+      expect(find.textContaining('Predlažemo ${formatTime(DateTime.utc(2026, 12, 5, 20))}.'), findsOneWidget);
       expect(find.textContaining('Otkaži'), findsNothing);
     });
 
@@ -213,8 +219,9 @@ void main() {
 
       await open(tester, const ReservationDetailScreen(reservationId: 1));
 
-      expect(find.text('subota, 05.12.2026.'), findsOneWidget);
-      expect(find.text('19:30 – 21:30'), findsOneWidget);
+      final start = _evening.toLocal();
+      expect(find.text('${weekdayName(start)}, ${formatDate(start)}'), findsOneWidget);
+      expect(find.text('${formatTime(start)} – ${formatTime(start.add(const Duration(hours: 2)))}'), findsOneWidget);
       expect(find.text('12'), findsOneWidget);
       expect(find.text('Rođendan'), findsOneWidget);
     });
@@ -228,7 +235,7 @@ void main() {
       expect(submit().onPressed, isNull);
       expect(find.text('Odaberite termin da biste poslali zahtjev.'), findsOneWidget);
 
-      await tester.tap(find.text('19:30'));
+      await tester.tap(find.text(formatTime(_evening)));
       await tester.pumpAndSettle();
       expect(submit().onPressed, isNotNull);
 
@@ -241,7 +248,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final post = requests.singleWhere((r) => r.method == 'POST');
-      expect(jsonDecode(post.body), {'reservationAt': '2026-12-05T19:30:00', 'guests': 2, 'zoneId': 2});
+      expect(jsonDecode(post.body), {'reservationAt': '2026-12-05T18:30:00Z', 'guests': 2, 'zoneId': 2});
     });
 
     testWidgets('nova rezervacija: greska servera za polje stoji ispod polja', (tester) async {
@@ -253,7 +260,7 @@ void main() {
       }, 422);
 
       await open(tester, const ReservationScreen());
-      await tester.tap(find.text('18:00'));
+      await tester.tap(find.text(formatTime(_opening)));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Pošalji zahtjev za rezervaciju'));
       await tester.pumpAndSettle();

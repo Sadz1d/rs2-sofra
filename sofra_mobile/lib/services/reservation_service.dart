@@ -7,8 +7,8 @@ import '../models/reservation_status.dart';
 import '../models/zone.dart';
 import 'api_client.dart';
 
-/// Rezervacije prijavljenog gosta i podaci potrebni za novu (zone, slobodni termini). Vremena su na zidnom satu
-/// restorana, bez vremenske zone - zato se salju bez oznake "Z" (kao i ona koja stizu sa servera).
+/// Rezervacije prijavljenog gosta i podaci potrebni za novu (zone, slobodni termini). Server radi iskljucivo u UTC-u:
+/// vremena se salju kao UTC s oznakom "Z", a prikazuju se u lokalnoj zoni uredjaja.
 class ReservationService {
   ReservationService(this._api);
 
@@ -20,8 +20,8 @@ class ReservationService {
   Future<List<Zone>> zones() async =>
       (await _api.getPaged('/api/zones', Zone.fromJson, query: {'pageSize': _lookupPageSize})).items;
 
-  /// Slobodni termini za datum, broj gostiju i zonu. Server vraca samo termine u radnom vremenu koji su jos u buducnosti
-  /// i u kojima ima slobodnog stola.
+  /// Slobodni termini za datum (kalendarski dan restorana), broj gostiju i zonu. Server vraca samo termine u radnom
+  /// vremenu restorana koji su jos u buducnosti i u kojima ima slobodnog stola.
   Future<List<ReservationSlot>> availability({required DateTime date, required int guests, required int zoneId}) async {
     final json = await _api.get(
       '/api/reservations/availability',
@@ -39,7 +39,7 @@ class ReservationService {
     await _api.post(
           '/api/reservations',
           body: {
-            'reservationAt': _wallClock(reservationAt),
+            'reservationAt': _utcFormat.format(reservationAt.toUtc()),
             'guests': guests,
             'zoneId': zoneId,
             if (note != null && note.isNotEmpty) 'note': note,
@@ -60,7 +60,7 @@ class ReservationService {
     '/api/reservations',
     Reservation.fromJson,
     query: {
-      if (upcoming) 'dateFrom': _wallClock(now) else 'dateTo': _wallClock(now),
+      if (upcoming) 'dateFrom': _utcFormat.format(now.toUtc()) else 'dateTo': _utcFormat.format(now.toUtc()),
       'status': status?.value,
       'sortDesc': !upcoming,
       'page': page,
@@ -76,10 +76,8 @@ class ReservationService {
   );
 
   static final _dateOnlyFormat = DateFormat('yyyy-MM-dd');
-  static final _wallClockFormat = DateFormat("yyyy-MM-dd'T'HH:mm:ss");
+  static final _utcFormat = DateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'");
 
   static String _dateOnly(DateTime value) => _dateOnlyFormat.format(value);
 
-  /// ISO 8601 bez oznake zone i milisekundi, npr. "2026-09-05T19:30:00".
-  static String _wallClock(DateTime value) => _wallClockFormat.format(value);
 }
