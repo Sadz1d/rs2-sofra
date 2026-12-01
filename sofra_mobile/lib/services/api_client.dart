@@ -45,7 +45,8 @@ class ApiClient {
   /// Binarni odgovor (npr. PDF racun). Greske stizu kao [ApiException] iz istog standardizovanog odgovora.
   Future<Uint8List> getBytes(String path) async {
     final response = await _sendRaw('GET', path);
-    _parseResponse(response);
+    // Uspjesan odgovor nije JSON, pa se ne parsira; greska stize u standardizovanom JSON obliku.
+    if (response.statusCode < 200 || response.statusCode >= 300) _parseResponse(response);
     return response.bodyBytes;
   }
 

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,6 +87,19 @@ void main() {
 
       final query = requests.single.url.queryParameters;
       expect(query.keys, unorderedEquals(['status', 'page', 'pageSize']));
+    });
+
+    test('racun se cita kao sirovi PDF (nije JSON), a greska servera stize kao ApiException', () async {
+      final pdf = Uint8List.fromList([0x25, 0x50, 0x44, 0x46, 0x2D, 0xFF, 0xFE]);
+      routes['GET /api/orders/42/receipt'] = (_) =>
+          http.Response.bytes(pdf, 200, headers: const {'content-type': 'application/pdf'});
+      routes['GET /api/orders/43/receipt'] = (_) => jsonResponse({'message': 'Račun nije dostupan.'}, 404);
+
+      expect(await OrderService(api()).receipt(42), pdf);
+      await expectLater(
+        OrderService(api()).receipt(43),
+        throwsA(isA<ApiException>().having((e) => e.message, 'message', 'Račun nije dostupan.')),
+      );
     });
 
     test('formatiranje: danas, jucer i puni datum; proteklo vrijeme', () {
