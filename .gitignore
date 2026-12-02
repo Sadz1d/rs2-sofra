@@ -41,3 +41,7 @@ Thumbs.db
 .vscode/
 *.log
 fit-build-*.zip
+
+# privremeni fajlovi skripte za predaju
+release-stage/
+tmp-fit-build-*.zip
