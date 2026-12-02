@@ -15,5 +15,9 @@ public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
             .WithMany()
             .HasForeignKey(x => x.MenuItemId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Stavke obrisane narudzbe se ne vide. Filter za obrisano jelo se namjerno ne dodaje: stavka postojece narudzbe ostaje (uz uvjet
+        // da se pri ucitavanju s nazivom jela koristi IgnoreQueryFilters).
+        builder.HasQueryFilter(x => !x.Order.IsDeleted);
     }
 }

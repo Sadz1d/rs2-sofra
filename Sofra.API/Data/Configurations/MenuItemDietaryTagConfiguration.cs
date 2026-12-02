@@ -21,5 +21,8 @@ public class MenuItemDietaryTagConfiguration : IEntityTypeConfiguration<MenuItem
             .WithMany()
             .HasForeignKey(x => x.DietaryTagId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Soft-delete roditelja vazi i za zavisne zapise (EF to trazi za obavezne veze s filtriranim entitetom).
+        builder.HasQueryFilter(x => !x.MenuItem.IsDeleted);
     }
 }

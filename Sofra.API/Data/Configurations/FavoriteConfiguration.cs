@@ -19,5 +19,8 @@ public class FavoriteConfiguration : IEntityTypeConfiguration<Favorite>
             .WithMany()
             .HasForeignKey(x => x.MenuItemId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        // Soft-delete roditelja vazi i za zavisne zapise (EF to trazi za obavezne veze s filtriranim entitetom).
+        builder.HasQueryFilter(x => !x.MenuItem.IsDeleted);
     }
 }

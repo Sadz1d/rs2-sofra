@@ -348,15 +348,17 @@ public class OrderService(
         return $"{prefix}{todayCount + 1:D4}";
     }
 
+    // IgnoreQueryFilters: obrisano (soft-delete) jelo i dalje stoji u postojecoj narudzbi, a filter bi ga uklonio iz spoja pa bi nestala i stavka.
+    // Obrisane narudzbe se izuzimaju ovdje, jer isti filter vise ne vazi.
     private Task<Order?> LoadDetailedAsync(int id, CancellationToken cancellationToken) =>
-        dbContext.Orders.AsNoTracking()
+        dbContext.Orders.IgnoreQueryFilters().AsNoTracking()
             .Include(x => x.Items).ThenInclude(x => x.MenuItem)
             .Include(x => x.User)
             .Include(x => x.DiningTable)
             .Include(x => x.Waiter)
             .Include(x => x.Promotion)
             .Include(x => x.Payment).ThenInclude(x => x!.PaymentMethod)
-            .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+            .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted, cancellationToken);
 
     private static OrderResponse ToResponse(Order order, DateTime? estimatedReadyAt, IReadOnlyList<AllowedTransition> allowedTransitions) => new(
         order.Id, order.Number, order.Type, order.Status,

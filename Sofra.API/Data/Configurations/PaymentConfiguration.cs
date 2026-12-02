@@ -23,5 +23,8 @@ public class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.HasIndex(x => x.StripePaymentIntentId)
             .IsUnique()
             .HasFilter("[StripePaymentIntentId] IS NOT NULL");
+
+        // Soft-delete roditelja vazi i za zavisne zapise (EF to trazi za obavezne veze s filtriranim entitetom).
+        builder.HasQueryFilter(x => !x.Order.IsDeleted);
     }
 }

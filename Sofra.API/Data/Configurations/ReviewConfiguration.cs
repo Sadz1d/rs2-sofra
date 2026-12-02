@@ -34,5 +34,8 @@ public class ReviewConfiguration : IEntityTypeConfiguration<Review>
         // Kompozitni unique: jedan korisnik moze ostaviti jednu recenziju po (narudzba, jelo),
         // a MenuItemId = null (ocjena usluge) je po narudzbi/korisniku takodjer jedinstven.
         builder.HasIndex(x => new { x.OrderId, x.UserId, x.MenuItemId }).IsUnique();
+
+        // Soft-delete roditelja vazi i za zavisne zapise (EF to trazi za obavezne veze s filtriranim entitetom).
+        builder.HasQueryFilter(x => !x.Order.IsDeleted);
     }
 }

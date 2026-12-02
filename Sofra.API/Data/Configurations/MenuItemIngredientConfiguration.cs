@@ -21,5 +21,8 @@ public class MenuItemIngredientConfiguration : IEntityTypeConfiguration<MenuItem
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(x => new { x.MenuItemId, x.InventoryItemId }).IsUnique();
+
+        // Soft-delete roditelja vazi i za zavisne zapise (EF to trazi za obavezne veze s filtriranim entitetom).
+        builder.HasQueryFilter(x => !x.MenuItem.IsDeleted);
     }
 }

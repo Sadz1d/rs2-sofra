@@ -122,11 +122,12 @@ public class ReportService(AppDbContext dbContext, IOptions<RestaurantOptions> r
 
     public async Task<byte[]> GenerateReceiptAsync(int orderId, int actorUserId, bool isStaff, CancellationToken cancellationToken = default)
     {
-        var order = await dbContext.Orders.AsNoTracking()
+        // IgnoreQueryFilters: racun mora sadrzati i stavke jela koja su u medjuvremenu obrisana (soft-delete); obrisane narudzbe se izuzimaju.
+        var order = await dbContext.Orders.IgnoreQueryFilters().AsNoTracking()
             .Include(x => x.Items).ThenInclude(x => x.MenuItem)
             .Include(x => x.DiningTable)
             .Include(x => x.Payment).ThenInclude(x => x!.PaymentMethod)
-            .FirstOrDefaultAsync(x => x.Id == orderId, cancellationToken)
+            .FirstOrDefaultAsync(x => x.Id == orderId && !x.IsDeleted, cancellationToken)
             ?? throw new NotFoundException($"Narudžba sa Id {orderId} ne postoji.");
 
         if (!isStaff && order.UserId != actorUserId)
