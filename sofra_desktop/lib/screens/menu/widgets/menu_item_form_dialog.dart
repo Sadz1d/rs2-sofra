@@ -12,7 +12,9 @@ import '../../../models/api_exception.dart';
 import '../../../models/inventory_item.dart';
 import '../../../models/menu_item.dart';
 import '../../../models/serving_period.dart';
+import '../../../providers/inventory_provider.dart';
 import '../../../providers/menu_provider.dart';
+import '../../inventory/widgets/inventory_item_form_dialog.dart';
 import '../../../utils/image_url.dart';
 import '../../../widgets/app_dropdown.dart';
 import '../../../widgets/app_toast.dart';
@@ -118,6 +120,22 @@ class _MenuItemFormDialogState extends State<MenuItemFormDialog> {
       _pickedImageBytes = bytes;
       _pickedImageName = file.name;
     });
+  }
+
+  /// Nova namirnica se dodaje kroz modal bez napustanja forme jela; nakon snimanja se osvjezavaju opcije i namirnica se odmah bira.
+  Future<void> _addInventoryItem(_IngredientRow row) async {
+    final inventory = context.read<InventoryProvider>();
+    if (inventory.categories.isEmpty || inventory.units.isEmpty) await inventory.loadAll();
+    if (!mounted) return;
+    final createdId = await showDialog<int>(context: context, builder: (_) => const InventoryItemFormDialog());
+    if (createdId == null || !mounted) return;
+    await context.read<MenuProvider>().loadLookups();
+    if (mounted) {
+      setState(() {
+        row.inventoryItemId = createdId;
+        _ingredientsError = null;
+      });
+    }
   }
 
   void _addIngredientRow() {
@@ -381,6 +399,7 @@ class _MenuItemFormDialogState extends State<MenuItemFormDialog> {
                         row.inventoryItemId = id;
                         _ingredientsError = null;
                       }),
+                      onAddItem: () => _addInventoryItem(row),
                       onRemove: () => _removeIngredientRow(row),
                     ),
                 FormErrorText(errors: [?_ingredientsError, ...?_fieldErrors?['Ingredients']]),
@@ -446,11 +465,18 @@ class _ImagePicker extends StatelessWidget {
 }
 
 class _IngredientRowWidget extends StatelessWidget {
-  const _IngredientRowWidget({required this.row, required this.options, required this.onChanged, required this.onRemove});
+  const _IngredientRowWidget({
+    required this.row,
+    required this.options,
+    required this.onChanged,
+    required this.onAddItem,
+    required this.onRemove,
+  });
 
   final _IngredientRow row;
   final List<InventoryItem> options;
   final ValueChanged<int?> onChanged;
+  final VoidCallback onAddItem;
   final VoidCallback onRemove;
 
   @override
@@ -478,6 +504,11 @@ class _IngredientRowWidget extends StatelessWidget {
               ],
               onChanged: onChanged,
             ),
+          ),
+          const SizedBox(width: 4),
+          Tooltip(
+            message: 'Dodaj novu namirnicu',
+            child: IconButton.outlined(onPressed: onAddItem, icon: const Icon(Icons.add, size: 18)),
           ),
           const SizedBox(width: 8),
           Expanded(

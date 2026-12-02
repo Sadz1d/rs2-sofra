@@ -74,6 +74,7 @@ class _InventoryItemFormDialogState extends State<InventoryItemFormDialog> {
     final unitCost = unitCostText.isEmpty ? null : double.parse(unitCostText);
 
     try {
+      int? savedId = widget.existing?.id;
       if (widget.existing != null) {
         await inventoryProvider.updateItem(
           widget.existing!.id,
@@ -85,7 +86,7 @@ class _InventoryItemFormDialogState extends State<InventoryItemFormDialog> {
           isActive: _isActive,
         );
       } else {
-        await inventoryProvider.createItem(
+        savedId = await inventoryProvider.createItem(
           name: name,
           inventoryCategoryId: _categoryId!,
           unitOfMeasureId: _unitId!,
@@ -94,7 +95,8 @@ class _InventoryItemFormDialogState extends State<InventoryItemFormDialog> {
         );
       }
       if (mounted) {
-        Navigator.of(context).pop();
+        // Dijalog vraca Id snimljene namirnice (forma jela je tako odmah bira kao sastojak).
+        Navigator.of(context).pop(savedId);
         showAppToast(context, widget.existing != null ? 'Namirnica "$name" je sačuvana.' : 'Namirnica "$name" je kreirana.');
       }
     } on ApiException catch (e) {

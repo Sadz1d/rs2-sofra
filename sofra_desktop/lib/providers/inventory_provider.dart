@@ -46,22 +46,24 @@ class InventoryProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> createItem({
+  /// Vraca Id nove namirnice (forma jela je odmah bira kao sastojak).
+  Future<int> createItem({
     required String name,
     required int inventoryCategoryId,
     required int unitOfMeasureId,
     required double minQuantity,
     double? unitCost,
   }) async {
-    await apiClient.post('/api/inventory-items', body: {
+    final json = await apiClient.post('/api/inventory-items', body: {
       'name': name,
       'inventoryCategoryId': inventoryCategoryId,
       'unitOfMeasureId': unitOfMeasureId,
       'minQuantity': minQuantity,
       'unitCost': unitCost,
       'isActive': true,
-    });
+    }) as JsonMap;
     await loadAll();
+    return json['id'] as int;
   }
 
   Future<void> updateItem(
