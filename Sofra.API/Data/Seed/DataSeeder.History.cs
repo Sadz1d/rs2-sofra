@@ -666,6 +666,14 @@ public partial class DataSeeder
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
+    /// <summary>Klik nekoliko minuta nakon prikaza, ali uvijek istog (UTC) dana - tako dnevni CTR nikad ne prelazi 100 %.</summary>
+    private static DateTime ClickAfter(DateTime shownAt)
+    {
+        var click = shownAt.AddMinutes(Rng.Next(1, 8));
+        var lastMinuteOfDay = shownAt.Date.AddDays(1).AddMinutes(-1);
+        return click <= lastMinuteOfDay ? click : (lastMinuteOfDay > shownAt ? lastMinuteOfDay : shownAt);
+    }
+
     private const int RecommendationSessionCount = 60;
     private const int RecommendationsPerSession = 5;
 
@@ -699,7 +707,7 @@ public partial class DataSeeder
                 add(guest.Id, InteractionType.RecommendationShown, item.Id, null, shownAt);
                 if (Rng.Next(100) < 22)
                 {
-                    add(guest.Id, InteractionType.RecommendationClicked, item.Id, null, shownAt.AddMinutes(Rng.Next(1, 8)));
+                    add(guest.Id, InteractionType.RecommendationClicked, item.Id, null, ClickAfter(shownAt));
                 }
             }
         }
@@ -724,7 +732,7 @@ public partial class DataSeeder
 
             if (Rng.Next(100) < 50)
             {
-                add(order.UserId, InteractionType.RecommendationClicked, recommended.MenuItemId, null, shownAt.AddMinutes(Rng.Next(1, 8)));
+                add(order.UserId, InteractionType.RecommendationClicked, recommended.MenuItemId, null, ClickAfter(shownAt));
             }
         }
     }
