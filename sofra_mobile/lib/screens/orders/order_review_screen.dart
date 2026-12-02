@@ -89,7 +89,8 @@ class _ReviewViewState extends State<_ReviewView> {
         saved++;
         _ratings.remove(menuItemId);
       } on ApiException catch (e) {
-        _errors[menuItemId] = e.errorsFor('Comment')?.first ?? e.errorsFor('Rating')?.first ?? e.message;
+        final fieldMessages = [...?e.errorsFor('Comment'), ...?e.errorsFor('Rating')];
+        _errors[menuItemId] = fieldMessages.isEmpty ? e.message : fieldMessages.join(' ');
       }
     }
 
