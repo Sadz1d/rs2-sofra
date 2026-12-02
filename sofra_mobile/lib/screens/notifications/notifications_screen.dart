@@ -6,13 +6,11 @@ import 'package:provider/provider.dart';
 import '../../models/api_exception.dart';
 import '../../models/app_notification.dart';
 import '../../models/notification_type.dart';
-import '../../models/signalr_event.dart';
 import '../../providers/notification_provider.dart';
 import '../../services/menu_service.dart';
 import '../../services/news_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/order_service.dart';
-import '../../services/signalr_service.dart';
 import '../../theme/app_theme.dart';
 import '../../utils/formatting.dart';
 import '../../utils/paged_list_controller.dart';
@@ -22,7 +20,8 @@ import '../../widgets/paged_list_view.dart';
 
 /// Lista notifikacija gosta (m12): grupisane na "Danas" i "Ranije", s filterom nepročitanih. Dodir na notifikaciju
 /// oznacava je procitanom i otvara narudzbu ili rezervaciju na koju se odnosi, a "Oznaci sve procitanim" u zaglavlju
-/// oznacava sve odjednom. Lista se sama osvjezava kad stigne nova notifikacija preko SignalR-a.
+/// oznacava sve odjednom. Lista se sama osvjezava kad stigne nova notifikacija preko SignalR-a (poslije odgode koju
+/// daje [NotificationProvider], jer Worker red upisuje nezavisno od push-a).
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 
@@ -36,7 +35,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   late final PagedListController<AppNotification> _items = PagedListController(
     fetch: (page, size) => _service.list(page, size, unreadOnly: _unreadOnly),
   );
-  late final StreamSubscription<SignalREvent> _pushes;
+  late final StreamSubscription<void> _synced;
 
   bool _unreadOnly = false;
   bool _markingAll = false;
@@ -45,16 +44,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void initState() {
     super.initState();
     _items.refresh();
-    _pushes = context
-        .read<SignalRService>()
-        .rawEvents
-        .where((event) => event.method == 'notificationReceived')
-        .listen((_) => _items.refresh());
+    // Brojac cita server tek kad je Worker upisao red, pa se lista osvjezava na isti signal, ne na sirovi push.
+    _synced = _counter.synced.listen((_) => _items.refresh());
   }
 
   @override
   void dispose() {
-    _pushes.cancel();
+    _synced.cancel();
     _items.dispose();
     super.dispose();
   }

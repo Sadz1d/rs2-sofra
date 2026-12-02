@@ -9,7 +9,8 @@ import '../services/signalr_service.dart';
 
 /// Brojac neprocitanih notifikacija za zvono. Uzivo se povecava na SignalR push, a tacna vrijednost se ponovo
 /// cita sa servera kratko poslije (Worker upisuje red u bazu nezavisno od push-a) i svaki put kad se veza
-/// ponovo uspostavi (push-evi poslani u prekidu su propusteni).
+/// ponovo uspostavi (push-evi poslani u prekidu su propusteni). Isto odgodjeno uskladjivanje objavljuje se kroz
+/// [synced], pa ekran s listom notifikacija ne mora sam pogadjati kad je red vec u bazi.
 class NotificationProvider extends ChangeNotifier {
   NotificationProvider({required this.apiClient, required this.signalRService}) {
     _pushSubscription = signalRService.notifications.listen(_onPush);
@@ -21,9 +22,13 @@ class NotificationProvider extends ChangeNotifier {
   final ApiClient apiClient;
   final SignalRService signalRService;
   StreamSubscription<NotificationMessage>? _pushSubscription;
+  final _synced = StreamController<void>.broadcast();
   Timer? _resyncTimer;
 
   int unreadCount = 0;
+
+  /// Javlja da su serverski podaci o notifikacijama spremni za ponovno citanje (poslije push-a ili ponovnog spajanja).
+  Stream<void> get synced => _synced.stream;
 
   Future<void> refreshUnreadCount() async {
     try {
@@ -40,11 +45,16 @@ class NotificationProvider extends ChangeNotifier {
     unreadCount++;
     notifyListeners();
     _resyncTimer?.cancel();
-    _resyncTimer = Timer(_resyncDelay, refreshUnreadCount);
+    _resyncTimer = Timer(_resyncDelay, _resync);
   }
 
   void _onConnectionChanged() {
-    if (signalRService.status.value == RealtimeStatus.connected) refreshUnreadCount();
+    if (signalRService.status.value == RealtimeStatus.connected) _resync();
+  }
+
+  Future<void> _resync() {
+    _synced.add(null);
+    return refreshUnreadCount();
   }
 
   void reset() {
@@ -57,6 +67,7 @@ class NotificationProvider extends ChangeNotifier {
   void dispose() {
     _resyncTimer?.cancel();
     _pushSubscription?.cancel();
+    _synced.close();
     signalRService.status.removeListener(_onConnectionChanged);
     super.dispose();
   }

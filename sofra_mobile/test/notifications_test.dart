@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
+import 'package:sofra_mobile/models/notification_message.dart';
 import 'package:sofra_mobile/models/notification_type.dart';
-import 'package:sofra_mobile/models/signalr_event.dart';
 import 'package:sofra_mobile/providers/notification_provider.dart';
 import 'package:sofra_mobile/screens/notifications/notifications_screen.dart';
 import 'package:sofra_mobile/services/api_client.dart';
@@ -230,16 +230,30 @@ void main() {
       expect(pushed.length, routesBefore, reason: 'promocija nema odrediste');
     });
 
-    testWidgets('nova notifikacija preko SignalR-a osvježava listu bez ručnog osvježavanja', (tester) async {
+    testWidgets('nova notifikacija preko SignalR-a osvježava listu kad je Worker upisao red, bez ručnog osvježavanja', (tester) async {
       final items = [notificationJson(title: 'Prva')];
       await open(tester, items);
       expect(find.text('Druga'), findsNothing);
 
+      // Push stigne prije nego sto Worker upise red u bazu: odmah poslije njega server jos ne zna za 'Drugu'.
+      signalR.pushes.add(NotificationMessage(
+        title: 'Druga',
+        text: 'Nova.',
+        type: NotificationType.orderStatus,
+        createdAt: DateTime.now().toUtc(),
+      ));
+      await tester.pump();
+      final listCallsAfterPush = requests.where((r) => r.url.queryParameters['pageSize'] == '20').length;
       items.insert(0, notificationJson(id: 2, title: 'Druga'));
-      signalR.events.add(SignalREvent(hub: 'notifications', method: 'notificationReceived', data: null));
+
+      await tester.pump(const Duration(milliseconds: 1600));
       await tester.pumpAndSettle();
 
       expect(find.text('Druga'), findsOneWidget);
+      final listCalls = requests.where((r) => r.url.queryParameters['pageSize'] == '20').length;
+      expect(listCalls - listCallsAfterPush, 1, reason: 'jedan dogadjaj = jedno ponovno citanje liste');
+      final countCalls = requests.where((r) => r.url.queryParameters['pageSize'] == '1').length;
+      expect(countCalls, 2, reason: 'pocetno citanje brojaca + jedno uskladjivanje poslije pusha');
     });
 
     testWidgets('prazno stanje za filter nepročitanih', (tester) async {
