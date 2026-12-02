@@ -185,19 +185,28 @@ ranije od 7 dana (`Recommender__AttributionWindowDays`). Otkazane narudžbe se n
 preporuka uzrok narudžbe — gost je jelo možda ionako namjeravao naručiti. Zato se prati uz CTR, koji pokazuje stvarnu reakciju.
 
 ### 10.3 Rezultati na testnim podacima
-Testni podaci (seed) sadrže 60 posjeta početnoj s po 5 prikazanih preporuka (klik s vjerovatnoćom ~22 %), te prikaze koji prethode
-dijelu narudžbi. Za period 1.9.–1.12.2026. API vraća:
+Brojevi ispod dolaze iz **sintetičkih seed podataka**, ne iz stvarnog rada restorana. Seed sadrži 60 posjeta početnoj s po 5
+prikazanih preporuka (klik s vjerovatnoćom ~22 %), te prikaze koji prethode dijelu završenih narudžbi (~20 %). Za period
+1.9.–2.12.2026. na svježe napunjenoj bazi API vraća:
 
 | Mjera | Vrijednost |
 |---|---|
-| Prikazi preporuka | 353 |
+| Prikazi preporuka | 345 |
 | Klikovi | 91 |
-| CTR | 25,8 % |
+| CTR | 26,4 % |
 | Neotkazane narudžbe | 256 |
-| Narudžbe s preporučenim jelom | 73 (28,5 %) |
+| Narudžbe s preporučenim jelom | 63 (24,6 %) |
 
-Isti brojevi dobijeni su i nezavisnim SQL upitom nad bazom. To su **demonstracijski podaci** koji pokazuju da mjerenje radi, a ne
-stvarni učinak restorana; u seedu je dio prikaza namjerno vezan uz narudžbe, a dio se poklapa slučajno jer je gostiju i jela malo.
+Isti brojevi dobijeni su i nezavisnim SQL upitom nad bazom (klikova bez prethodnog prikaza nema). Svrha im je pokazati da mjerenje
+radi; u seedu je dio prikaza namjerno vezan uz narudžbe, a dio se poklapa slučajno jer je gostiju i jela malo, pa udio narudžbi
+ne govori o stvarnom učinku preporuka.
+
+### 10.4 Ostale statistike i izvještaji na desktopu
+Ekran **Statistika** pored uspješnosti preporuka prikazuje promet po danima ili mjesecima, narudžbe po statusu, prosječnu vrijednost
+narudžbe, najprodavanija jela, popunjenost po zonama, prosječnu ocjenu, **prometne sate** (narudžbe po satu dana, lokalno vrijeme
+restorana) i **učinak konobara** (broj narudžbi, promet i prosječna ocjena usluge). Modul **Izvještaji** generira tri PDF-a na serveru:
+promet (po danima, kategorijama jela, načinu plaćanja i konobaru), stanje zaliha (trenutno stanje i vrijednost, artikli ispod minimuma,
+kretanje u periodu) i rezervacije (statusi, zauzetost po zonama, odbijeni zahtjevi s razlozima).
 
 ## 11. Privatnost
 
@@ -222,6 +231,9 @@ stvarni učinak restorana; u seedu je dio prikaza namjerno vezan uz narudžbe, a
 | GET | `/api/menu-items/popular?count` | prijavljen | Popularno ove sedmice (1–20 jela) |
 | GET | `/api/menu-items/{id}/pairs` | prijavljen | Često se naručuje uz |
 | POST | `/api/interactions` | Gost | Bilježenje pregleda, pretrage, omiljenog, prikaza i klika (odgovara odmah) |
+| GET | `/api/statistics/peak-hours?dateFrom&dateTo` | Admin | Narudžbe i promet po satu dana |
+| GET | `/api/statistics/waiters?dateFrom&dateTo` | Admin | Promet i prosječna ocjena usluge po konobaru |
+| GET | `/api/reports/revenue`, `/api/reports/inventory`, `/api/reports/reservations` (`dateFrom`, `dateTo`) | Admin | PDF izvještaji |
 | GET | `/api/statistics/recommendations/summary?dateFrom&dateTo` | Admin | Prikazi, klikovi, CTR, udio narudžbi s preporučenim jelom |
 | GET | `/api/statistics/recommendations/ctr-over-time?dateFrom&dateTo&period` | Admin | CTR po danima ili mjesecima (`period` = `Day` ili `Month`) |
 | GET | `/api/statistics/recommendations/items?dateFrom&dateTo&search&sortBy&sortDesc&onlyWithoutClicks&page&pageSize` | Admin | Prikazi, klikovi i CTR po jelu (`sortBy`: `shown`, `clicked`, `ctr`, `name`) |
