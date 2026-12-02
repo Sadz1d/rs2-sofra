@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Sofra.API.Constants;
+using Sofra.Shared.Constants;
 using Sofra.API.DTOs;
 using Sofra.API.DTOs.Menu;
 using Sofra.API.DTOs.Recommender;

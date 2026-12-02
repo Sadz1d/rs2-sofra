@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
-using Sofra.API.Constants;
+using Sofra.Shared.Constants;
 using Sofra.API.Extensions;
 
 namespace Sofra.API.Hubs;

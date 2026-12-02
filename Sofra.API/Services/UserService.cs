@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Sofra.API.Constants;
+using Sofra.Shared.Constants;
 using Sofra.API.Data;
 using Sofra.API.DTOs;
 using Sofra.API.DTOs.Users;

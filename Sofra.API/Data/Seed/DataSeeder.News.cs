@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Sofra.API.Constants;
+using Sofra.Shared.Constants;
 using Sofra.API.Entities;
 
 namespace Sofra.API.Data.Seed;

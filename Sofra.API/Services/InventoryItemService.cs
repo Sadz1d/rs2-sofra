@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-using Sofra.API.Constants;
+using Sofra.Shared.Constants;
 using Sofra.API.Data;
 using Sofra.API.DTOs;
 using Sofra.API.DTOs.Inventory;

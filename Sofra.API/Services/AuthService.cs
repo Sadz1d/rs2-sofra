@@ -3,7 +3,7 @@ using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Sofra.API.Constants;
+using Sofra.Shared.Constants;
 using Sofra.API.Data;
 using Sofra.API.DTOs.Auth;
 using Sofra.API.Entities;

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Sofra.Shared.Constants;
 using Sofra.Worker.Enums;
 
 namespace Sofra.Worker.Data;
@@ -10,8 +11,6 @@ namespace Sofra.Worker.Data;
 /// </summary>
 public static class GuestNotificationWriter
 {
-    /// <summary>Mora ostati usklađeno sa Sofra.API.Constants.Roles.Gost.</summary>
-    private const string GuestRole = "Gost";
 
     public static Task<int> InsertForAllGuestsAsync(
         WorkerDbContext dbContext, NotificationType type, string title, string text, int referenceId, DateTime createdAt, CancellationToken cancellationToken)
@@ -26,7 +25,7 @@ public static class GuestNotificationWriter
               AND EXISTS (
                   SELECT 1 FROM AspNetUserRoles ur
                   INNER JOIN AspNetRoles r ON r.Id = ur.RoleId
-                  WHERE ur.UserId = u.Id AND r.Name = {GuestRole})
+                  WHERE ur.UserId = u.Id AND r.Name = {Roles.Gost})
               AND NOT EXISTS (
                   SELECT 1 FROM Notifications n
                   WHERE n.UserId = u.Id AND n.[Type] = {typeValue} AND n.ReferenceId = {referenceId})

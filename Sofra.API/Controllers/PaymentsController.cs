@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Sofra.API.Constants;
+using Sofra.Shared.Constants;
 using Sofra.API.DTOs.Payments;
 using Sofra.API.Extensions;
 using Sofra.API.Requests.Payments;

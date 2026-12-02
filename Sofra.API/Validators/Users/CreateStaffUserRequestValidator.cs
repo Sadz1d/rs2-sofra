@@ -1,5 +1,5 @@
 using FluentValidation;
-using Sofra.API.Constants;
+using Sofra.Shared.Constants;
 using Sofra.API.Requests.Users;
 
 namespace Sofra.API.Validators.Users;

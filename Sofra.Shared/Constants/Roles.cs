@@ -1,4 +1,4 @@
-namespace Sofra.API.Constants;
+namespace Sofra.Shared.Constants;
 
 public static class Roles
 {
